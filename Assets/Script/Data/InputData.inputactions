@@ -324,7 +324,7 @@
                 {
                     "name": "",
                     "id": "29fbec6e-cb09-400c-9d62-62db917eb4cf",
-                    "path": "<Keyboard>/1",
+                    "path": "<Keyboard>/numpad1",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -335,7 +335,7 @@
                 {
                     "name": "",
                     "id": "9722879c-1e05-4980-8b0c-9fd13de85854",
-                    "path": "<Keyboard>/2",
+                    "path": "<Keyboard>/numpad2",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -346,7 +346,7 @@
                 {
                     "name": "",
                     "id": "be6ecfee-3073-4497-9092-f1472ab9e0c1",
-                    "path": "<Keyboard>/3",
+                    "path": "<Keyboard>/numpad3",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -357,7 +357,7 @@
                 {
                     "name": "",
                     "id": "c090a5a0-c1f8-41d0-916c-ddbe0105bb5f",
-                    "path": "<Keyboard>/4",
+                    "path": "<Keyboard>/numpad4",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -368,7 +368,7 @@
                 {
                     "name": "",
                     "id": "a69968f2-15c2-432e-84a3-743817305fde",
-                    "path": "<Keyboard>/5",
+                    "path": "<Keyboard>/numpad5",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
