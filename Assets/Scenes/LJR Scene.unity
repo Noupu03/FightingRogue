@@ -875,9 +875,9 @@ LineRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 1
   m_Positions:
-  - {x: 0.019919887, y: 0.028331874, z: 0}
-  - {x: -0.25992414, y: -0.33594668, z: 0}
-  - {x: -0.34510005, y: -0.8286383, z: 0}
+  - {x: 0.019919889, y: 0.028331818, z: 0}
+  - {x: -0.25992462, y: -0.33594647, z: 0}
+  - {x: -0.3451, y: -0.82863826, z: 0}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 0.15

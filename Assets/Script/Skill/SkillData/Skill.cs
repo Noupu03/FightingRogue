@@ -16,10 +16,21 @@ public class Skill : ScriptableObject
     private float value;
     //윗 커맨드 상태일때 타이밍 조건
     [SerializeField]
-    private Object anim;
+    private AnimationClip anim;
     //애니메이션과 연결함
     public void Action()
     {
-    //실행
+        //실행
+    }
+
+    public string SkillName => skillName;
+    public string State => state;
+    public string Input => input;
+    public float Value => value;
+    public AnimationClip Anim => anim;
+
+    public SkillKey GetKey()
+    {
+        return new SkillKey(state, input);
     }
 }

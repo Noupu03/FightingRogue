@@ -1,34 +1,15 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-
-[System.Serializable]
-public struct PlayerStruct
-{
-    public Transform transform;
-    public Rigidbody2D rb;
-
-    // Status
-    public float Hp;
-
-    // Input
-    public InputAction up;
-    public InputAction left;
-    public InputAction down;
-    public InputAction right;
-    public InputAction jump;
-
-    // State
-    public bool isGrounded;
-    public bool isJumping;
-    public float jumpTimer;
-}
-
+using System.Collections.Generic;
 
 public class PlayerManager : MonoBehaviour
 {
     [Header("Players")]
     [SerializeField] private GameObject playerPrefab;
     [SerializeField] private PlayerInput playerInput;
+
+    [Header("Skills")]
+    [SerializeField] private Skill[] allSkills;
 
     private PlayerStruct p1;
     private PlayerStruct p2;
@@ -49,14 +30,23 @@ public class PlayerManager : MonoBehaviour
         p2 = CreatePlayer(new Vector3(5, 0), 1, "P2");
     }
 
-
-
     void Update()
     {
         UpdatePlayer(ref p1);
         UpdatePlayer(ref p2);
-    }
+        // ===== 디버그: P1 / P2 스킬 딕셔너리 상태 =====
+        Debug.Log(
+            $"allSkills: {(allSkills == null ? "null" : $"count={allSkills.Length}")}"
+        );
 
+        Debug.Log(
+            $"[P1] unlockedSkills: {(p1.unlockedSkills == null ? "null" : p1.unlockedSkills.Count.ToString())}"
+        );
+
+        Debug.Log(
+            $"[P2] unlockedSkills: {(p2.unlockedSkills == null ? "null" : p2.unlockedSkills.Count.ToString())}"
+        );
+    }
 
     PlayerStruct CreatePlayer(Vector3 pos, int index, string actionMapName)
     {
@@ -67,7 +57,23 @@ public class PlayerManager : MonoBehaviour
         checker.playerIndex = index;
 
         var map = playerInput.actions.FindActionMap(actionMapName);
-        map.Enable(); 
+        map.Enable();
+
+        Dictionary<SkillKey, Skill> dict = new Dictionary<SkillKey, Skill>();
+        if (allSkills != null)
+        {
+            for (int i = 0; i < allSkills.Length; i++)
+            {
+                Skill s = allSkills[i];
+                if (s == null) continue;
+
+                SkillKey key = s.GetKey();
+                if (!dict.ContainsKey(key))
+                {
+                    dict.Add(key, s);
+                }
+            }
+        }
 
         return new PlayerStruct
         {
@@ -82,9 +88,12 @@ public class PlayerManager : MonoBehaviour
 
             isGrounded = false,
             isJumping = false,
-            jumpTimer = 0f
+            jumpTimer = 0f,
+
+            unlockedSkills = dict
         };
     }
+
 
     // ================= Update =================
     void UpdatePlayer(ref PlayerStruct p)
@@ -169,5 +178,18 @@ public class PlayerManager : MonoBehaviour
         if (index == 0) p1.isGrounded = grounded;
         else p2.isGrounded = grounded;
     }
+    public bool TryGetSkill(int playerIndex, string state, string input, out Skill skill)
+    {
+        skill = null;
 
+        SkillKey key = new SkillKey(state, input);
+        Dictionary<SkillKey, Skill> dict = null;
+
+        if (playerIndex == 0) dict = p1.unlockedSkills;
+        else if (playerIndex == 1) dict = p2.unlockedSkills;
+
+        if (dict == null) return false;
+
+        return dict.TryGetValue(key, out skill);
+    }
 }
