@@ -1,17 +1,6 @@
+using System.Collections.Generic;
 using UnityEngine;
-[System.Serializable]
-[CreateAssetMenu(menuName = "Skills/SkillData")]
 public class SkillManager : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
+    //nameof로 스킬 클래스를 가져와서 SkillCore를 상속하는 실제 스킬을 불러오면 될듯
 }
