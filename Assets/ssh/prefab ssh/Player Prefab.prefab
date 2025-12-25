@@ -11,10 +11,9 @@ GameObject:
   - component: {fileID: 7119385215006406057}
   - component: {fileID: 1196682872538909053}
   - component: {fileID: 9017931188407152659}
-  - component: {fileID: 5690666147590132790}
-  - component: {fileID: 348240522480077212}
   - component: {fileID: 7204898854492772448}
   - component: {fileID: 598238024078550193}
+  - component: {fileID: 4399894788762274650}
   m_Layer: 0
   m_Name: Player Prefab
   m_TagString: Untagged
@@ -125,30 +124,6 @@ MonoBehaviour:
   m_DefaultActionMap: P1
   m_SplitScreenIndex: -1
   m_Camera: {fileID: 0}
---- !u!114 &5690666147590132790
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3505180393424762738}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1d01cef887a809249b356a9c5b32459a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CharacterInput
---- !u!114 &348240522480077212
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3505180393424762738}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1db58091608505b419848aff232ec710, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
 --- !u!50 &7204898854492772448
 Rigidbody2D:
   serializedVersion: 5
@@ -213,3 +188,17 @@ CapsuleCollider2D:
   m_Offset: {x: 0, y: 0}
   m_Size: {x: 1, y: 2}
   m_Direction: 0
+--- !u!114 &4399894788762274650
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3505180393424762738}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2606b0d117e33f64eb8f35c788e8c92f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GroundChecker
+  manager: {fileID: 0}
+  playerIndex: 0
