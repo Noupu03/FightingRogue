@@ -4,19 +4,19 @@ using UnityEngine;
 public class Skill : ScriptableObject
 {
     [SerializeField]
-    private string skillName;
-    [SerializeField]
-    private string state;
-    [SerializeField]
-    private string input;
-
-    private (string, string) Key;
+    public string skillName;
 
     [SerializeField]
-    private float value;
+    public string state;
+
+    [SerializeField]
+    public string input;
+
+    [SerializeField]
+    public float value;
     //윗 커맨드 상태일때 타이밍 조건
     [SerializeField]
-    private Object anim;
+    public AnimationClip anim;
     //애니메이션과 연결함
     public void Action()
     {
