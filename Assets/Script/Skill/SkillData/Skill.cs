@@ -4,6 +4,8 @@ using UnityEngine;
 public class Skill : ScriptableObject
 {
     [SerializeField]
+    private string skillName;
+    [SerializeField]
     private string state;
     [SerializeField]
     private string input;
