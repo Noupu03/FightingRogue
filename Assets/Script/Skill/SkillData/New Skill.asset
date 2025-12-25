@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: New Skill
   m_EditorClassIdentifier: Assembly-CSharp::Skill
   skillName: skill1
-  state: 1
-  input: 1
+  state: Idle
+  input: 011101010
   value: 0
-  anim: {fileID: 7400000, guid: 80296579d379a274c8e20dacf247f8fe, type: 2}
+  anim: {fileID: 7400000, guid: b509a470f34560246b52da84e1741e73, type: 2}

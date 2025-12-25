@@ -9,7 +9,7 @@ public class PlayerManager : MonoBehaviour
     [SerializeField] private PlayerInput playerInput;
 
     [Header("Skills")]
-    [SerializeField] private Skill[] allSkills;
+    [SerializeField] private Skill[] allSkills;//임시
 
     private PlayerStruct p1;
     private PlayerStruct p2;
@@ -35,6 +35,7 @@ public class PlayerManager : MonoBehaviour
         UpdatePlayer(ref p1);
         UpdatePlayer(ref p2);
         // ===== 디버그: P1 / P2 스킬 딕셔너리 상태 =====
+        /*
         Debug.Log(
             $"allSkills: {(allSkills == null ? "null" : $"count={allSkills.Length}")}"
         );
@@ -45,7 +46,7 @@ public class PlayerManager : MonoBehaviour
 
         Debug.Log(
             $"[P2] unlockedSkills: {(p2.unlockedSkills == null ? "null" : p2.unlockedSkills.Count.ToString())}"
-        );
+        );*/
     }
 
     PlayerStruct CreatePlayer(Vector3 pos, int index, string actionMapName)
@@ -75,25 +76,32 @@ public class PlayerManager : MonoBehaviour
             }
         }
 
-        return new PlayerStruct
+        return new PlayerStruct//할당
         {
             transform = go.transform,
             rb = go.GetComponent<Rigidbody2D>(),
+            animator = go.GetComponent<Animator>(),
 
             up = map.FindAction("Up"),
             left = map.FindAction("Left"),
             right = map.FindAction("Right"),
             down = map.FindAction("Down"),
             jump = map.FindAction("Jump"),
+            weekAttack = map.FindAction("weekAttack"),
+            shield = map.FindAction("Shield"),
+            strongAttack = map.FindAction("StrongAttack"),
+            ultimate = map.FindAction("Ultimate"),
+
 
             isGrounded = false,
             isJumping = false,
+            isControlAble = false,
+            animElapsedTime = 0f,
             jumpTimer = 0f,
-
             unlockedSkills = dict
         };
     }
-
+    //string a = { $"{up.bool},{down},{},{},{},{},{},{},{}" };
 
     // ================= Update =================
     void UpdatePlayer(ref PlayerStruct p)
@@ -115,6 +123,40 @@ public class PlayerManager : MonoBehaviour
         else if (downHeld) vertical = -1f;
 
         HandleJump(ref p, vertical);
+
+        // MoveX
+        p.animator.SetFloat("MoveX", x);
+        p.animator.SetFloat("AbsMoveX", Mathf.Abs(x));//절대값
+        
+        // ===== 방향 전환(좌/우 플립) =====
+        if (x < -0.01f)
+        {
+            Vector3 s = p.transform.localScale;
+            s.x = -Mathf.Abs(s.x);
+            p.transform.localScale = s;
+        }
+        else if (x > 0.01f)
+        {
+            Vector3 s = p.transform.localScale;
+            s.x = Mathf.Abs(s.x);
+            p.transform.localScale = s;
+        }
+
+        // Ground
+        p.animator.SetBool("IsGrounded", p.isGrounded);
+
+        // Jump trigger: 지상에서만 + 즉시 reset
+        if (p.isGrounded && p.jump.WasPressedThisFrame())
+        {
+            p.animator.SetTrigger("Jump");
+            p.animator.ResetTrigger("Jump"); // 다음 프레임으로 남기지 않음
+        }
+        else
+        {
+            // 안전장치: 공중/착지중에 남아있을 수 있는 트리거 제거
+            p.animator.ResetTrigger("Jump");
+        }
+
     }
 
 
@@ -127,7 +169,7 @@ public class PlayerManager : MonoBehaviour
         if (jump && p.isGrounded && !p.isJumping)
         {
             p.isJumping = true;
-            p.isGrounded = false;
+            
             p.jumpTimer = 0f;
 
             p.rb.linearVelocity = new Vector2(p.rb.linearVelocity.x, jumpStartForce);

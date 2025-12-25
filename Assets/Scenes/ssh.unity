@@ -301,7 +301,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ee230c1d7217564499b2849373943849, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerManager
-  playerPrefab: {fileID: 3505180393424762738, guid: 3aced8d32bf22d0429da6d0af607ef2b, type: 3}
+  playerPrefab: {fileID: 7122583484222597031, guid: 44c6640a246a1d54e9c66184f5795fee, type: 3}
   playerInput: {fileID: 666414109}
   allSkills:
   - {fileID: 11400000, guid: 14b2978f00060eb4d93766b7e862dfda, type: 2}
