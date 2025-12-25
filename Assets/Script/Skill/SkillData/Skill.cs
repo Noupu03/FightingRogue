@@ -4,7 +4,7 @@ using UnityEngine;
 public class Skill : ScriptableObject
 {
     [SerializeField]
-    private string skillName;
+    public string skillName;
     [SerializeField]
     private string state;
     [SerializeField]
