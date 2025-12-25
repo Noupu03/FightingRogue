@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class hurtBox : MonoBehaviour
+public class hitBox : MonoBehaviour
 {
     public int Damage;
 }
