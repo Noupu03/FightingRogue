@@ -12,3 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 164bb46b93c57064daa61fb0df744343, type: 3}
   m_Name: New Skill
   m_EditorClassIdentifier: Assembly-CSharp::Skill
+  skillName: skill1
+  state: 1
+  input: 1
+  value: 0
+  anim: {fileID: 7400000, guid: 80296579d379a274c8e20dacf247f8fe, type: 2}
