@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 164bb46b93c57064daa61fb0df744343, type: 3}
+  m_Name: Throw_Success
+  m_EditorClassIdentifier: Assembly-CSharp::Skill
+  skillName: Throw_Success
+  lastAnime: Throw_Try
+  input: 000000000
+  value: 0
+  anim: {fileID: 7400000, guid: 432b2f74aa4b987459b6cafc5a63ccbc, type: 2}

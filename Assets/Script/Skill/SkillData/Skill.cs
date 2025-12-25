@@ -6,7 +6,7 @@ public class Skill : ScriptableObject
     [SerializeField]
     public string skillName;
     [SerializeField]
-    private string state;
+    private string lastAnime;
     [SerializeField]
     private string input;
 
@@ -24,13 +24,13 @@ public class Skill : ScriptableObject
     }
 
     public string SkillName => skillName;
-    public string State => state;
+    public string LastAnime => lastAnime;
     public string Input => input;
     public float Value => value;
     public AnimationClip Anim => anim;
 
     public SkillKey GetKey()
     {
-        return new SkillKey(state, input);
+        return new SkillKey(lastAnime, input);
     }
 }
