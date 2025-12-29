@@ -141,21 +141,24 @@ public class PlayerManager : MonoBehaviour
             s.x = Mathf.Abs(s.x);
             p.transform.localScale = s;
         }
-
         // Ground
         p.animator.SetBool("IsGrounded", p.isGrounded);
 
-        // Jump trigger: 지상에서만 + 즉시 reset
+        // Jump trigger: 지상에서만
         if (p.isGrounded && p.jump.WasPressedThisFrame())
         {
             p.animator.SetTrigger("Jump");
-            p.animator.ResetTrigger("Jump"); // 다음 프레임으로 남기지 않음
+            p.animator.SetBool("IsJumping", true);
         }
-        else
+
+        // Jump 상태가 아니면 IsJumping 해제
+        // (Jump 애니가 끝나서 OnAir로 넘어간 시점)
+        AnimatorStateInfo state = p.animator.GetCurrentAnimatorStateInfo(0);
+        if (!state.IsName("Jump"))
         {
-            // 안전장치: 공중/착지중에 남아있을 수 있는 트리거 제거
-            p.animator.ResetTrigger("Jump");
+            p.animator.SetBool("IsJumping", false);
         }
+
 
     }
 
