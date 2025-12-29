@@ -92,6 +92,7 @@ public class PlayerManager : MonoBehaviour
             strongAttack = map.FindAction("StrongAttack"),
             ultimate = map.FindAction("Ultimate"),
 
+            Hp = 100f,
 
             isGrounded = false,
             isJumping = false,
@@ -237,4 +238,17 @@ public class PlayerManager : MonoBehaviour
 
         return dict.TryGetValue(key, out skill);
     }
+
+    public float GetHp(int playerIndex)
+    {
+        if (playerIndex == 0) return p1.Hp;
+        return p2.Hp;
+    }
+
+    public void SetHp(int playerIndex, float hp)
+    {
+        if (playerIndex == 0) p1.Hp = hp;
+        else p2.Hp = hp;
+    }
+
 }
