@@ -30,6 +30,7 @@ public struct PlayerStruct
     public bool isControlAble;//contol 가능한 상태인지 bool
     public float animElapsedTime;//애니메이션 재생 후 몇초 지났는지
     public float jumpTimer;
+
     
 
     // Skills

@@ -1,7 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using System.Collections.Generic;
-
 public class PlayerManager : MonoBehaviour
 {
     [Header("Players")]
@@ -23,13 +22,11 @@ public class PlayerManager : MonoBehaviour
     private float riseDamping = 20f;
     private float maxJumpHoldTime = 2f;
     private float fastFallForce = 40f;
-
     void Start()
     {
         p1 = CreatePlayer(new Vector3(-5, 0), 0, "P1");
         p2 = CreatePlayer(new Vector3(5, 0), 1, "P2");
     }
-
     void Update()
     {
         UpdatePlayer(ref p1);
@@ -48,7 +45,6 @@ public class PlayerManager : MonoBehaviour
             $"[P2] unlockedSkills: {(p2.unlockedSkills == null ? "null" : p2.unlockedSkills.Count.ToString())}"
         );*/
     }
-
     PlayerStruct CreatePlayer(Vector3 pos, int index, string actionMapName)
     {
         GameObject go = Instantiate(playerPrefab, pos, Quaternion.identity);
@@ -115,20 +111,22 @@ public class PlayerManager : MonoBehaviour
         p.transform.position += Vector3.right * x * moveSpeed * Time.deltaTime;
 
         // ===== 수직 입력 =====
-        bool upHeld = p.up.IsPressed();    
+        bool upHeld = p.up.IsPressed();
         bool downHeld = p.down.IsPressed();
+
+        bool jumpPressed = p.jump.WasPressedThisFrame();
         bool jumpHeld = p.jump.IsPressed();
 
         float vertical = 0f;
         if (jumpHeld) vertical = 1f;
         else if (downHeld) vertical = -1f;
 
-        HandleJump(ref p, vertical);
+        bool jumpStartedThisFrame = HandleJump(ref p, jumpPressed, jumpHeld, vertical);
 
         // MoveX
         p.animator.SetFloat("MoveX", x);
         p.animator.SetFloat("AbsMoveX", Mathf.Abs(x));//절대값
-        
+
         // ===== 방향 전환(좌/우 플립) =====
         if (x < -0.01f)
         {
@@ -142,44 +140,48 @@ public class PlayerManager : MonoBehaviour
             s.x = Mathf.Abs(s.x);
             p.transform.localScale = s;
         }
+
         // Ground
         p.animator.SetBool("IsGrounded", p.isGrounded);
 
-        // Jump trigger: 지상에서만
-        if (p.isGrounded && p.jump.WasPressedThisFrame())
+        // Jump trigger: 점프가 실제로 시작된 프레임에만
+        if (jumpStartedThisFrame)
         {
+            p.animator.ResetTrigger("Jump");
             p.animator.SetTrigger("Jump");
             p.animator.SetBool("IsJumping", true);
         }
 
-        // Jump 상태가 아니면 IsJumping 해제
-        // (Jump 애니가 끝나서 OnAir로 넘어간 시점)
-        AnimatorStateInfo state = p.animator.GetCurrentAnimatorStateInfo(0);
-        if (!state.IsName("Jump"))
+        // Jump 상태 플래그(애니용): 공중이면 true로 두는 편이 안정적
+        // (Jump/OnAir/Land 트랜지션 구성에 따라 필요 없으면 제거 가능)
+        if (!p.isGrounded)
+        {
+            p.animator.SetBool("IsJumping", true);
+        }
+        else
         {
             p.animator.SetBool("IsJumping", false);
         }
-
-
     }
-
-
-
-    void HandleJump(ref PlayerStruct p, float verticalInput)
+    bool HandleJump(ref PlayerStruct p, bool jumpPressed, bool jumpHeld, float verticalInput)
     {
+        bool started = false;
+
         bool jump = verticalInput > 0;
         bool down = verticalInput < 0;
 
-        if (jump && p.isGrounded && !p.isJumping)
+        // 점프 시작: 지상에서 눌린 순간에만
+        if (jumpPressed && p.isGrounded && !p.isJumping)
         {
             p.isJumping = true;
-            
             p.jumpTimer = 0f;
 
             p.rb.linearVelocity = new Vector2(p.rb.linearVelocity.x, jumpStartForce);
+            started = true;
         }
 
-        if (jump && p.isJumping)
+        // 홀드로 추가 상승(누르고 있는 동안만)
+        if (jumpHeld && p.isJumping)
         {
             p.jumpTimer += Time.deltaTime;
 
@@ -214,16 +216,20 @@ public class PlayerManager : MonoBehaviour
             p.rb.linearVelocity = new Vector2(p.rb.linearVelocity.x, -fastFallForce);
         }
 
-        if (!jump)
+        // 버튼을 떼면 홀드 점프 종료
+        if (!jumpHeld)
         {
             p.isJumping = false;
         }
+        return started;
     }
+
     public void SetGrounded(int index, bool grounded)
     {
         if (index == 0) p1.isGrounded = grounded;
         else p2.isGrounded = grounded;
     }
+
     public bool TryGetSkill(int playerIndex, string state, string input, out Skill skill)
     {
         skill = null;
@@ -250,5 +256,4 @@ public class PlayerManager : MonoBehaviour
         if (playerIndex == 0) p1.Hp = hp;
         else p2.Hp = hp;
     }
-
 }
