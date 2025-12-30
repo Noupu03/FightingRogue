@@ -86,15 +86,6 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
-                },
-                {
-                    "name": "weak+strong",
-                    "type": "Button",
-                    "id": "3caef6ab-bb97-43cf-b69a-100f1dc061de",
-                    "expectedControlType": "",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false
                 }
             ],
             "bindings": [
@@ -196,50 +187,6 @@
                     "action": "Ultimate",
                     "isComposite": false,
                     "isPartOfComposite": false
-                },
-                {
-                    "name": "Two Modifiers",
-                    "id": "52cf5d01-93cd-43ed-aec5-fc85951f3cb2",
-                    "path": "TwoModifiers",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "weak+strong",
-                    "isComposite": true,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "modifier1",
-                    "id": "1a5023b6-70fd-4998-874a-764ff242ac40",
-                    "path": "",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "weak+strong",
-                    "isComposite": false,
-                    "isPartOfComposite": true
-                },
-                {
-                    "name": "modifier2",
-                    "id": "202742eb-33ac-4b49-9d33-4c496fbaad43",
-                    "path": "",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "weak+strong",
-                    "isComposite": false,
-                    "isPartOfComposite": true
-                },
-                {
-                    "name": "binding",
-                    "id": "8ea8cff4-a209-48c6-87cd-730947325811",
-                    "path": "",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "weak+strong",
-                    "isComposite": false,
-                    "isPartOfComposite": true
                 }
             ]
         },
