@@ -10,6 +10,10 @@ public class PlayerManager : MonoBehaviour
     [Header("Skills")]
     [SerializeField] private Skill[] allSkills;//임시
 
+    [SerializeField] private Vector3 p1SpawnPos = new Vector3(-5f, 0f, 0f);
+    [SerializeField] private Vector3 p2SpawnPos = new Vector3(5f, 0f, 0f);
+
+
     private PlayerStruct p1;
     private PlayerStruct p2;
 
@@ -24,8 +28,9 @@ public class PlayerManager : MonoBehaviour
     private float fastFallForce = 40f;
     void Start()
     {
-        p1 = CreatePlayer(new Vector3(-5, 0), 0, "P1");
-        p2 = CreatePlayer(new Vector3(5, 0), 1, "P2");
+        p1 = CreatePlayer(p1SpawnPos, 0, "P1");
+        p2 = CreatePlayer(p2SpawnPos, 1, "P2");
+
     }
     void Update()
     {
@@ -89,6 +94,8 @@ public class PlayerManager : MonoBehaviour
             ultimate = map.FindAction("Ultimate"),
 
             Hp = 100f,
+            cost = 0,
+
 
             isGrounded = false,
             isJumping = false,
@@ -96,7 +103,6 @@ public class PlayerManager : MonoBehaviour
             animElapsedTime = 0f,
             jumpTimer = 0f,
             wasGrounded = false,
-
             unlockedSkills = dict
         };
     }
@@ -269,4 +275,96 @@ public class PlayerManager : MonoBehaviour
         if (playerIndex == 0) p1.Hp = hp;
         else p2.Hp = hp;
     }
+    public int GetCost(int playerIndex)
+    {
+        if (playerIndex == 0) return p1.cost;
+        return p2.cost;
+    }
+
+    public void AddCost(int playerIndex, int amount)
+    {
+        if (amount <= 0) return;
+
+        if (playerIndex == 0)
+        {
+            p1.cost += amount;
+        }
+        else
+        {
+            p2.cost += amount;
+        }
+    }
+
+    public bool TrySpendCost(int playerIndex, int amount)
+    {
+        if (amount <= 0) return true;
+
+        if (playerIndex == 0)
+        {
+            if (p1.cost < amount) return false;
+            p1.cost -= amount;
+            return true;
+        }
+
+        if (p2.cost < amount) return false;
+        p2.cost -= amount;
+        return true;
+    }
+
+    // 구매=해금
+    public bool UnlockSkill(int playerIndex, Skill skill)
+    {
+        if (skill == null) return false;
+
+        SkillKey key = skill.GetKey();
+
+        if (playerIndex == 0)
+        {
+            if (p1.unlockedSkills == null) p1.unlockedSkills = new Dictionary<SkillKey, Skill>();
+            if (p1.unlockedSkills.ContainsKey(key)) return false;
+
+            p1.unlockedSkills.Add(key, skill);
+            return true;
+        }
+
+        if (p1.unlockedSkills == null) p2.unlockedSkills = new Dictionary<SkillKey, Skill>();
+        if (p2.unlockedSkills.ContainsKey(key)) return false;
+
+        p2.unlockedSkills.Add(key, skill);
+        return true;
+    }
+    public void ResetPlayersForNewRound(float hpMax)
+    {
+        ResetOne(ref p1, p1SpawnPos, hpMax);
+        ResetOne(ref p2, p2SpawnPos, hpMax);
+    }
+
+    private void ResetOne(ref PlayerStruct p, Vector3 spawnPos, float hpMax)
+    {
+        if (p.transform != null)
+        {
+            p.transform.position = spawnPos;
+        }
+
+        if (p.rb != null)
+        {
+            p.rb.linearVelocity = Vector2.zero;
+            p.rb.angularVelocity = 0f;
+        }
+
+        p.Hp = hpMax;
+        p.isGrounded = false;
+        p.isJumping = false;
+        p.isHiting = false;
+        p.isControlAble = true;
+        p.jumpTimer = 0f;
+        p.wasGrounded = false;
+
+        if (p.animator != null)
+        {
+            p.animator.Rebind();
+            p.animator.Update(0f);
+        }
+    }
+
 }

@@ -11,6 +11,7 @@ public struct PlayerStruct
 
     // Status
     public float Hp;
+    public int cost; // 상점 코스트
 
     // Input
     public InputAction up;
