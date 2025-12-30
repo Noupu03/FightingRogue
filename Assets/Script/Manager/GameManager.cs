@@ -224,7 +224,7 @@ public class GameManager : MonoBehaviour
 
         if (skillManager != null && !string.IsNullOrEmpty(skillName))
         {
-            skillManager.giveSkill(skillName);
+            //skillManager.giveSkill(skillName);
         }
 
         // UI 닫기 등 처리 후 라운드 시작
