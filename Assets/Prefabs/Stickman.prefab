@@ -1931,7 +1931,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 256
   rayDistance: 2
-  rayOffset: 0.1
+  rayOffset: 0.4
   groundedBufferTime: 0.05
 --- !u!1 &7676273193721547542
 GameObject:

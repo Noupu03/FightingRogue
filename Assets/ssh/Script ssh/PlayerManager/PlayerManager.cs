@@ -95,6 +95,8 @@ public class PlayerManager : MonoBehaviour
             isControlAble = false,
             animElapsedTime = 0f,
             jumpTimer = 0f,
+            wasGrounded = false,
+
             unlockedSkills = dict
         };
     }
@@ -162,6 +164,17 @@ public class PlayerManager : MonoBehaviour
         {
             p.animator.SetBool("IsJumping", false);
         }
+
+        // ===== 착지 순간 감지 =====
+        bool landedThisFrame = (!p.wasGrounded && p.isGrounded);
+        if (landedThisFrame)
+        {
+            // 착지 시 점프 트리거/점프 상태 강제 제거
+            p.animator.ResetTrigger("Jump");
+            p.isJumping = false;
+        }
+        p.wasGrounded = p.isGrounded;
+
     }
     bool HandleJump(ref PlayerStruct p, bool jumpPressed, bool jumpHeld, float verticalInput)
     {
