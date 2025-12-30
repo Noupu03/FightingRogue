@@ -300,7 +300,7 @@ TrailRenderer:
     textureScale: {x: 1, y: 1}
     shadowBias: 0.5
     generateLightingData: 0
-  m_MinVertexDistance: 0.05
+  m_MinVertexDistance: 0.3
   m_MaskInteraction: 0
   m_Autodestruct: 0
   m_Emitting: 1
@@ -464,8 +464,8 @@ LineRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 11
   m_Positions:
-  - {x: -1.44, y: 1.83, z: 0}
-  - {x: -1.44, y: 2.48, z: 0}
+  - {x: -0.055, y: -0.665, z: 0}
+  - {x: 0.048, y: 0.102, z: 0}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 0.175
@@ -853,7 +853,7 @@ TrailRenderer:
     textureScale: {x: 1, y: 1}
     shadowBias: 0.5
     generateLightingData: 0
-  m_MinVertexDistance: 0.05
+  m_MinVertexDistance: 0.3
   m_MaskInteraction: 0
   m_Autodestruct: 0
   m_Emitting: 1
@@ -939,9 +939,9 @@ LineRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 12
   m_Positions:
-  - {x: -1.4330647, y: 1.8418365, z: 0}
-  - {x: -1.68119, y: 1.4202327, z: 0}
-  - {x: -1.8954669, y: 0.9684745, z: 0}
+  - {x: -0.054885354, y: -0.66622347, z: 0}
+  - {x: -0.00403325, y: -1.155988, z: 0}
+  - {x: -0.23493478, y: -1.5994793, z: 0}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 0.175
@@ -1402,9 +1402,9 @@ LineRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 12
   m_Positions:
-  - {x: -1.44, y: 2.48, z: 0}
-  - {x: -0.94000006, y: 2.4799995, z: 0}
-  - {x: -0.44000006, y: 2.48, z: 0}
+  - {x: 0.025093075, y: 0.1084983, z: 0}
+  - {x: 0.4864854, y: -0.01186133, z: 0}
+  - {x: 0.87308943, y: -0.32893753, z: 0}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 0.175
@@ -1545,9 +1545,9 @@ LineRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 12
   m_Positions:
-  - {x: -1.4469354, y: 1.8418365, z: 0}
-  - {x: -1.1988101, y: 1.4202327, z: 0}
-  - {x: -0.9845333, y: 0.9684745, z: 0}
+  - {x: -0.039901584, y: -0.6619491, z: 0}
+  - {x: 0.45049137, y: -0.5601061, z: 0}
+  - {x: 0.39764866, y: -1.0573059, z: 0}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 0.175
@@ -1825,7 +1825,7 @@ Rigidbody2D:
   m_Mass: 1
   m_LinearDamping: 0
   m_AngularDamping: 0.05
-  m_GravityScale: 2.5
+  m_GravityScale: 6
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -2080,9 +2080,9 @@ LineRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 12
   m_Positions:
-  - {x: -1.44, y: 2.48, z: 0}
-  - {x: -1.94, y: 2.4799995, z: 0}
-  - {x: -2.44, y: 2.48, z: 0}
+  - {x: 0.04502054, y: 0.101080574, z: 0}
+  - {x: -0.4319083, y: -0.04484223, z: 0}
+  - {x: -0.6749886, y: -0.48177695, z: 0}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 0.175
@@ -2347,7 +2347,7 @@ TrailRenderer:
     textureScale: {x: 1, y: 1}
     shadowBias: 0.5
     generateLightingData: 0
-  m_MinVertexDistance: 0.05
+  m_MinVertexDistance: 0.3
   m_MaskInteraction: 0
   m_Autodestruct: 0
   m_Emitting: 1
@@ -2619,7 +2619,7 @@ TrailRenderer:
     textureScale: {x: 1, y: 1}
     shadowBias: 0.5
     generateLightingData: 0
-  m_MinVertexDistance: 0.05
+  m_MinVertexDistance: 0.3
   m_MaskInteraction: 0
   m_Autodestruct: 0
   m_Emitting: 1
