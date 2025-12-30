@@ -8,10 +8,7 @@ public class Skill : ScriptableObject
     [SerializeField]
     private string lastAnime;
     [SerializeField]
-    private string input;
-
-    [SerializeField]
-    private float value;
+    private System.Collections.Generic.List<InputKey> command;
     //윗 커맨드 상태일때 타이밍 조건
     [SerializeField]
     public AnimationClip anim;
@@ -23,12 +20,11 @@ public class Skill : ScriptableObject
 
     public string SkillName => skillName;
     public string LastAnime => lastAnime;
-    public string Input => input;
-    public float Value => value;
+    public string Input => lastAnime;
     public AnimationClip Anim => anim;
 
     public SkillKey GetKey()
     {
-        return new SkillKey(lastAnime, input);
+        return new SkillKey(lastAnime, lastAnime);
     }
 }

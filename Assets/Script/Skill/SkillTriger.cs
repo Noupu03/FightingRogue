@@ -15,10 +15,10 @@ public class SkillTrigger : MonoBehaviour
 
         if (UnlockSkill.TryGetValue(("플레이어 anim 불러오고", "키입력"), out Skill hello))
         {
-            if(hello.Value <= time)
-            {
-                Controller.CrossFade(hello.skillName, 0.1f);
-            }
+            //if(hello.Value <= time)
+            //{
+            //    Controller.CrossFade(hello.skillName, 0.1f);
+            //}
         }
     }
 }

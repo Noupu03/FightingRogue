@@ -19,9 +19,9 @@ public class SkillManager : MonoBehaviour
     }
 
     //animator에 animation clip 추가 및 플레이어 객체 unlock skill에 스킬 추가
-    public Skill giveSkill(string skillName)
+    public Skill GiveSkill(string skillName)
     {
-        animatiton.AddClip(skillDict[skillName].Anim, skillDict[skillName].skillName);
+       //animatiton.AddClip(skillDict[skillName].Anim, skillDict[skillName].skillName);
        return skillDict[skillName];
     }    
 }
