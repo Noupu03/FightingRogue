@@ -7,7 +7,8 @@ using TMPro;
 public class ShopUIManager : MonoBehaviour
 {
     [Header("Root")]
-    [SerializeField] private GameObject rootPanel;
+    [SerializeField] private GameObject shopPanel;
+    [SerializeField] private GameObject GamePanel;
 
     [Header("Right Perk List")]
     [SerializeField] private Transform perkButtonParent;
@@ -21,6 +22,7 @@ public class ShopUIManager : MonoBehaviour
     [Header("Top UI")]
     [SerializeField] private TextMeshProUGUI roundText;
     [SerializeField] private TextMeshProUGUI costText;
+    [SerializeField] private TextMeshProUGUI ownerPlayerText;
 
     [Header("Bottom")]
     [SerializeField] private Button okButton;
@@ -51,10 +53,13 @@ public class ShopUIManager : MonoBehaviour
         onBuyRequested = buyRequested;
         onOkRequested = okRequested;
 
-        if (rootPanel != null) rootPanel.SetActive(true);
+        if (shopPanel != null) shopPanel.SetActive(true);
+        if (GamePanel != null) GamePanel.SetActive(false);
 
         if (roundText != null) roundText.text = $"Round {currentRound}";
         RefreshCostUI(cost);
+
+        RefreshOwnerPlayerUI();
 
         BuildButtons(offers);
 
@@ -63,7 +68,8 @@ public class ShopUIManager : MonoBehaviour
             okButton.onClick.RemoveAllListeners();
             okButton.onClick.AddListener(() =>
             {
-                if (rootPanel != null) rootPanel.SetActive(false);
+                if (shopPanel != null) shopPanel.SetActive(false);
+                if (GamePanel != null) GamePanel.SetActive(true);
                 onOkRequested?.Invoke();
             });
         }
@@ -149,4 +155,13 @@ public class ShopUIManager : MonoBehaviour
         spawnedButtons.Clear();
         lastClickTime.Clear();
     }
+
+    private void RefreshOwnerPlayerUI()
+    {
+        if (ownerPlayerText == null) return;
+
+        // ¿¹: ownerIndex = 0 -> Player 1
+        ownerPlayerText.text = $"Player {ownerIndex + 1} Selecting";
+    }
+
 }
