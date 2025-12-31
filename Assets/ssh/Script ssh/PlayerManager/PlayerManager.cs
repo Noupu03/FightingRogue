@@ -1,14 +1,14 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using System.Collections.Generic;
+using System.Linq;//디버깅 테스트용
+
 public class PlayerManager : MonoBehaviour
 {
     [Header("Players")]
     [SerializeField] private GameObject playerPrefab;
     [SerializeField] private PlayerInput playerInput;
 
-    [Header("Skills")]
-    [SerializeField] private Skill[] allSkills;//임시
 
     [SerializeField] private Vector3 p1SpawnPos = new Vector3(-5f, 0f, 0f);
     [SerializeField] private Vector3 p2SpawnPos = new Vector3(5f, 0f, 0f);
@@ -37,18 +37,15 @@ public class PlayerManager : MonoBehaviour
         UpdatePlayer(ref p1);
         UpdatePlayer(ref p2);
         // ===== 디버그: P1 / P2 스킬 딕셔너리 상태 =====
-        /*
-        Debug.Log(
-            $"allSkills: {(allSkills == null ? "null" : $"count={allSkills.Length}")}"
-        );
+        string p1Skills = p1.unlockedSkills == null? "null"
+            : string.Join(", ", p1.unlockedSkills.Values.Select(s => s.skillName));
 
-        Debug.Log(
-            $"[P1] unlockedSkills: {(p1.unlockedSkills == null ? "null" : p1.unlockedSkills.Count.ToString())}"
-        );
+        string p2Skills = p2.unlockedSkills == null
+            ? "null"
+            : string.Join(", ", p2.unlockedSkills.Values.Select(s => s.skillName));
 
-        Debug.Log(
-            $"[P2] unlockedSkills: {(p2.unlockedSkills == null ? "null" : p2.unlockedSkills.Count.ToString())}"
-        );*/
+        Debug.Log($"[P1] Cost={p1.cost}, Skills=[{p1Skills}]");
+        Debug.Log($"[P2] Cost={p2.cost}, Skills=[{p2Skills}]");
     }
     PlayerStruct CreatePlayer(Vector3 pos, int index, string actionMapName)
     {
@@ -61,23 +58,9 @@ public class PlayerManager : MonoBehaviour
         var map = playerInput.actions.FindActionMap(actionMapName);
         map.Enable();
 
-        Dictionary<SkillKey, Skill> dict = new Dictionary<SkillKey, Skill>();
-        if (allSkills != null)
-        {
-            for (int i = 0; i < allSkills.Length; i++)
-            {
-                Skill s = allSkills[i];
-                if (s == null) continue;
 
-                SkillKey key = s.GetKey();
-                if (!dict.ContainsKey(key))
-                {
-                    dict.Add(key, s);
-                }
-            }
-        }
 
-        return new PlayerStruct//할당
+        return new PlayerStruct
         {
             transform = go.transform,
             rb = go.GetComponent<Rigidbody2D>(),
@@ -96,14 +79,14 @@ public class PlayerManager : MonoBehaviour
             Hp = 100f,
             cost = 0,
 
-
             isGrounded = false,
             isJumping = false,
             isControlAble = false,
             animElapsedTime = 0f,
             jumpTimer = 0f,
             wasGrounded = false,
-            unlockedSkills = dict
+
+            unlockedSkills = new Dictionary<SkillKey, Skill>() // 처음엔 비어 있음
         };
     }
     //string a = { $"{up.bool},{down},{},{},{},{},{},{},{}" };

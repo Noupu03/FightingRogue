@@ -27,30 +27,33 @@ public class ShopUIManager : MonoBehaviour
     [Header("Bottom")]
     [SerializeField] private Button okButton;
 
+    [Header("Refs")]
+    [SerializeField] private SkillManager skillManager;
+
+
     private readonly List<Button> spawnedButtons = new List<Button>();
     private readonly Dictionary<Button, float> lastClickTime = new Dictionary<Button, float>();
 
     private int ownerIndex;
     private int ownerCost;
 
-    private Action<int, Skill> onBuyRequested;
     private Action onOkRequested;
 
     private float doubleClickThreshold = 0.28f;
 
     public void Open(
-        int currentRound,
-        int loserIndex,
-        int cost,
-        List<Skill> offers,
-        Action<int, Skill> buyRequested,
-        Action okRequested
+    int currentRound,
+    int loserIndex,
+    int cost,
+    Action okRequested
     )
+
+
+
     {
         ownerIndex = loserIndex;
         ownerCost = cost;
 
-        onBuyRequested = buyRequested;
         onOkRequested = okRequested;
 
         if (shopPanel != null) shopPanel.SetActive(true);
@@ -61,7 +64,20 @@ public class ShopUIManager : MonoBehaviour
 
         RefreshOwnerPlayerUI();
 
+        List<Skill> all = null;
+        if (skillManager != null)
+        {
+            all = skillManager.GetAllSkills(); // 전체 받아오기
+        }
+        List<Skill> offers = PickRandomOffersFromAll(all, 6);
+
         BuildButtons(offers);
+
+        // 초기 프리뷰
+        if (offers != null && offers.Count > 0) Preview(offers[0]);
+        else Preview(null);
+
+
 
         if (okButton != null)
         {
@@ -74,9 +90,6 @@ public class ShopUIManager : MonoBehaviour
             });
         }
 
-        // 초기 프리뷰
-        if (offers != null && offers.Count > 0) Preview(offers[0]);
-        else Preview(null);
     }
 
     public void RefreshCostUI(int newCost)
@@ -98,19 +111,19 @@ public class ShopUIManager : MonoBehaviour
 
             Button btn = Instantiate(perkButtonPrefab, perkButtonParent);
             spawnedButtons.Add(btn);
-            lastClickTime[btn] = -999f;
+            lastClickTime[btn] = -999f;//-999f 는 “이 버튼은 지금 더블클릭 판정에서 제외하라” 라는 의미의 의도적인 더미 타임값
 
             TextMeshProUGUI label = btn.GetComponentInChildren<TextMeshProUGUI>();
             if (label != null) label.text = skill != null ? skill.name : "NULL";
 
             btn.onClick.AddListener(() =>
             {
-                HandleClick(btn, skill);
+                SkillChoice(btn, skill);
             });
         }
     }
 
-    private void HandleClick(Button btn, Skill skill)
+    private void SkillChoice(Button btn, Skill skill)//플머 주저리에 있는 skillChoice 함수
     {
         // 1) 단일 클릭: 프리뷰
         Preview(skill);
@@ -121,10 +134,17 @@ public class ShopUIManager : MonoBehaviour
 
         if (now - prev <= doubleClickThreshold)
         {
-            onBuyRequested?.Invoke(ownerIndex, skill);
+            if (skillManager != null)
+            {
+                skillManager.TryBuySkill(ownerIndex, skill);
+                RefreshCostUI(skillManager != null ? skillManager.GetCost(ownerIndex) : ownerCost);
+            }
+
             lastClickTime[btn] = -999f;
             return;
         }
+
+
 
         lastClickTime[btn] = now;
     }
@@ -163,5 +183,29 @@ public class ShopUIManager : MonoBehaviour
         // 예: ownerIndex = 0 -> Player 1
         ownerPlayerText.text = $"Player {ownerIndex + 1} Selecting";
     }
+
+    private List<Skill> PickRandomOffersFromAll(List<Skill> all, int count)
+    {
+        List<Skill> result = new List<Skill>();
+        if (all == null || all.Count == 0) return result;
+
+        // null 제거 + 풀 생성
+        List<Skill> pool = new List<Skill>();
+        for (int i = 0; i < all.Count; i++)
+        {
+            if (all[i] != null) pool.Add(all[i]);
+        }
+
+        int pick = Mathf.Min(count, pool.Count);
+        for (int i = 0; i < pick; i++)
+        {
+            int r = UnityEngine.Random.Range(0, pool.Count);
+            result.Add(pool[r]);
+            pool.RemoveAt(r); // 중복 방지
+        }
+
+        return result;
+    }
+
 
 }

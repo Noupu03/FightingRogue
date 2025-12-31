@@ -801,10 +801,11 @@ MonoBehaviour:
   previewNameText: {fileID: 2928508282960051096}
   previewAnimator: {fileID: 0}
   previewTriggerName: Preview
-  roundText: {fileID: 0}
+  roundText: {fileID: 1587014081}
   costText: {fileID: 1108486398}
   ownerPlayerText: {fileID: 1583948933}
   okButton: {fileID: 6821360317908449959}
+  skillManager: {fileID: 1676020778}
 --- !u!4 &202987842
 Transform:
   m_ObjectHideFlags: 0
@@ -1144,8 +1145,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerManager
   playerPrefab: {fileID: 7122583484222597031, guid: 44c6640a246a1d54e9c66184f5795fee, type: 3}
   playerInput: {fileID: 666414109}
-  allSkills:
-  - {fileID: 11400000, guid: 14b2978f00060eb4d93766b7e862dfda, type: 2}
   p1SpawnPos: {x: -5, y: 0, z: 0}
   p2SpawnPos: {x: 5, y: 0, z: 0}
 --- !u!114 &666414109
@@ -2452,6 +2451,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillManager
   allSkills:
   - {fileID: 11400000, guid: b8cf4c3ed78e6e74fb6f6db2b7bc2752, type: 2}
+  playerManager: {fileID: 666414108}
+  perkPrice: 1
 --- !u!1 &1784595398
 GameObject:
   m_ObjectHideFlags: 0

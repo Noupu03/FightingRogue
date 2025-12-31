@@ -163,14 +163,7 @@ public class GameManager : MonoBehaviour
 
         if (shopUI != null)
         {
-            shopUI.Open(
-                round,
-                loserIndex,
-                cost,
-                offers,
-                OnBuyRequested,
-                OnShopOk
-            );
+            shopUI.Open(round, loserIndex, cost, OnShopOk);
         }
     }
 
