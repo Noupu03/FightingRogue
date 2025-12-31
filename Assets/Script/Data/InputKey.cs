@@ -3,5 +3,5 @@ using System;
 public struct InputKey
 {
     public InputState keyData;
-    public double timeData;
+    public int timeData;
 }

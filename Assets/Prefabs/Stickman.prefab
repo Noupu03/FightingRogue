@@ -265,8 +265,8 @@ TrailRenderer:
       m_RotationOrder: 4
     colorGradient:
       serializedVersion: 2
-      key0: {r: 1, g: 1, b: 1, a: 0.5882353}
-      key1: {r: 1, g: 1, b: 1, a: 0}
+      key0: {r: 1, g: 1, b: 1, a: 1}
+      key1: {r: 1, g: 1, b: 1, a: 0.39215687}
       key2: {r: 0, g: 0, b: 0, a: 0}
       key3: {r: 0, g: 0, b: 0, a: 0}
       key4: {r: 0, g: 0, b: 0, a: 0}
@@ -464,8 +464,8 @@ LineRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 11
   m_Positions:
-  - {x: -0.055, y: -0.665, z: 0}
-  - {x: 0.048, y: 0.102, z: 0}
+  - {x: -1.44, y: 1.83, z: 0}
+  - {x: -1.44, y: 2.48, z: 0}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 0.175
@@ -818,8 +818,8 @@ TrailRenderer:
       m_RotationOrder: 4
     colorGradient:
       serializedVersion: 2
-      key0: {r: 1, g: 1, b: 1, a: 0.5882353}
-      key1: {r: 1, g: 1, b: 1, a: 0}
+      key0: {r: 1, g: 1, b: 1, a: 1}
+      key1: {r: 1, g: 1, b: 1, a: 0.39215687}
       key2: {r: 0, g: 0, b: 0, a: 0}
       key3: {r: 0, g: 0, b: 0, a: 0}
       key4: {r: 0, g: 0, b: 0, a: 0}
@@ -939,9 +939,9 @@ LineRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 12
   m_Positions:
-  - {x: -0.054885354, y: -0.66622347, z: 0}
-  - {x: -0.00403325, y: -1.155988, z: 0}
-  - {x: -0.23493478, y: -1.5994793, z: 0}
+  - {x: -1.4330647, y: 1.8418365, z: 0}
+  - {x: -1.68119, y: 1.4202327, z: 0}
+  - {x: -1.8954669, y: 0.9684745, z: 0}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 0.175
@@ -1402,9 +1402,9 @@ LineRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 12
   m_Positions:
-  - {x: 0.025093075, y: 0.1084983, z: 0}
-  - {x: 0.4864854, y: -0.01186133, z: 0}
-  - {x: 0.87308943, y: -0.32893753, z: 0}
+  - {x: -1.44, y: 2.48, z: 0}
+  - {x: -0.94000006, y: 2.48, z: 0}
+  - {x: -0.44000006, y: 2.48, z: 0}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 0.175
@@ -1545,9 +1545,9 @@ LineRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 12
   m_Positions:
-  - {x: -0.039901584, y: -0.6619491, z: 0}
-  - {x: 0.45049137, y: -0.5601061, z: 0}
-  - {x: 0.39764866, y: -1.0573059, z: 0}
+  - {x: -1.4469354, y: 1.8418365, z: 0}
+  - {x: -1.1988101, y: 1.4202327, z: 0}
+  - {x: -0.9845333, y: 0.9684745, z: 0}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 0.175
@@ -1702,6 +1702,7 @@ GameObject:
   - component: {fileID: 4632356040293327105}
   - component: {fileID: 5189449460784062877}
   - component: {fileID: 1110132406221692152}
+  - component: {fileID: 7446693206079532397}
   m_Layer: 0
   m_Name: Stickman
   m_TagString: Untagged
@@ -1933,6 +1934,48 @@ MonoBehaviour:
   rayDistance: 2
   rayOffset: 0.1
   groundedBufferTime: 0.05
+--- !u!114 &7446693206079532397
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7122583484222597031}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80e80201d2f3aae4a8e78749c914794b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RendererColorSetManager
+  A:
+    color: {r: 1, g: 1, b: 1, a: 1}
+    sprites:
+    - {fileID: 8352152405607156884}
+    - {fileID: 1254033054787186456}
+    - {fileID: 5498294981365132809}
+    - {fileID: 3259106791654840259}
+    - {fileID: 4763123397069920106}
+    lines:
+    - {fileID: 2371337241880799200}
+    - {fileID: 8489965967491271134}
+    - {fileID: 6860909439014631325}
+    - {fileID: 449855996623295414}
+    - {fileID: 2293420217539431564}
+  B:
+    color: {r: 1, g: 1, b: 1, a: 1}
+    lines:
+    - {fileID: 2371337241880799200}
+    - {fileID: 8489965967491271134}
+    - {fileID: 6860909439014631325}
+    - {fileID: 449855996623295414}
+    - {fileID: 2293420217539431564}
+  C:
+    startColor: {r: 1, g: 1, b: 1, a: 1}
+    endColor: {r: 1, g: 1, b: 1, a: 0.39215687}
+    trails:
+    - {fileID: 8354849067347338069}
+    - {fileID: 2106578411299838580}
+    - {fileID: 688409083962643781}
+    - {fileID: 6985166846073155948}
 --- !u!1 &7676273193721547542
 GameObject:
   m_ObjectHideFlags: 0
@@ -2080,9 +2123,9 @@ LineRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 12
   m_Positions:
-  - {x: 0.04502054, y: 0.101080574, z: 0}
-  - {x: -0.4319083, y: -0.04484223, z: 0}
-  - {x: -0.6749886, y: -0.48177695, z: 0}
+  - {x: -1.44, y: 2.48, z: 0}
+  - {x: -1.94, y: 2.48, z: 0}
+  - {x: -2.44, y: 2.48, z: 0}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 0.175
@@ -2312,8 +2355,8 @@ TrailRenderer:
       m_RotationOrder: 4
     colorGradient:
       serializedVersion: 2
-      key0: {r: 1, g: 1, b: 1, a: 0.5882353}
-      key1: {r: 1, g: 1, b: 1, a: 0}
+      key0: {r: 1, g: 1, b: 1, a: 1}
+      key1: {r: 1, g: 1, b: 1, a: 0.39215687}
       key2: {r: 0, g: 0, b: 0, a: 0}
       key3: {r: 0, g: 0, b: 0, a: 0}
       key4: {r: 0, g: 0, b: 0, a: 0}
@@ -2584,8 +2627,8 @@ TrailRenderer:
       m_RotationOrder: 4
     colorGradient:
       serializedVersion: 2
-      key0: {r: 1, g: 1, b: 1, a: 0.5882353}
-      key1: {r: 1, g: 1, b: 1, a: 0}
+      key0: {r: 1, g: 1, b: 1, a: 1}
+      key1: {r: 1, g: 1, b: 1, a: 0.39215687}
       key2: {r: 0, g: 0, b: 0, a: 0}
       key3: {r: 0, g: 0, b: 0, a: 0}
       key4: {r: 0, g: 0, b: 0, a: 0}

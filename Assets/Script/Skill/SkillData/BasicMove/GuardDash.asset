@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 164bb46b93c57064daa61fb0df744343, type: 3}
+  m_Name: GuardDash
+  m_EditorClassIdentifier: Assembly-CSharp::Skill
+  skillName: GuardDash
+  lastAnime: Guard
+  command:
+  - keyData: 72
+    timeData: 1
+  anim: {fileID: 7400000, guid: 327d3d9e4c1f8a142af04f7cbb732158, type: 2}
