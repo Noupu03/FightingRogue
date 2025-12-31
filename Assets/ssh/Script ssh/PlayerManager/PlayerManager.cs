@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using System.Collections.Generic;
+using System.Linq;//디버깅 테스트용
 
 public class PlayerManager : MonoBehaviour
 {
@@ -8,8 +9,10 @@ public class PlayerManager : MonoBehaviour
     [SerializeField] private GameObject playerPrefab;
     [SerializeField] private PlayerInput playerInput;
 
-    [Header("Skills")]
-    [SerializeField] private Skill[] allSkills;//임시
+
+    [SerializeField] private Vector3 p1SpawnPos = new Vector3(-5f, 0f, 0f);
+    [SerializeField] private Vector3 p2SpawnPos = new Vector3(5f, 0f, 0f);
+
 
     private PlayerStruct p1;
     private PlayerStruct p2;
@@ -23,30 +26,26 @@ public class PlayerManager : MonoBehaviour
     private float riseDamping = 20f;
     private float maxJumpHoldTime = 2f;
     private float fastFallForce = 40f;
-
     void Start()
     {
-        p1 = CreatePlayer(new Vector3(-5, 0), 0, "P1");
-        p2 = CreatePlayer(new Vector3(5, 0), 1, "P2");
-    }
+        p1 = CreatePlayer(p1SpawnPos, 0, "P1");
+        p2 = CreatePlayer(p2SpawnPos, 1, "P2");
 
+    }
     void Update()
     {
         UpdatePlayer(ref p1);
         UpdatePlayer(ref p2);
         // ===== 디버그: P1 / P2 스킬 딕셔너리 상태 =====
-        /*
-        Debug.Log(
-            $"allSkills: {(allSkills == null ? "null" : $"count={allSkills.Length}")}"
-        );
+        /*string p1Skills = p1.unlockedSkills == null? "null"
+            : string.Join(", ", p1.unlockedSkills.Values.Select(s => s.skillName));
 
-        Debug.Log(
-            $"[P1] unlockedSkills: {(p1.unlockedSkills == null ? "null" : p1.unlockedSkills.Count.ToString())}"
-        );
+        string p2Skills = p2.unlockedSkills == null
+            ? "null"
+            : string.Join(", ", p2.unlockedSkills.Values.Select(s => s.skillName));
 
-        Debug.Log(
-            $"[P2] unlockedSkills: {(p2.unlockedSkills == null ? "null" : p2.unlockedSkills.Count.ToString())}"
-        );*/
+        Debug.Log($"[P1] Cost={p1.cost}, Skills=[{p1Skills}]");
+        Debug.Log($"[P2] Cost={p2.cost}, Skills=[{p2Skills}]");*/
     }
 
     PlayerStruct CreatePlayer(Vector3 pos, int index, string actionMapName)
@@ -60,23 +59,9 @@ public class PlayerManager : MonoBehaviour
         var map = playerInput.actions.FindActionMap(actionMapName);
         map.Enable();
 
-        Dictionary<SkillKey, Skill> dict = new Dictionary<SkillKey, Skill>();
-        if (allSkills != null)
-        {
-            for (int i = 0; i < allSkills.Length; i++)
-            {
-                Skill s = allSkills[i];
-                if (s == null) continue;
 
-                SkillKey key = s.GetKey();
-                if (!dict.ContainsKey(key))
-                {
-                    dict.Add(key, s);
-                }
-            }
-        }
 
-        return new PlayerStruct//할당
+        return new PlayerStruct
         {
             transform = go.transform,
             rb = go.GetComponent<Rigidbody2D>(),
@@ -93,13 +78,16 @@ public class PlayerManager : MonoBehaviour
             ultimate = map.FindAction("Ultimate"),
 
             Hp = 100f,
+            cost = 0,
 
             isGrounded = false,
             isJumping = false,
             isControlAble = false,
             animElapsedTime = 0f,
             jumpTimer = 0f,
-            unlockedSkills = dict
+            wasGrounded = false,
+
+            unlockedSkills = new Dictionary<SkillKey, Skill>() // 처음엔 비어 있음
         };
     }
     //string a = { $"{up.bool},{down},{},{},{},{},{},{},{}" };
@@ -115,20 +103,22 @@ public class PlayerManager : MonoBehaviour
         p.transform.position += Vector3.right * x * moveSpeed * Time.deltaTime;
 
         // ===== 수직 입력 =====
-        bool upHeld = p.up.IsPressed();    
+        bool upHeld = p.up.IsPressed();
         bool downHeld = p.down.IsPressed();
+
+        bool jumpPressed = p.jump.WasPressedThisFrame();
         bool jumpHeld = p.jump.IsPressed();
 
         float vertical = 0f;
         if (jumpHeld) vertical = 1f;
         else if (downHeld) vertical = -1f;
 
-        HandleJump(ref p, vertical);
+        bool jumpStartedThisFrame = HandleJump(ref p, jumpPressed, jumpHeld, vertical);
 
         // MoveX
         p.animator.SetFloat("MoveX", x);
         p.animator.SetFloat("AbsMoveX", Mathf.Abs(x));//절대값
-        
+
         // ===== 방향 전환(좌/우 플립) =====
         if (x < -0.01f)
         {
@@ -142,44 +132,59 @@ public class PlayerManager : MonoBehaviour
             s.x = Mathf.Abs(s.x);
             p.transform.localScale = s;
         }
+
         // Ground
         p.animator.SetBool("IsGrounded", p.isGrounded);
 
-        // Jump trigger: 지상에서만
-        if (p.isGrounded && p.jump.WasPressedThisFrame())
+        // Jump trigger: 점프가 실제로 시작된 프레임에만
+        if (jumpStartedThisFrame)
         {
+            p.animator.ResetTrigger("Jump");
             p.animator.SetTrigger("Jump");
             p.animator.SetBool("IsJumping", true);
         }
 
-        // Jump 상태가 아니면 IsJumping 해제
-        // (Jump 애니가 끝나서 OnAir로 넘어간 시점)
-        AnimatorStateInfo state = p.animator.GetCurrentAnimatorStateInfo(0);
-        if (!state.IsName("Jump"))
+        // Jump 상태 플래그(애니용): 공중이면 true로 두는 편이 안정적
+        // (Jump/OnAir/Land 트랜지션 구성에 따라 필요 없으면 제거 가능)
+        if (!p.isGrounded)
+        {
+            p.animator.SetBool("IsJumping", true);
+        }
+        else
         {
             p.animator.SetBool("IsJumping", false);
         }
 
+        // ===== 착지 순간 감지 =====
+        bool landedThisFrame = (!p.wasGrounded && p.isGrounded);
+        if (landedThisFrame)
+        {
+            // 착지 시 점프 트리거/점프 상태 강제 제거
+            p.animator.ResetTrigger("Jump");
+            p.isJumping = false;
+        }
+        p.wasGrounded = p.isGrounded;
 
     }
-
-
-
-    void HandleJump(ref PlayerStruct p, float verticalInput)
+    bool HandleJump(ref PlayerStruct p, bool jumpPressed, bool jumpHeld, float verticalInput)
     {
+        bool started = false;
+
         bool jump = verticalInput > 0;
         bool down = verticalInput < 0;
 
-        if (jump && p.isGrounded && !p.isJumping)
+        // 점프 시작: 지상에서 눌린 순간에만
+        if (jumpPressed && p.isGrounded && !p.isJumping)
         {
             p.isJumping = true;
-            
             p.jumpTimer = 0f;
 
             p.rb.linearVelocity = new Vector2(p.rb.linearVelocity.x, jumpStartForce);
+            started = true;
         }
 
-        if (jump && p.isJumping)
+        // 홀드로 추가 상승(누르고 있는 동안만)
+        if (jumpHeld && p.isJumping)
         {
             p.jumpTimer += Time.deltaTime;
 
@@ -214,16 +219,20 @@ public class PlayerManager : MonoBehaviour
             p.rb.linearVelocity = new Vector2(p.rb.linearVelocity.x, -fastFallForce);
         }
 
-        if (!jump)
+        // 버튼을 떼면 홀드 점프 종료
+        if (!jumpHeld)
         {
             p.isJumping = false;
         }
+        return started;
     }
+
     public void SetGrounded(int index, bool grounded)
     {
         if (index == 0) p1.isGrounded = grounded;
         else p2.isGrounded = grounded;
     }
+
     public bool TryGetSkill(int playerIndex, string state, string input, out Skill skill)
     {
         skill = null;
@@ -250,5 +259,96 @@ public class PlayerManager : MonoBehaviour
         if (playerIndex == 0) p1.Hp = hp;
         else p2.Hp = hp;
     }
+    public int GetCost(int playerIndex)
+    {
+        if (playerIndex == 0) return p1.cost;
+        return p2.cost;
+    }
 
+    public void AddCost(int playerIndex, int amount)
+    {
+        if (amount <= 0) return;
+
+        if (playerIndex == 0)
+        {
+            p1.cost += amount;
+        }
+        else
+        {
+            p2.cost += amount;
+        }
+    }
+
+    public bool TrySpendCost(int playerIndex, int amount)
+    {
+        if (amount <= 0) return true;
+
+        if (playerIndex == 0)
+        {
+            if (p1.cost < amount) return false;
+            p1.cost -= amount;
+            return true;
+        }
+
+        if (p2.cost < amount) return false;
+        p2.cost -= amount;
+        return true;
+    }
+
+    // 구매=해금
+    public bool UnlockSkill(int playerIndex, Skill skill)
+    {
+        if (skill == null) return false;
+
+        SkillKey key = skill.GetKey();
+
+        if (playerIndex == 0)
+        {
+            if (p1.unlockedSkills == null) p1.unlockedSkills = new Dictionary<SkillKey, Skill>();
+            if (p1.unlockedSkills.ContainsKey(key)) return false;
+
+            p1.unlockedSkills.Add(key, skill);
+            return true;
+        }
+
+        if (p1.unlockedSkills == null) p2.unlockedSkills = new Dictionary<SkillKey, Skill>();
+        if (p2.unlockedSkills.ContainsKey(key)) return false;
+
+        p2.unlockedSkills.Add(key, skill);
+        return true;
+    }
+    public void ResetPlayersForNewRound(float hpMax)
+    {
+        ResetOne(ref p1, p1SpawnPos, hpMax);
+        ResetOne(ref p2, p2SpawnPos, hpMax);
+    }
+
+    private void ResetOne(ref PlayerStruct p, Vector3 spawnPos, float hpMax)
+    {
+        if (p.transform != null)
+        {
+            p.transform.position = spawnPos;
+        }
+
+        if (p.rb != null)
+        {
+            p.rb.linearVelocity = Vector2.zero;
+            p.rb.angularVelocity = 0f;
+        }
+
+        p.Hp = hpMax;
+        p.isGrounded = false;
+        p.isJumping = false;
+        p.isHiting = false;
+        p.isControlAble = true;
+        p.jumpTimer = 0f;
+        p.wasGrounded = false;
+
+        if (p.animator != null)
+        {
+            p.animator.Rebind();
+            p.animator.Update(0f);
+        }
+    }
+    
 }

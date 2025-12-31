@@ -1,38 +1,32 @@
 using UnityEngine;
 using TMPro;
-
-public struct PlayerData
-{
-    public PlayerData(int x, int y)
-    {
-        win = x;
-        Hp = y;
-    }
-
-    public int win { get; private set; }
-    public int Hp { get; set; }
-    public void WinPlus() => win++;
-}
+using System.Collections.Generic;
 
 public class GameManager : MonoBehaviour
 {
     public enum GameState
     {
         Playing,
-        PerkSelecting,
+        ShopOpen,
         MatchEnded
     }
 
     [Header("Refs")]
     [SerializeField] private PlayerManager playerManager;
-    [SerializeField] private SkillManager skillManager;
+    [SerializeField] private ShopUIManager shopUI;
+
+    [Header("Shop Rule")]
+    [SerializeField] private int loserCostGain = 3;
+    [SerializeField] private int offerCount = 6;
+    [SerializeField] private int perkPrice = 1; // 일단 고정 가격
+    [SerializeField] private Skill[] allSkills; // 오퍼 풀
 
     [Header("Rule")]
     [SerializeField] private int winsToWinMatch = 3;
     [SerializeField] private float roundStartHp = 100f;
 
     [Header("Round Timer")]
-    [SerializeField] private float roundDurationSeconds = 60f; // 라운드 제한 시간(초)
+    [SerializeField] private float roundDurationSeconds = 60f;
     private float remainTime;
 
     [Header("UI (TMP)")]
@@ -40,14 +34,16 @@ public class GameManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI p2HpText;
     [SerializeField] private TextMeshProUGUI timeText;
     [SerializeField] private TextMeshProUGUI scoreText;
+    [SerializeField] private TextMeshProUGUI roundText;
 
     private int round;
-    private PlayerData Player1 = new PlayerData(0, 0);
-    private PlayerData Player2 = new PlayerData(0, 0);
+    public int CurrentRound => round;
+
+    private int p1Win;
+    private int p2Win;
 
     private GameState state = GameState.Playing;
-
-    private int pendingPerkOwner = -1; // 패배자(퍽 선택자) 0/1, 무승부면 -1
+    private int shopOwner = -1; // 패자(상점 오픈 대상)
 
     void Start()
     {
@@ -61,7 +57,6 @@ public class GameManager : MonoBehaviour
         if (state != GameState.Playing) return;
         if (playerManager == null) return;
 
-        // ===== 타이머 감소 =====
         remainTime -= Time.deltaTime;
         if (remainTime < 0f) remainTime = 0f;
 
@@ -70,14 +65,12 @@ public class GameManager : MonoBehaviour
 
         UpdateUI(p1Hp, p2Hp, remainTime);
 
-        // ===== 종료 조건 1) HP 0 =====
         if (p1Hp <= 0f || p2Hp <= 0f)
         {
             EndRoundByHp(p1Hp, p2Hp);
             return;
         }
 
-        // ===== 종료 조건 2) 시간 초과 =====
         if (remainTime <= 0f)
         {
             EndRoundByTimeOver(p1Hp, p2Hp);
@@ -94,12 +87,11 @@ public class GameManager : MonoBehaviour
 
         if (playerManager != null)
         {
-            playerManager.SetHp(0, roundStartHp);
-            playerManager.SetHp(1, roundStartHp);
+            playerManager.ResetPlayersForNewRound(roundStartHp);
+
         }
 
-        pendingPerkOwner = -1;
-
+        shopOwner = -1;
         Debug.Log($"Round {round} Start");
     }
 
@@ -110,124 +102,122 @@ public class GameManager : MonoBehaviour
 
         if (p1Dead && p2Dead)
         {
-            // HP 동시 0 -> 무승부
-            pendingPerkOwner = -1;
-            Debug.Log($"Round {round} Draw (Double KO)");
             StartNextRoundImmediate();
             return;
         }
 
         if (p2Dead)
         {
-            // P1 승 / P2 패
-            Win(ref Player1);
-            pendingPerkOwner = 1;
-            Debug.Log($"Round {round} P1 Win (P1 wins={Player1.win})");
+            p1Win++;
+            shopOwner = 1; // 패자=P2
         }
         else if (p1Dead)
         {
-            // P2 승 / P1 패
-            Win(ref Player2);
-            pendingPerkOwner = 0;
-            Debug.Log($"Round {round} P2 Win (P2 wins={Player2.win})");
+            p2Win++;
+            shopOwner = 0; // 패자=P1
         }
 
         UpdateScoreUI();
 
         if (CheckMatchEnd()) return;
 
-        EnterPerkSelection(pendingPerkOwner);
+        OpenShop(shopOwner);
     }
 
     private void EndRoundByTimeOver(float p1Hp, float p2Hp)
     {
-        // 시간 초과 시:
-        // 1) HP가 같으면 무승부
-        // 2) HP가 더 높은 쪽 승리
-        // 3) 승리 시 패배자가 퍽 선택(룰 그대로 유지)
         if (Mathf.Approximately(p1Hp, p2Hp))
         {
-            pendingPerkOwner = -1;
-            Debug.Log($"Round {round} Draw (Time Over)");
             StartNextRoundImmediate();
             return;
         }
 
         if (p1Hp > p2Hp)
         {
-            Win(ref Player1);
-            pendingPerkOwner = 1;
-            Debug.Log($"Round {round} P1 Win (Time Over) (P1 wins={Player1.win})");
+            p1Win++;
+            shopOwner = 1;
         }
         else
         {
-            Win(ref Player2);
-            pendingPerkOwner = 0;
-            Debug.Log($"Round {round} P2 Win (Time Over) (P2 wins={Player2.win})");
+            p2Win++;
+            shopOwner = 0;
         }
 
         UpdateScoreUI();
 
         if (CheckMatchEnd()) return;
 
-        EnterPerkSelection(pendingPerkOwner);
+        OpenShop(shopOwner);
     }
 
-    private void Win(ref PlayerData player)
+    private void OpenShop(int loserIndex)
     {
-        player.WinPlus();
-    }
-
-    private bool CheckMatchEnd()
-    {
-        if (Player1.win >= winsToWinMatch)
-        {
-            DeclareMatchWinner(0);
-            return true;
-        }
-
-        if (Player2.win >= winsToWinMatch)
-        {
-            DeclareMatchWinner(1);
-            return true;
-        }
-
-        return false;
-    }
-
-    private void DeclareMatchWinner(int winnerIndex)
-    {
-        state = GameState.MatchEnded;
-        Time.timeScale = 1f;
-
-        Debug.Log(winnerIndex == 0 ? "MATCH WINNER: P1" : "MATCH WINNER: P2");
-        // TODO: 최종 승리 UI/연출
-    }
-
-    private void EnterPerkSelection(int loserIndex)
-    {
-        state = GameState.PerkSelecting;
-
-        // 게임 정지 (UI는 클릭 가능)
+        state = GameState.ShopOpen;
         Time.timeScale = 0f;
 
-        Debug.Log($"Perk selecting for loser: P{loserIndex + 1}");
+        // 패자 코스트 +3
+        playerManager.AddCost(loserIndex, loserCostGain);
 
-        // TODO: 여기서 퍽 선택 UI 패널 켜기 (loserIndex 넘겨서 표시)
+        int cost = playerManager.GetCost(loserIndex);
+        List<Skill> offers = BuildRandomOffers(offerCount);
+
+        if (shopUI != null)
+        {
+            shopUI.Open(round, loserIndex, cost, OnShopOk);
+        }
     }
 
-    // UI 버튼에서 호출
-    public void OnPerkSelected(int loserIndex, string skillName)
+    private List<Skill> BuildRandomOffers(int count)
     {
-        if (state != GameState.PerkSelecting) return;
-        if (loserIndex != pendingPerkOwner) return;
+        List<Skill> offers = new List<Skill>();
+        if (allSkills == null || allSkills.Length == 0) return offers;
 
-        if (skillManager != null && !string.IsNullOrEmpty(skillName))
+        List<int> pool = new List<int>(allSkills.Length);
+        for (int i = 0; i < allSkills.Length; i++) pool.Add(i);
+
+        int pick = Mathf.Min(count, pool.Count);
+        for (int i = 0; i < pick; i++)
         {
-            //skillManager.giveSkill(skillName);
+            int r = Random.Range(0, pool.Count);
+            int idx = pool[r];
+            pool.RemoveAt(r);
+
+            Skill s = allSkills[idx];
+            if (s != null) offers.Add(s);
         }
 
-        // UI 닫기 등 처리 후 라운드 시작
+        return offers;
+    }
+
+    private void OnBuyRequested(int loserIndex, Skill skill)
+    {
+        if (state != GameState.ShopOpen) return;
+        if (loserIndex != shopOwner) return;
+        if (skill == null) return;
+
+        // 코스트 소모
+        bool paid = playerManager.TrySpendCost(loserIndex, perkPrice);
+        if (!paid)
+        {
+            shopUI.RefreshCostUI(playerManager.GetCost(loserIndex));
+            return;
+        }
+
+        // 구매=해금
+        bool unlocked = playerManager.UnlockSkill(loserIndex, skill);
+        if (!unlocked)
+        {
+            // 이미 해금된 스킬이면 비용 롤백
+            playerManager.AddCost(loserIndex, perkPrice);
+        }
+
+        shopUI.RefreshCostUI(playerManager.GetCost(loserIndex));
+    }
+
+    private void OnShopOk()
+    {
+        if (state != GameState.ShopOpen) return;
+
         Time.timeScale = 1f;
         round++;
         StartRound();
@@ -236,14 +226,33 @@ public class GameManager : MonoBehaviour
 
     private void StartNextRoundImmediate()
     {
-        // 무승부는 퍽 선택 없이 바로 다음 라운드
         round++;
         StartRound();
         UpdateUIForce();
     }
 
-    // ===== UI =====
+    private bool CheckMatchEnd()
+    {
+        if (p1Win >= winsToWinMatch)
+        {
+            state = GameState.MatchEnded;
+            Time.timeScale = 1f;
+            Debug.Log("MATCH WINNER: P1");
+            return true;
+        }
 
+        if (p2Win >= winsToWinMatch)
+        {
+            state = GameState.MatchEnded;
+            Time.timeScale = 1f;
+            Debug.Log("MATCH WINNER: P2");
+            return true;
+        }
+
+        return false;
+    }
+
+    // ===== UI =====
     private void UpdateUI(float p1Hp, float p2Hp, float time)
     {
         if (p1HpText != null) p1HpText.text = Mathf.CeilToInt(p1Hp).ToString();
@@ -251,19 +260,20 @@ public class GameManager : MonoBehaviour
 
         if (timeText != null)
         {
-            // mm:ss
             int t = Mathf.CeilToInt(time);
             int m = t / 60;
             int s = t % 60;
             timeText.text = $"{m:00}:{s:00}";
         }
 
+        if (roundText != null) roundText.text = $"Round {round}";
+
         UpdateScoreUI();
     }
 
     private void UpdateScoreUI()
     {
-        if (scoreText != null) scoreText.text = $"{Player1.win} : {Player2.win}";
+        if (scoreText != null) scoreText.text = $"{p1Win} : {p2Win}";
     }
 
     private void UpdateUIForce()
