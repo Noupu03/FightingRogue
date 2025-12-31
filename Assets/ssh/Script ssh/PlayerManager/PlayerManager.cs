@@ -37,7 +37,7 @@ public class PlayerManager : MonoBehaviour
         UpdatePlayer(ref p1);
         UpdatePlayer(ref p2);
         // ===== 디버그: P1 / P2 스킬 딕셔너리 상태 =====
-        string p1Skills = p1.unlockedSkills == null? "null"
+        /*string p1Skills = p1.unlockedSkills == null? "null"
             : string.Join(", ", p1.unlockedSkills.Values.Select(s => s.skillName));
 
         string p2Skills = p2.unlockedSkills == null
@@ -45,8 +45,9 @@ public class PlayerManager : MonoBehaviour
             : string.Join(", ", p2.unlockedSkills.Values.Select(s => s.skillName));
 
         Debug.Log($"[P1] Cost={p1.cost}, Skills=[{p1Skills}]");
-        Debug.Log($"[P2] Cost={p2.cost}, Skills=[{p2Skills}]");
+        Debug.Log($"[P2] Cost={p2.cost}, Skills=[{p2Skills}]");*/
     }
+
     PlayerStruct CreatePlayer(Vector3 pos, int index, string actionMapName)
     {
         GameObject go = Instantiate(playerPrefab, pos, Quaternion.identity);
@@ -349,5 +350,5 @@ public class PlayerManager : MonoBehaviour
             p.animator.Update(0f);
         }
     }
-
+    
 }
