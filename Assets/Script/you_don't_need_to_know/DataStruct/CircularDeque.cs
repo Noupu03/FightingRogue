@@ -1,3 +1,4 @@
+using NUnit.Framework;
 using System;
 
 public class CircularDeque<T>
@@ -45,5 +46,13 @@ public class CircularDeque<T>
 
     public T GetRear() => is_empty() ? throw new Exception("Empty") : array[(front + 1) % range];
 
-
+    public System.Collections.Generic.List<T> ToList()
+    {
+        System.Collections.Generic.List<T> list = new System.Collections.Generic.List<T>();
+        while (is_empty())
+        {
+            list.Add(DeleteRear());
+        }
+        return list;
+    }
 }

@@ -17,13 +17,14 @@ public class InputManager : MonoBehaviour
 
     private PlayerStruct PlayerData;
 
-    public int derayframe;
-    private void Awake()
-    {
-        actionMap = inputAsset.FindActionMap(targetMapName);
-    }
+    public int timingContol; //커맨드 딜레이 시간 용
+
+    public int actionDelay = 0;//커맨드 행동 직전 기달리기용
+
+
     void OnEnable()
     {
+        actionMap = inputAsset.FindActionMap(targetMapName);
         //나중에 분리
         PlayerData = GetComponent<PlayerStruct>();
 
@@ -42,6 +43,7 @@ public class InputManager : MonoBehaviour
 
     void OnDisable()
     {
+        actionDelay = 0;
         //버그예외처리필요
         if (actionMap == null) return;
 
@@ -54,16 +56,20 @@ public class InputManager : MonoBehaviour
 
     private void FixedUpdate()
     {
-        derayframe++;//딜레이 프레임
-        
+        timingContol++;//딜레이 프레임
+
+        //만약 3프레임 이상 입력 안하면 입력 초기화 시키기 부분
+
         //나중에 개선해
-        if((bufferkeys.GetRear().keyData & InputState.weekAttack & InputState.StrongAttack & InputState.Shield & InputState.Ultimate) != 0)
+        if ((bufferkeys.GetRear().keyData & InputState.weekAttack & InputState.StrongAttack & InputState.Shield & InputState.Ultimate) != 0)
         {
-            // 플레이어 잠시 경직
-            //PlayerData.unlockedSkills
-            // 
+            actionDelay++;
+            if (actionDelay >= 3)//3프레임 대기
+            {
+                actionDelay = 0;
+                ActionSkill();
+            }
         }
-        //2. 
     }
 
     private void performInvoked(InputAction.CallbackContext context)
@@ -72,22 +78,54 @@ public class InputManager : MonoBehaviour
         {
             nowState |= data;
         }
-        bufferkeys.AddData(new InputKey(nowState, derayframe));
-        derayframe = 0;
+        bufferkeys.AddData(new InputKey(nowState, timingContol));
 
         Debug.Log($"입력 감지됨! 액션 이름: {context.action.name}");
         //고려해야할 것은 
     }
-        
-
     private void canceledInvoked(InputAction.CallbackContext context)
     {
         if (Enum.TryParse<InputState>(context.action.name, out InputState data))
         {
             nowState &= ~data;
         }
-        bufferkeys.AddData(new InputKey(nowState, derayframe));
-        derayframe = 0;
+        bufferkeys.AddData(new InputKey(nowState, timingContol));
 
+    }
+
+    void ActionSkill()
+    {
+        //현재 코드에 상태에 따른 분기를 추가하지 않았기에 추가해야함
+        bool found = false;
+        var bufferData = bufferkeys.ToList();
+
+        //모든 스킬들 탐색
+        foreach (Skill Skill in PlayerData.unlockedSkills.Values)
+        {
+            //입력 버퍼 데이터 복사하고 초기화
+            bufferkeys.ToList();
+            int count = Skill.command.Count - 1;
+
+            //커맨드 찾기 부분 
+            for (int i = 0; i <= bufferData.Count; i++)
+            {
+                //커맨드 맞으면
+                if (Skill.command[count].keyData == bufferData[i].keyData)
+                    count--;
+
+                //커맨드가 일치하면
+                if (count == 0)
+                {
+                    found = true;
+                }
+            }
+            if (found)
+            {
+                //event 만들어서 스킬 트리거에서 발동?
+                Debug.Log($"{Skill.SkillName} 스킬 발동!");
+                Skill.Action();
+                break;
+            }
+        }
     }
 }

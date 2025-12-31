@@ -8,7 +8,7 @@ public class Skill : ScriptableObject
     [SerializeField]
     private string lastAnime;
     [SerializeField]
-    private System.Collections.Generic.List<InputKey> command;
+    public System.Collections.Generic.List<InputKey> command;
     //윗 커맨드 상태일때 타이밍 조건
     [SerializeField]
     public AnimationClip anim;
