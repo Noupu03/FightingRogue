@@ -35,6 +35,6 @@ public struct PlayerStruct
 
 
     // Skills
-    public Dictionary<SkillKey, Skill> unlockedSkills;//언락된 스킬들 넣는 딕셔너리
+    public List<Skill> unlockedSkills {  get;set; } //언락된 스킬들 넣는 딕셔너리
 }
 

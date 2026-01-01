@@ -14,9 +14,15 @@ public class PlayerManager : MonoBehaviour
     [SerializeField] private Vector3 p2SpawnPos = new Vector3(5f, 0f, 0f);
 
 
-    private PlayerStruct p1;
-    private PlayerStruct p2;
+    
 
+    public PlayerStruct p1;
+    public PlayerStruct p2;
+
+    InputManager p1inputManager;
+    InputManager p2inputManager;
+
+    [SerializeField] public Skill [] DefaultSkills;
     // ===== 이동 / 점프 파라미터 =====
     private float moveSpeed = 10f;
 
@@ -26,7 +32,7 @@ public class PlayerManager : MonoBehaviour
     private float riseDamping = 20f;
     private float maxJumpHoldTime = 2f;
     private float fastFallForce = 40f;
-    void Start()
+    void Awake()
     {
         p1 = CreatePlayer(p1SpawnPos, 0, "P1");
         p2 = CreatePlayer(p2SpawnPos, 1, "P2");
@@ -87,7 +93,7 @@ public class PlayerManager : MonoBehaviour
             jumpTimer = 0f,
             wasGrounded = false,
 
-            unlockedSkills = new Dictionary<SkillKey, Skill>() // 처음엔 비어 있음
+            unlockedSkills = new List<Skill>(DefaultSkills) //기본 스킬 제외 처음엔 비어 있음
         };
     }
     //string a = { $"{up.bool},{down},{},{},{},{},{},{},{}" };
@@ -233,20 +239,21 @@ public class PlayerManager : MonoBehaviour
         else p2.isGrounded = grounded;
     }
 
-    public bool TryGetSkill(int playerIndex, string state, string input, out Skill skill)
-    {
-        skill = null;
+    //public bool TryGetSkill(int playerIndex, string state, string input, out Skill skill)
+    //{
+    //    skill = null;
 
-        SkillKey key = new SkillKey(state, input);
-        Dictionary<SkillKey, Skill> dict = null;
+    //    SkillKey key = new SkillKey(state, input);
+    //    List<Skill> SkillList = null;
 
-        if (playerIndex == 0) dict = p1.unlockedSkills;
-        else if (playerIndex == 1) dict = p2.unlockedSkills;
+    //    if (playerIndex == 0) SkillList = p1.unlockedSkills;
+    //    else if (playerIndex == 1) SkillList = p2.unlockedSkills;
 
-        if (dict == null) return false;
+    //    if (SkillList == null) return false;
 
-        return dict.TryGetValue(key, out skill);
-    }
+    //    //return SkillList.TryGetValue(key, out skill);
+    //    return SkillList.TryGetValue(key, out skill);
+    //}
 
     public float GetHp(int playerIndex)
     {
@@ -304,17 +311,17 @@ public class PlayerManager : MonoBehaviour
 
         if (playerIndex == 0)
         {
-            if (p1.unlockedSkills == null) p1.unlockedSkills = new Dictionary<SkillKey, Skill>();
-            if (p1.unlockedSkills.ContainsKey(key)) return false;
+            if (p1.unlockedSkills == null) p1.unlockedSkills = new List<Skill>();
+            if (p1.unlockedSkills.Exists(s => s == skill)) return false;
 
-            p1.unlockedSkills.Add(key, skill);
+            p1.unlockedSkills.Add(skill);
             return true;
         }
 
-        if (p1.unlockedSkills == null) p2.unlockedSkills = new Dictionary<SkillKey, Skill>();
-        if (p2.unlockedSkills.ContainsKey(key)) return false;
+        if (p2.unlockedSkills == null) p2.unlockedSkills = new List<Skill>();
+        if (p2.unlockedSkills.Exists(s => s == skill)) return false;
 
-        p2.unlockedSkills.Add(key, skill);
+        p2.unlockedSkills.Add(skill);
         return true;
     }
     public void ResetPlayersForNewRound(float hpMax)

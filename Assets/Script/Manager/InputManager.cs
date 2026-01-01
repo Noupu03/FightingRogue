@@ -7,27 +7,22 @@ using UnityEngine.InputSystem;
 public class InputManager : MonoBehaviour
 {
 
-    public InputActionAsset inputAsset; // Input Action Editor 데이터
-    public string targetMapName; //데이터 속 Action Map Data  
+   
     InputActionMap actionMap; //키 설정 데이터들
-
     public CircularDeque<InputKey> bufferkeys; //키입력 버퍼
-
     public InputState nowState; //객체가 판정용으로 쓸 enumData
-
-    private PlayerStruct PlayerData;
-
+    public PlayerStruct PlayerData;
     public int timingContol; //커맨드 딜레이 시간 용
-
     public int actionDelay = 0;//커맨드 행동 직전 기달리기용
 
+    //스킬 사용 테스트용 나중에 기능 분리 원함
+    private Animator animator;
 
     void OnEnable()
     {
-        actionMap = inputAsset.FindActionMap(targetMapName);
-        //나중에 분리
-        PlayerData = GetComponent<PlayerStruct>();
-
+        PlayerData = FindAnyObjectByType<PlayerManager>().GetComponent<PlayerManager>().p1;
+        animator = PlayerData.animator;
+        actionMap = GetComponent<PlayerInput>().currentActionMap;
         bufferkeys = new CircularDeque<InputKey>();
         //버그예외처리필요
         if (actionMap == null) return;
@@ -54,6 +49,15 @@ public class InputManager : MonoBehaviour
         }
     }
 
+    private void Update()
+    {
+        //Debug.Log($"애니메이션 진행도{animator.GetCurrentAnimatorStateInfo(0).normalizedTime}");
+        if (animator.GetCurrentAnimatorStateInfo(0).normalizedTime>=1.0f &(animator.GetBool("IsControl")==false))
+        {
+            EnableControl();
+        }
+    }
+
     private void FixedUpdate()
     {
         timingContol++;//딜레이 프레임
@@ -61,12 +65,13 @@ public class InputManager : MonoBehaviour
         //만약 3프레임 이상 입력 안하면 입력 초기화 시키기 부분
 
         //나중에 개선해
-        if ((bufferkeys.GetRear().keyData & InputState.weekAttack & InputState.StrongAttack & InputState.Shield & InputState.Ultimate) != 0)
+        if (animator.GetBool("IsControl")&((bufferkeys.TryGetRear().keyData & (InputState.weekAttack | InputState.StrongAttack | InputState.Shield | InputState.Ultimate)) != 0))
         {
             actionDelay++;
             if (actionDelay >= 3)//3프레임 대기
             {
                 actionDelay = 0;
+                Debug.Log("1단계 스킬이 발동되");
                 ActionSkill();
             }
         }
@@ -77,10 +82,12 @@ public class InputManager : MonoBehaviour
         if (Enum.TryParse<InputState>(context.action.name, out InputState data))
         {
             nowState |= data;
+            Debug.Log($"입력 감지됨! 액션 이름: {nowState}");
         }
         bufferkeys.AddData(new InputKey(nowState, timingContol));
+        Debug.Log($"입력 감지됨! 액션 이름: {nowState},{timingContol}");
 
-        Debug.Log($"입력 감지됨! 액션 이름: {context.action.name}");
+        //Debug.Log($"입력 감지됨! 액션 이름: {context.action.name}");
         //고려해야할 것은 
     }
     private void canceledInvoked(InputAction.CallbackContext context)
@@ -90,6 +97,7 @@ public class InputManager : MonoBehaviour
             nowState &= ~data;
         }
         bufferkeys.AddData(new InputKey(nowState, timingContol));
+        Debug.Log($"입력 감지됨! 액션 이름: {nowState},{timingContol}");
 
     }
 
@@ -100,32 +108,50 @@ public class InputManager : MonoBehaviour
         var bufferData = bufferkeys.ToList();
 
         //모든 스킬들 탐색
-        foreach (Skill Skill in PlayerData.unlockedSkills.Values)
+        foreach (Skill Skill in PlayerData.unlockedSkills)
         {
-            //입력 버퍼 데이터 복사하고 초기화
-            bufferkeys.ToList();
-            int count = Skill.command.Count - 1;
 
+            //입력 버퍼 데이터 복사하고 초기화
+            int count = Skill.command.Count-1;
+            Debug.Log($"{Skill.SkillName}스킬 커맨드{count}");
+            Debug.Log($"버퍼 데이터{bufferData.Count - 1}");
             //커맨드 찾기 부분 
-            for (int i = 0; i <= bufferData.Count; i++)
+            for (int i = 0; i <= bufferData.Count-1; i++)
             {
+                Debug.Log($"SkillCount체크 {count},버퍼 데이터 체크 {i}");
                 //커맨드 맞으면
-                if (Skill.command[count].keyData == bufferData[i].keyData)
+                if ((Skill.command[count].keyData & bufferData[i].keyData)!=0)
                     count--;
 
                 //커맨드가 일치하면
-                if (count == 0)
+                if (count < 0)
                 {
+                    Debug.Log("FindSkill");
                     found = true;
+                    break;
                 }
             }
             if (found)
             {
-                //event 만들어서 스킬 트리거에서 발동?
-                Debug.Log($"{Skill.SkillName} 스킬 발동!");
-                Skill.Action();
+                //나중에 트리거로 발동시키기 의도
+                Debug.Log("ActionSkill");
+                animator.CrossFade(Skill.skillName, 0.1f);
+                Debug.Log($"스킬이름{Skill.skillName}");
+                DisableControl();
                 break;
             }
         }
+    }
+    public void DisableControl()
+    {
+        animator.SetBool("IsControl", false);
+    }
+
+    // 2. 제어권을 돌려주는 함수 (애니메이션 종료 시점용)
+    //추후에 GoIdle트리거를 애니메이션에 내장
+    public void EnableControl()
+    {
+        animator.SetBool("IsControl", true);
+        animator.SetTrigger("GoIdle");
     }
 }

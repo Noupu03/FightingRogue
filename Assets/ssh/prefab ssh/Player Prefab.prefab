@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 7204898854492772448}
   - component: {fileID: 598238024078550193}
   - component: {fileID: 4399894788762274650}
+  - component: {fileID: -4641629810435920873}
   m_Layer: 0
   m_Name: Player Prefab
   m_TagString: Untagged
@@ -202,3 +203,118 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GroundChecker
   manager: {fileID: 0}
   playerIndex: 0
+  groundMask:
+    serializedVersion: 2
+    m_Bits: 0
+  rayDistance: 0.15
+  rayOffset: 0.25
+  groundedBufferTime: 0.05
+--- !u!114 &-4641629810435920873
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3505180393424762738}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69024234782f8f74eab79c152889f973, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InputManager
+  nowState: 0
+  PlayerData:
+    transform: {fileID: 0}
+    rb: {fileID: 0}
+    animator: {fileID: 0}
+    Hp: 0
+    cost: 0
+    up:
+      m_Name: Up
+      m_Type: 0
+      m_ExpectedControlType: 
+      m_Id: 01d3427a-ea10-46d1-ab78-8ca1a76adf15
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+    left:
+      m_Name: Left
+      m_Type: 0
+      m_ExpectedControlType: 
+      m_Id: 600b3331-3070-4bd9-9bc1-92dca96384d9
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+    down:
+      m_Name: Down
+      m_Type: 0
+      m_ExpectedControlType: 
+      m_Id: 76849761-63f6-476c-b883-ab268238dc4b
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+    right:
+      m_Name: Right
+      m_Type: 0
+      m_ExpectedControlType: 
+      m_Id: 57f4007c-3038-4693-8e07-b01d073469c7
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+    jump:
+      m_Name: Jump
+      m_Type: 0
+      m_ExpectedControlType: 
+      m_Id: 8df83d03-31ae-48c2-abae-2308e77d119c
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+    weekAttack:
+      m_Name: Week Attack
+      m_Type: 0
+      m_ExpectedControlType: 
+      m_Id: a03cdef0-e0b8-4a8a-9822-a6b886eb9690
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+    shield:
+      m_Name: Shield
+      m_Type: 0
+      m_ExpectedControlType: 
+      m_Id: 07deb469-5b61-4ae3-8770-9747309eb3e9
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+    strongAttack:
+      m_Name: Strong Attack
+      m_Type: 0
+      m_ExpectedControlType: 
+      m_Id: 7516a481-6917-4806-a14a-fec8b176e39e
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+    ultimate:
+      m_Name: Ultimate
+      m_Type: 0
+      m_ExpectedControlType: 
+      m_Id: 61fed6e4-f9a3-48f3-ab95-fd47949ed80e
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+    isGrounded: 0
+    isJumping: 0
+    isHiting: 0
+    isControlAble: 0
+    animElapsedTime: 0
+    jumpTimer: 0
+    wasGrounded: 0
+  timingContol: 0
+  actionDelay: 0
