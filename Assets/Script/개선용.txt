@@ -15,7 +15,7 @@
 
 [Dictionary를 List전환 작업중]
 PlayerManager.TryGetSkill 참조가 0이여서 우선 비활성화 시킴.
-
+			
 추후 애니메이션 제어권 컨트롤을 animation clip에 내장
 
 InputManager와 애니메이션 발생 분리

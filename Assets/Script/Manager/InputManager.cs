@@ -2,12 +2,13 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.EnhancedTouch;
 
 
 public class InputManager : MonoBehaviour
 {
 
-   
+
     InputActionMap actionMap; //키 설정 데이터들
     public CircularDeque<InputKey> bufferkeys; //키입력 버퍼
     public InputState nowState; //객체가 판정용으로 쓸 enumData
@@ -52,7 +53,7 @@ public class InputManager : MonoBehaviour
     private void Update()
     {
         //Debug.Log($"애니메이션 진행도{animator.GetCurrentAnimatorStateInfo(0).normalizedTime}");
-        if (animator.GetCurrentAnimatorStateInfo(0).normalizedTime>=1.0f &(animator.GetBool("IsControl")==false))
+        if (animator.GetCurrentAnimatorStateInfo(0).normalizedTime >= 1.0f & (animator.GetBool("IsControl") == false))
         {
             EnableControl();
         }
@@ -65,7 +66,7 @@ public class InputManager : MonoBehaviour
         //만약 3프레임 이상 입력 안하면 입력 초기화 시키기 부분
 
         //나중에 개선해
-        if (animator.GetBool("IsControl")&((bufferkeys.TryGetRear().keyData & (InputState.weekAttack | InputState.StrongAttack | InputState.Shield | InputState.Ultimate)) != 0))
+        if (animator.GetBool("IsControl") & ((bufferkeys.TryGetRear().keyData & (InputState.weekAttack | InputState.StrongAttack | InputState.Shield | InputState.Ultimate)) != 0))
         {
             actionDelay++;
             if (actionDelay >= 3)//3프레임 대기
@@ -110,35 +111,36 @@ public class InputManager : MonoBehaviour
         //모든 스킬들 탐색
         foreach (Skill Skill in PlayerData.unlockedSkills)
         {
-
-            //입력 버퍼 데이터 복사하고 초기화
-            int count = Skill.command.Count-1;
-            Debug.Log($"{Skill.SkillName}스킬 커맨드{count}");
-            Debug.Log($"버퍼 데이터{bufferData.Count - 1}");
-            //커맨드 찾기 부분 
-            for (int i = 0; i <= bufferData.Count-1; i++)
+            Debug.Log($"스킬이름{Skill.skillName},d{animator.GetCurrentAnimatorClipInfo(0)[0].clip.name}");
+            //애니메이션과 비교
+            if (animator.GetCurrentAnimatorClipInfo(0)[0].clip.name == Skill.LastAnime)
             {
-                Debug.Log($"SkillCount체크 {count},버퍼 데이터 체크 {i}");
-                //커맨드 맞으면
-                if ((Skill.command[count].keyData & bufferData[i].keyData)!=0)
-                    count--;
+                //입력 버퍼 데이터 복사하고 초기화
+                int count = Skill.command.Count - 1;
 
-                //커맨드가 일치하면
-                if (count < 0)
+                //커맨드 찾기 부분 
+                for (int i = 0; i <= bufferData.Count - 1; i++)
                 {
-                    Debug.Log("FindSkill");
-                    found = true;
+                    //커맨드 맞으면
+                    if ((Skill.command[count].keyData & bufferData[i].keyData) == Skill.command[count].keyData)
+                        count--;
+
+                    //커맨드가 일치하면
+                    if (count < 0)
+                    {
+                        found = true;
+                        break;
+                    }
+                }
+                if (found)
+                {
+                    //나중에 트리거로 발동시키기 의도
+                    Debug.Log("ActionSkill");
+                    animator.CrossFade(Skill.skillName, 0.1f);
+                    Debug.Log($"스킬이름{Skill.skillName}");
+                    DisableControl();
                     break;
                 }
-            }
-            if (found)
-            {
-                //나중에 트리거로 발동시키기 의도
-                Debug.Log("ActionSkill");
-                animator.CrossFade(Skill.skillName, 0.1f);
-                Debug.Log($"스킬이름{Skill.skillName}");
-                DisableControl();
-                break;
             }
         }
     }
