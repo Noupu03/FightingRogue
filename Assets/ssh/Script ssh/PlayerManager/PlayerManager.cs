@@ -34,7 +34,10 @@ public class PlayerManager : MonoBehaviour
     private float maxRiseSpeed = 60f;
     private float riseDamping = 20f;
     private float maxJumpHoldTime = 2f;
-    private float fastFallForce = 40f;
+    private float fastFallForce = 30f;
+
+    // 최대 하강 속도(양수로 적고, 내부에서 -로 사용)
+    private float maxFallSpeed = 30f;
 
     void Awake()
     {
@@ -184,7 +187,7 @@ public class PlayerManager : MonoBehaviour
         // 앉은 상태에서도 점프 가능해야 하므로 그대로 처리
         float vertical = 0f;
         if (jumpHeld) vertical = 1f;
-        else if (downHeld) vertical = -1f;
+        else if (downHeld) vertical = -0.5f;//하강속도
 
         bool jumpStartedThisFrame = HandleJump(ref p, jumpPressed, jumpHeld, vertical);
 
@@ -286,11 +289,13 @@ public class PlayerManager : MonoBehaviour
             p.rb.linearVelocity = new Vector2(p.rb.linearVelocity.x, -fastFallForce);
         }
 
+
         // 버튼을 떼면 홀드 점프 종료
         if (!jumpHeld)
         {
             p.isJumping = false;
         }
+
         return started;
     }
 
