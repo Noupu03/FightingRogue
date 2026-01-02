@@ -360,6 +360,27 @@ public class PlayerManager : MonoBehaviour
         SyncBackToP1P2();
         return true;
     }
+    // ===== 커맨드 길이 기반 정렬(긴 것 우선) =====
+    private static int GetCommandCount(Skill s)
+    {
+        if (s == null) return 0;
+
+        // Skill의 Command 원소 개수 기준
+        return (s.command == null) ? 0 : s.command.Count;
+    }
+
+
+    private static void SortUnlockedSkillsByCommandLength(ref PlayerStruct p)
+    {
+        if (p.unlockedSkills == null) return;
+
+        // 1순위: 커맨드 길이(내림차순, 긴 것 먼저)
+        // 2순위: 같은 길이면 이름으로(일관성 유지용)
+        p.unlockedSkills = p.unlockedSkills
+            .OrderByDescending(s => GetCommandCount(s))
+            .ThenBy(s => s == null ? "" : s.skillName)
+            .ToList();
+    }
 
     // 구매=해금
     public bool UnlockSkill(int playerIndex, Skill skill)
@@ -373,6 +394,10 @@ public class PlayerManager : MonoBehaviour
         if (p.unlockedSkills.Exists(s => s == skill)) return false;
 
         p.unlockedSkills.Add(skill);
+
+        // 커맨드 긴 스킬이 먼저 비교되도록 정렬
+        SortUnlockedSkillsByCommandLength(ref p);
+
         players[playerIndex] = p;
 
         SyncBackToP1P2();
