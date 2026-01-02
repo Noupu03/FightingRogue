@@ -9,20 +9,23 @@ public class PlayerManager : MonoBehaviour
     [SerializeField] private GameObject playerPrefab;
     [SerializeField] private PlayerInput playerInput;
 
-
     [SerializeField] private Vector3 p1SpawnPos = new Vector3(-5f, 0f, 0f);
     [SerializeField] private Vector3 p2SpawnPos = new Vector3(5f, 0f, 0f);
 
-
-    
-
+    //p1/p2
     public PlayerStruct p1;
     public PlayerStruct p2;
+
+    // 동적 관리 리스트
+    private List<PlayerStruct> players = new List<PlayerStruct>();
 
     InputManager p1inputManager;
     InputManager p2inputManager;
 
-    [SerializeField] public Skill [] DefaultSkills;
+    [SerializeField] public Skill[] DefaultSkills;
+
+    
+
     // ===== 이동 / 점프 파라미터 =====
     private float moveSpeed = 10f;
 
@@ -31,27 +34,62 @@ public class PlayerManager : MonoBehaviour
     private float maxRiseSpeed = 60f;
     private float riseDamping = 20f;
     private float maxJumpHoldTime = 2f;
-    private float fastFallForce = 40f;
+    private float fastFallForce = 30f;
+
+    // 최대 하강 속도(양수로 적고, 내부에서 -로 사용)
+    private float maxFallSpeed = 30f;
+
     void Awake()
     {
+        // 생성
         p1 = CreatePlayer(p1SpawnPos, 0, "P1");
         p2 = CreatePlayer(p2SpawnPos, 1, "P2");
 
+        // 리스트로 통합 관리
+        players.Clear();
+        players.Add(p1);
+        players.Add(p2);
+
+        // p1/p2가 외부에서 필요하면 여기서 동기화된 값으로 유지
+        SyncBackToP1P2();
     }
+
     void Update()
     {
-        UpdatePlayer(ref p1);
-        UpdatePlayer(ref p2);
-        // ===== 디버그: P1 / P2 스킬 딕셔너리 상태 =====
-        /*string p1Skills = p1.unlockedSkills == null? "null"
-            : string.Join(", ", p1.unlockedSkills.Values.Select(s => s.skillName));
+        // 순회 업데이트(중복 제거)
+        for (int i = 0; i < players.Count; i++)
+        {
+            PlayerStruct p = players[i];   // struct 복사본
+            UpdatePlayer(ref p);
+            players[i] = p;                // 다시 저장
+        }
 
-        string p2Skills = p2.unlockedSkills == null
-            ? "null"
-            : string.Join(", ", p2.unlockedSkills.Values.Select(s => s.skillName));
+        // p1/p2 필드도 최신 상태로 유지
+        SyncBackToP1P2();
 
-        Debug.Log($"[P1] Cost={p1.cost}, Skills=[{p1Skills}]");
-        Debug.Log($"[P2] Cost={p2.cost}, Skills=[{p2Skills}]");*/
+        // ===== 디버그(테스트용): P1 / P2 스킬 리스트 상태 =====
+        
+        for (int i = 0; i < players.Count; i++)
+        {
+            var p = players[i];
+            string skills = p.unlockedSkills == null
+                ? "null"
+                : string.Join(", ", p.unlockedSkills.Select(s => s.skillName));
+
+            Debug.Log($"[P{i}] Cost={p.cost}, Skills=[{skills}]");
+        }
+        
+    }
+
+    private void SyncBackToP1P2()
+    {
+        if (players.Count > 0) p1 = players[0];
+        if (players.Count > 1) p2 = players[1];
+    }
+
+    private bool IsValidIndex(int index)
+    {
+        return index >= 0 && index < players.Count;
     }
 
     PlayerStruct CreatePlayer(Vector3 pos, int index, string actionMapName)
@@ -64,8 +102,6 @@ public class PlayerManager : MonoBehaviour
 
         var map = playerInput.actions.FindActionMap(actionMapName);
         map.Enable();
-
-
 
         return new PlayerStruct
         {
@@ -93,20 +129,24 @@ public class PlayerManager : MonoBehaviour
             jumpTimer = 0f,
             wasGrounded = false,
 
-            unlockedSkills = new List<Skill>(DefaultSkills) //기본 스킬 제외 처음엔 비어 있음
+
+            unlockedSkills = (DefaultSkills == null)
+                ? new List<Skill>()
+                : new List<Skill>(DefaultSkills) //기본 스킬 제외 처음엔 비어 있음
         };
     }
-    //string a = { $"{up.bool},{down},{},{},{},{},{},{},{}" };
 
     // ================= Update =================
     void UpdatePlayer(ref PlayerStruct p)
     {
-        // ===== 방향 입력 =====
-        float x = 0f;
-        if (p.left.IsPressed()) x -= 1f;
-        if (p.right.IsPressed()) x += 1f;
+        // IsControl(현재 구조에서 조작 가능 여부 애니 파라미터)
+        p.animator.SetBool("IsControl", p.isControlAble);
 
-        p.transform.position += Vector3.right * x * moveSpeed * Time.deltaTime;
+        // ===== 입력(좌/우) =====
+        // 입력값은 '바라보는 방향' 전환에도 사용해야 하므로 따로 보관
+        float xInput = 0f;
+        if (p.left.IsPressed()) xInput -= 1f;
+        if (p.right.IsPressed()) xInput += 1f;
 
         // ===== 수직 입력 =====
         bool upHeld = p.up.IsPressed();
@@ -115,29 +155,48 @@ public class PlayerManager : MonoBehaviour
         bool jumpPressed = p.jump.WasPressedThisFrame();
         bool jumpHeld = p.jump.IsPressed();
 
-        float vertical = 0f;
-        if (jumpHeld) vertical = 1f;
-        else if (downHeld) vertical = -1f;
+        // ===== Crouch(앉기) =====
+        // 조건: isControlAble==true 이면서, 지상에서, 아래키 홀드 중일 때만 진입/유지
+        // 점프/공격은 가능해야 하므로 입력은 막지 않고, 이동만 막는다
+        bool isCrouching = p.isControlAble && p.isGrounded && downHeld;
+        p.animator.SetBool("IsCrouch", isCrouching);
 
-        bool jumpStartedThisFrame = HandleJump(ref p, jumpPressed, jumpHeld, vertical);
+        // ===== 이동 적용 =====
+        // 앉은 상태에서는 좌우 이동만 막힘(점프/공격 입력은 그대로)
+        float xMove = isCrouching ? 0f : xInput;
 
-        // MoveX
-        p.animator.SetFloat("MoveX", x);
-        p.animator.SetFloat("AbsMoveX", Mathf.Abs(x));//절대값
+        // 현재 코드는 Transform 이동을 사용
+        p.transform.position += Vector3.right * xMove * moveSpeed * Time.deltaTime;
 
-        // ===== 방향 전환(좌/우 플립) =====
-        if (x < -0.01f)
+        // 앉은 상태에서 "바라보는 방향"은 바뀌어야 함
+        // 이동은 막았더라도 입력(xInput)이 있으면 플립은 수행
+        if (xInput < -0.01f)
         {
             Vector3 s = p.transform.localScale;
             s.x = -Mathf.Abs(s.x);
             p.transform.localScale = s;
         }
-        else if (x > 0.01f)
+        else if (xInput > 0.01f)
         {
             Vector3 s = p.transform.localScale;
             s.x = Mathf.Abs(s.x);
             p.transform.localScale = s;
         }
+
+        // ===== 점프 처리 =====
+        // 앉은 상태에서도 점프 가능해야 하므로 그대로 처리
+        float vertical = 0f;
+        if (jumpHeld) vertical = 1f;
+        else if (downHeld) vertical = -0.5f;//하강속도
+
+        bool jumpStartedThisFrame = HandleJump(ref p, jumpPressed, jumpHeld, vertical);
+
+        // MoveX
+        // 앉은 상태에서는 Run으로 가지 않게 0으로 주는 편이 자연스럽다
+        float animMoveX = isCrouching ? 0f : xMove;
+
+        p.animator.SetFloat("MoveX", animMoveX);
+        p.animator.SetFloat("AbsMoveX", Mathf.Abs(animMoveX));//절대값
 
         // Ground
         p.animator.SetBool("IsGrounded", p.isGrounded);
@@ -171,7 +230,12 @@ public class PlayerManager : MonoBehaviour
         }
         p.wasGrounded = p.isGrounded;
 
+        // 참고:
+        // Crouch 애니메이션 진입/유지는 Animator 쪽에서
+        // IsControl, IsGrounded, Down 입력(또는 별도 IsCrouch 파라미터) 조건으로 구성하면 된다.
+        // 여기서는 "이동 금지 + 방향 전환"만 코드로 보장한다.
     }
+
     bool HandleJump(ref PlayerStruct p, bool jumpPressed, bool jumpHeld, float verticalInput)
     {
         bool started = false;
@@ -225,80 +289,75 @@ public class PlayerManager : MonoBehaviour
             p.rb.linearVelocity = new Vector2(p.rb.linearVelocity.x, -fastFallForce);
         }
 
+
         // 버튼을 떼면 홀드 점프 종료
         if (!jumpHeld)
         {
             p.isJumping = false;
         }
+
         return started;
     }
 
     public void SetGrounded(int index, bool grounded)
     {
-        if (index == 0) p1.isGrounded = grounded;
-        else p2.isGrounded = grounded;
+        if (!IsValidIndex(index)) return;
+
+        PlayerStruct p = players[index];
+        p.isGrounded = grounded;
+        players[index] = p;
+
+        // p1/p2도 최신화
+        SyncBackToP1P2();
     }
-
-    //public bool TryGetSkill(int playerIndex, string state, string input, out Skill skill)
-    //{
-    //    skill = null;
-
-    //    SkillKey key = new SkillKey(state, input);
-    //    List<Skill> SkillList = null;
-
-    //    if (playerIndex == 0) SkillList = p1.unlockedSkills;
-    //    else if (playerIndex == 1) SkillList = p2.unlockedSkills;
-
-    //    if (SkillList == null) return false;
-
-    //    //return SkillList.TryGetValue(key, out skill);
-    //    return SkillList.TryGetValue(key, out skill);
-    //}
 
     public float GetHp(int playerIndex)
     {
-        if (playerIndex == 0) return p1.Hp;
-        return p2.Hp;
+        if (!IsValidIndex(playerIndex)) return 0f;
+        return players[playerIndex].Hp;
     }
 
     public void SetHp(int playerIndex, float hp)
     {
-        if (playerIndex == 0) p1.Hp = hp;
-        else p2.Hp = hp;
+        if (!IsValidIndex(playerIndex)) return;
+
+        PlayerStruct p = players[playerIndex];
+        p.Hp = hp;
+        players[playerIndex] = p;
+
+        SyncBackToP1P2();
     }
+
     public int GetCost(int playerIndex)
     {
-        if (playerIndex == 0) return p1.cost;
-        return p2.cost;
+        if (!IsValidIndex(playerIndex)) return 0;
+        return players[playerIndex].cost;
     }
 
     public void AddCost(int playerIndex, int amount)
     {
         if (amount <= 0) return;
+        if (!IsValidIndex(playerIndex)) return;
 
-        if (playerIndex == 0)
-        {
-            p1.cost += amount;
-        }
-        else
-        {
-            p2.cost += amount;
-        }
+        PlayerStruct p = players[playerIndex];
+        p.cost += amount;
+        players[playerIndex] = p;
+
+        SyncBackToP1P2();
     }
 
     public bool TrySpendCost(int playerIndex, int amount)
     {
         if (amount <= 0) return true;
+        if (!IsValidIndex(playerIndex)) return false;
 
-        if (playerIndex == 0)
-        {
-            if (p1.cost < amount) return false;
-            p1.cost -= amount;
-            return true;
-        }
+        PlayerStruct p = players[playerIndex];
+        if (p.cost < amount) return false;
 
-        if (p2.cost < amount) return false;
-        p2.cost -= amount;
+        p.cost -= amount;
+        players[playerIndex] = p;
+
+        SyncBackToP1P2();
         return true;
     }
 
@@ -306,28 +365,36 @@ public class PlayerManager : MonoBehaviour
     public bool UnlockSkill(int playerIndex, Skill skill)
     {
         if (skill == null) return false;
+        if (!IsValidIndex(playerIndex)) return false;
 
-        SkillKey key = skill.GetKey();
+        PlayerStruct p = players[playerIndex];
 
-        if (playerIndex == 0)
-        {
-            if (p1.unlockedSkills == null) p1.unlockedSkills = new List<Skill>();
-            if (p1.unlockedSkills.Exists(s => s == skill)) return false;
+        if (p.unlockedSkills == null) p.unlockedSkills = new List<Skill>();
+        if (p.unlockedSkills.Exists(s => s == skill)) return false;
 
-            p1.unlockedSkills.Add(skill);
-            return true;
-        }
+        p.unlockedSkills.Add(skill);
+        players[playerIndex] = p;
 
-        if (p2.unlockedSkills == null) p2.unlockedSkills = new List<Skill>();
-        if (p2.unlockedSkills.Exists(s => s == skill)) return false;
-
-        p2.unlockedSkills.Add(skill);
+        SyncBackToP1P2();
         return true;
     }
+
     public void ResetPlayersForNewRound(float hpMax)
     {
-        ResetOne(ref p1, p1SpawnPos, hpMax);
-        ResetOne(ref p2, p2SpawnPos, hpMax);
+        // 기존 p1SpawnPos/p2SpawnPos 유지하면서도, 리스트로 처리
+        for (int i = 0; i < players.Count; i++)
+        {
+            Vector3 spawnPos = Vector3.zero;
+
+            if (i == 0) spawnPos = p1SpawnPos;
+            else if (i == 1) spawnPos = p2SpawnPos;
+
+            PlayerStruct p = players[i];
+            ResetOne(ref p, spawnPos, hpMax);
+            players[i] = p;
+        }
+
+        SyncBackToP1P2();
     }
 
     private void ResetOne(ref PlayerStruct p, Vector3 spawnPos, float hpMax)
@@ -357,5 +424,4 @@ public class PlayerManager : MonoBehaviour
             p.animator.Update(0f);
         }
     }
-    
 }
