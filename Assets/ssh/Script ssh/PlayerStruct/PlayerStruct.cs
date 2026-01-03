@@ -36,6 +36,6 @@ public struct PlayerStruct
 
 
     // Skills
-    public List<Skill> unlockedSkills {  get;set; } //언락된 스킬들 넣는 딕셔너리
+    public List<Skill> unlockedSkills {  get;set; } //언락된 스킬들 넣는 딕셔너리(리스트로 계획 변경.)
 }
 
