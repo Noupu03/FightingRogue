@@ -12181,7 +12181,7 @@ AnimationClip:
     intParameter: 0
     messageOptions: 0
   - time: 0.56666666
-    functionName: DisableControl
+    functionName: EnableControl
     data: 
     objectReferenceParameter: {fileID: 11500000, guid: 69024234782f8f74eab79c152889f973, type: 3}
     floatParameter: 0

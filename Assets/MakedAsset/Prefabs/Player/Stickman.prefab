@@ -464,7 +464,7 @@ LineRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 11
   m_Positions:
-  - {x: 0, y: -0.65, z: 0}
+  - {x: -0.124, y: -0.644, z: 0}
   - {x: 0, y: 0, z: 0}
   m_Parameters:
     serializedVersion: 3
@@ -939,9 +939,9 @@ LineRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 12
   m_Positions:
-  - {x: 0.006935348, y: -0.63816357, z: 0}
-  - {x: -0.24119037, y: -1.059767, z: 0}
-  - {x: -0.45546672, y: -1.5115254, z: 0}
+  - {x: -0.12197086, y: -0.62106854, z: 0}
+  - {x: -0.15452723, y: -1.1013633, z: 0}
+  - {x: -0.42654693, y: -1.5208932, z: 0}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 0.175
@@ -1077,7 +1077,7 @@ GameObject:
   m_Component:
   - component: {fileID: 966930129506765675}
   - component: {fileID: 8095492828239565780}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: BodyBox
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1402,9 +1402,9 @@ LineRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 12
   m_Positions:
-  - {x: 0, y: 0, z: 0}
-  - {x: 0.5, y: 0, z: 0}
-  - {x: 1, y: 0, z: 0}
+  - {x: 0.0009273348, y: -0.0013471402, z: 0}
+  - {x: 0.28370395, y: -0.4146842, z: 0}
+  - {x: 0.50486106, y: 0.033745892, z: 0}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 0.175
@@ -1545,9 +1545,9 @@ LineRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 12
   m_Positions:
-  - {x: -0.006935348, y: -0.63816357, z: 0}
-  - {x: 0.24119037, y: -1.059767, z: 0}
-  - {x: 0.45546672, y: -1.5115254, z: 0}
+  - {x: -0.12740953, y: -0.6407152, z: 0}
+  - {x: 0.23291296, y: -0.993508, z: 0}
+  - {x: 0.2537117, y: -1.4930753, z: 0}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 0.175
@@ -2235,9 +2235,9 @@ LineRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 12
   m_Positions:
-  - {x: 0, y: 0, z: 0}
-  - {x: -0.5, y: 0, z: 0}
-  - {x: -1, y: 0, z: 0}
+  - {x: 0.016285773, y: 0.017599856, z: 0}
+  - {x: -0.28101975, y: -0.33248577, z: 0}
+  - {x: 0.18325666, y: -0.14688551, z: 0}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 0.175
