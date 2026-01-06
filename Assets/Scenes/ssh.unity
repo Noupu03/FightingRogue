@@ -802,10 +802,9 @@ MonoBehaviour:
   previewNameText: {fileID: 715863615080401420}
   previewCommandText: {fileID: 3795880686788513933}
   previewCostText: {fileID: 8740749145513430915}
-  previewAnimator: {fileID: 0}
+  previewAnimator: {fileID: 1629266278}
   previewTriggerName: Preview
-  stickmanAnimator: {fileID: 0}
-  previewBaseClipName: Preview_Default
+  stickmanAnimator: {fileID: 1629266278}
   roundText: {fileID: 1587014081}
   costText: {fileID: 1108486398}
   ownerPlayerText: {fileID: 1583948933}
@@ -2802,6 +2801,11 @@ CanvasRenderer:
 --- !u!4 &1629266272 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2934586537851917350, guid: 44c6640a246a1d54e9c66184f5795fee, type: 3}
+  m_PrefabInstance: {fileID: 840200547}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &1629266278 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 1752810380557513545, guid: 44c6640a246a1d54e9c66184f5795fee, type: 3}
   m_PrefabInstance: {fileID: 840200547}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1676020776

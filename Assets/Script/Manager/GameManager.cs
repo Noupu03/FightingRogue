@@ -18,8 +18,7 @@ public class GameManager : MonoBehaviour
     [Header("Shop Rule")]
     [SerializeField] private int loserCostGain = 3;
     [SerializeField] private int offerCount = 6;
-    [SerializeField] private int perkPrice = 1; // 일단 고정 가격
-    [SerializeField] private Skill[] allSkills; // 오퍼 풀
+
 
     [Header("Rule")]
     [SerializeField] private int winsToWinMatch = 3;
@@ -95,10 +94,10 @@ public class GameManager : MonoBehaviour
         Debug.Log($"Round {round} Start");
     }
 
-    private void EndRoundByHp(float p1Hp, float p2Hp)
+    private void EndRoundByHp(float p1Hp, float p2Hp)//체력줄어서 라운드 끝날때
     {
-        bool p1Dead = p1Hp <= 0f;
-        bool p2Dead = p2Hp <= 0f;
+        bool p1Dead = (p1Hp <= 0f);
+        bool p2Dead = (p2Hp <= 0f);
 
         if (p1Dead && p2Dead)
         {
@@ -124,7 +123,7 @@ public class GameManager : MonoBehaviour
         OpenShop(shopOwner);
     }
 
-    private void EndRoundByTimeOver(float p1Hp, float p2Hp)
+    private void EndRoundByTimeOver(float p1Hp, float p2Hp)//타임오버로 라운드 끝날때
     {
         if (Mathf.Approximately(p1Hp, p2Hp))
         {
@@ -160,39 +159,16 @@ public class GameManager : MonoBehaviour
             playerManager.SetShopLock(true);
         }
 
-
         // 패자 코스트 +3
         playerManager.AddCost(loserIndex, loserCostGain);
 
         int cost = playerManager.GetCost(loserIndex);
-        List<Skill> offers = BuildRandomOffers(offerCount);
 
+        // 스킬 선택은 ShopUI + SkillManager가 전담
         if (shopUI != null)
         {
             shopUI.Open(round, loserIndex, cost, OnShopOk);
         }
-    }
-
-    private List<Skill> BuildRandomOffers(int count)
-    {
-        List<Skill> offers = new List<Skill>();
-        if (allSkills == null || allSkills.Length == 0) return offers;
-
-        List<int> pool = new List<int>(allSkills.Length);
-        for (int i = 0; i < allSkills.Length; i++) pool.Add(i);
-
-        int pick = Mathf.Min(count, pool.Count);
-        for (int i = 0; i < pick; i++)
-        {
-            int r = Random.Range(0, pool.Count);
-            int idx = pool[r];
-            pool.RemoveAt(r);
-
-            Skill s = allSkills[idx];
-            if (s != null) offers.Add(s);
-        }
-
-        return offers;
     }
 
     private void OnBuyRequested(int loserIndex, Skill skill)
@@ -202,7 +178,7 @@ public class GameManager : MonoBehaviour
         if (skill == null) return;
 
         // 코스트 소모
-        bool paid = playerManager.TrySpendCost(loserIndex, perkPrice);
+        bool paid = playerManager.TrySpendCost(loserIndex, skill.skillCost);
         if (!paid)
         {
             shopUI.RefreshCostUI(playerManager.GetCost(loserIndex));
@@ -214,13 +190,13 @@ public class GameManager : MonoBehaviour
         if (!unlocked)
         {
             // 이미 해금된 스킬이면 비용 롤백
-            playerManager.AddCost(loserIndex, perkPrice);
+            playerManager.AddCost(loserIndex, skill.skillCost);
         }
 
         shopUI.RefreshCostUI(playerManager.GetCost(loserIndex));
     }
 
-    private void OnShopOk()
+    private void OnShopOk()//shop의 ok버튼 누를시
     {
         if (playerManager != null)
         {
@@ -234,19 +210,18 @@ public class GameManager : MonoBehaviour
 
     }
 
-    private void StartNextRoundImmediate()
+    private void StartNextRoundImmediate()//다음라운드 강제 시작
     {
         round++;
         StartRound();
         UpdateUIForce();
     }
 
-    private bool CheckMatchEnd()
+    private bool CheckMatchEnd()//매치 끝났을때 체크
     {
         if (p1Win >= winsToWinMatch)
         {
             state = GameState.MatchEnded;
-            Time.timeScale = 1f;
             Debug.Log("MATCH WINNER: P1");
             return true;
         }
@@ -254,7 +229,6 @@ public class GameManager : MonoBehaviour
         if (p2Win >= winsToWinMatch)
         {
             state = GameState.MatchEnded;
-            Time.timeScale = 1f;
             Debug.Log("MATCH WINNER: P2");
             return true;
         }
