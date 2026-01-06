@@ -14,10 +14,7 @@ public class hitBox : MonoBehaviour
     void OnEnable()
     {
         boxCollider = GetComponent<BoxCollider2D>();
-
-
     }
-
     void OnTriggerEnter2D(Collider2D other)
     {
         Debug.Log($"{other.name}충돌감지");
@@ -25,6 +22,7 @@ public class hitBox : MonoBehaviour
         {
             PlayerManager playerManager = FindAnyObjectByType<PlayerManager>().GetComponent<PlayerManager>();
             playerManager.SetHp(1, playerManager.GetHp(1) - Damage);
+            Debug.Log($"체력은 {playerManager.GetHp(1)}");
             Debug.Log($"{other.name} + 가  + {Damage} + 의 데미지를 입었습니다");
         }
     }
