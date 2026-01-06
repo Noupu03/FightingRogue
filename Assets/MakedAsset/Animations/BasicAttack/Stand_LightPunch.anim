@@ -1872,6 +1872,15 @@ AnimationClip:
         inWeight: 0
         outWeight: 0
       - serializedVersion: 3
+        time: 0.11666667
+        value: 1
+        inSlope: Infinity
+        outSlope: Infinity
+        tangentMode: 103
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
         time: 0.13333334
         value: 0
         inSlope: Infinity
@@ -7152,6 +7161,15 @@ AnimationClip:
         inWeight: 0
         outWeight: 0
       - serializedVersion: 3
+        time: 0.11666667
+        value: 1
+        inSlope: Infinity
+        outSlope: Infinity
+        tangentMode: 103
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
         time: 0.13333334
         value: 0
         inSlope: Infinity
@@ -7842,7 +7860,7 @@ AnimationClip:
   - time: 0.21666667
     functionName: EnableControl
     data: 
-    objectReferenceParameter: {fileID: 0}
+    objectReferenceParameter: {fileID: 11500000, guid: 69024234782f8f74eab79c152889f973, type: 3}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0

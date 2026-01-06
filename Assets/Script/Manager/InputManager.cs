@@ -20,8 +20,8 @@ public class InputManager : MonoBehaviour
     private void Start()
     {
         PlayerManager playerManager = FindAnyObjectByType<PlayerManager>().GetComponent<PlayerManager>();
-        actionMap = playerManager.GetPlayerActionmap(gameObject.name);
         PlayerStruct? data = playerManager.GetPlayerStruct(gameObject.name);
+        actionMap = playerManager.GetPlayerActionmap(gameObject.name);
 
         if (data.HasValue)
         {
