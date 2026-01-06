@@ -15,7 +15,7 @@ MonoBehaviour:
   skillName: Skill_DiveKick
   lastAnime: OnAir
   command:
-  - keyData: 0
+  - keyData: 18
     timeData: 0
   anim: {fileID: 7400000, guid: c84103dea125b9c4daa0127d1a7d8a54, type: 2}
   skillCost: 3

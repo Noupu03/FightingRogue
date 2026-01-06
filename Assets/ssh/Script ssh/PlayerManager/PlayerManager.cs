@@ -16,6 +16,8 @@ public class PlayerManager : MonoBehaviour
     private PlayerStruct p1;
     private PlayerStruct p2;
 
+    private bool shopLocked = false;
+
     // 동적 관리 리스트
     private List<PlayerStruct> players = new List<PlayerStruct>();
 
@@ -57,6 +59,8 @@ public class PlayerManager : MonoBehaviour
 
     void Update()
     {
+        if (shopLocked)
+            return;
         // 순회 업데이트(중복 제거)
         for (int i = 0; i < players.Count; i++)
         {
@@ -468,4 +472,28 @@ public class PlayerManager : MonoBehaviour
     {
         return playerInput.actions.FindActionMap(name);
     }
+    public void SetShopLock(bool locked)//상점열때 플레이어 정지
+    {
+        shopLocked = locked;
+
+        // 잠글 때는 즉시 관성 제거 + 물리 정지(원하면)
+        if (locked)
+        {
+            for (int i = 0; i < players.Count; i++)
+            {
+                PlayerStruct p = players[i];
+
+                if (p.rb != null)
+                {
+                    p.rb.linearVelocity = Vector2.zero;
+                    p.rb.angularVelocity = 0f;
+                }
+
+                players[i] = p;
+            }
+
+            SyncBackToP1P2();
+        }
+    }
+
 }
