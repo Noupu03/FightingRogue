@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
-using UnityEngine.Playables;//상점 미리보기 전용
-using UnityEngine.Animations;//상점 미리보기 전용
+using UnityEngine.Playables;     // 상점 미리보기 전용
+using UnityEngine.Animations;    // 상점 미리보기 전용
 
 public class ShopUIManager : MonoBehaviour
 {
@@ -24,15 +24,8 @@ public class ShopUIManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI previewCommandText;
     [SerializeField] private TextMeshProUGUI previewCostText;
 
-    [Header("Left Preview UI Animation")]
-    [SerializeField] private Animator previewAnimator;
-    [SerializeField] private string previewTriggerName = "Preview";
-
     [Header("Preview Stickman")]
     [SerializeField] private Animator stickmanAnimator;
-
-    [Header("Stickman Preview Clip")]
-    [SerializeField] private string previewBaseClipName = "Preview_Default";
 
     [Header("Top UI")]
     [SerializeField] private TextMeshProUGUI roundText;
@@ -45,10 +38,6 @@ public class ShopUIManager : MonoBehaviour
     [Header("Refs")]
     [SerializeField] private SkillManager skillManager;
 
-    private PlayableGraph previewGraph;//상점 미리보기 전용
-    private AnimationPlayableOutput previewOutput;//상점 미리보기 전용
-    private AnimationClipPlayable previewClipPlayable;//상점 미리보기 전용
-
     private readonly List<Button> spawnedButtons = new List<Button>();
     private readonly Dictionary<Button, float> lastClickTime = new Dictionary<Button, float>();
 
@@ -58,9 +47,9 @@ public class ShopUIManager : MonoBehaviour
     private Action onOkRequested;
     private float doubleClickThreshold = 0.28f;
 
-    // ===== Stickman Override =====
-    private AnimatorOverrideController stickmanAoc;
-    private RuntimeAnimatorController stickmanBaseController;
+    // ===== PlayableGraph (상점 미리보기 전용) =====
+    private PlayableGraph previewGraph;
+    private AnimationClipPlayable previewClipPlayable;
 
     // ================= Open =================
     public void Open(int currentRound, int loserIndex, int cost, Action okRequested)
@@ -76,14 +65,12 @@ public class ShopUIManager : MonoBehaviour
         RefreshCostUI(cost);
         RefreshOwnerPlayerUI();
 
-        PrepareStickmanOverride();
-
-        List<Skill> all = skillManager != null ? skillManager.GetAllSkills() : null;
+        List<Skill> all = (skillManager != null) ? skillManager.GetAllSkills() : null;
         List<Skill> offers = PickRandomOffersFromAll(all, 6);
 
         BuildButtons(offers);
 
-        // 처음엔 프리뷰 숨김
+        // 처음엔 프리뷰 숨김(클릭하면 켜짐)
         Preview(null);
 
         if (okButton != null)
@@ -91,9 +78,10 @@ public class ShopUIManager : MonoBehaviour
             okButton.onClick.RemoveAllListeners();
             okButton.onClick.AddListener(() =>
             {
+                StopClipPreview();
+
                 if (shopPanel != null) shopPanel.SetActive(false);
                 if (GamePanel != null) GamePanel.SetActive(true);
-                StopClipPreview();
                 onOkRequested?.Invoke();
             });
         }
@@ -109,7 +97,8 @@ public class ShopUIManager : MonoBehaviour
     private void BuildButtons(List<Skill> offers)
     {
         ClearButtons();
-        if (perkButtonPrefab == null || perkButtonParent == null || offers == null) return;
+        if (perkButtonPrefab == null || perkButtonParent == null) return;
+        if (offers == null) return;
 
         for (int i = 0; i < offers.Count; i++)
         {
@@ -117,10 +106,10 @@ public class ShopUIManager : MonoBehaviour
             Button btn = Instantiate(perkButtonPrefab, perkButtonParent);
 
             spawnedButtons.Add(btn);
-            lastClickTime[btn] = -999f;
+            lastClickTime[btn] = -999f; // -999f 는 “이 버튼은 지금 더블클릭 판정에서 제외하라” 라는 의미의 의도적인 더미 타임값
 
             TextMeshProUGUI label = btn.GetComponentInChildren<TextMeshProUGUI>();
-            if (label != null) label.text = skill != null ? skill.SkillName : "NULL";
+            if (label != null) label.text = (skill != null) ? skill.SkillName : "NULL";
 
             btn.onClick.AddListener(() => SkillChoice(btn, skill));
         }
@@ -128,21 +117,31 @@ public class ShopUIManager : MonoBehaviour
 
     private void SkillChoice(Button btn, Skill skill)
     {
+        // 1) 단일 클릭: 프리뷰
         Preview(skill);
 
+        // 2) 더블 클릭: 구매
         float now = Time.unscaledTime;
-        float prev = lastClickTime[btn];
+        float prev = lastClickTime.ContainsKey(btn) ? lastClickTime[btn] : -999f;
 
         if (now - prev <= doubleClickThreshold)
         {
-            int needCost = skill != null ? skill.skillCost : 0;
-            if (ownerCost < needCost) return;
+            int needCost = (skill != null) ? skill.skillCost : 0;
 
+            // 코스트 부족이면 구매 불가
+            if (ownerCost < needCost)
+            {
+                lastClickTime[btn] = -999f;
+                return;
+            }
+
+            // 구매 처리
             if (skillManager != null)
             {
                 skillManager.TryBuySkill(ownerIndex, skill);
             }
 
+            // ShopUI가 코스트를 직접 관리하는 구조라 여기서 차감
             ownerCost -= needCost;
             RefreshCostUI(ownerCost);
 
@@ -156,162 +155,156 @@ public class ShopUIManager : MonoBehaviour
     // ================= Preview =================
     private void Preview(Skill skill)
     {
+        // 프리뷰 루트 활성/비활성
         if (previewRoot != null)
+        {
             previewRoot.SetActive(skill != null);
+        }
 
         if (skill == null)
         {
+            StopClipPreview();
+
             if (previewNameText != null) previewNameText.text = "";
             if (previewCommandText != null) previewCommandText.text = "";
             if (previewCostText != null) previewCostText.text = "";
             return;
         }
 
+        // 텍스트 갱신
         if (previewNameText != null) previewNameText.text = skill.skillName;
         if (previewCostText != null) previewCostText.text = skill.skillCost.ToString();
-        if (previewCommandText != null)
-            previewCommandText.text = BuildCommandString(skill.command);
 
-        // UI 연출 애니메이션
-        if (previewAnimator != null && !string.IsNullOrEmpty(previewTriggerName))
+        if (previewCommandText != null)
         {
-            previewAnimator.ResetTrigger(previewTriggerName);
-            previewAnimator.SetTrigger(previewTriggerName);
+            previewCommandText.text = BuildCommandString(skill.command);
         }
 
-        // stickman 애니메이션 프리뷰
-        PlayClipDirectly(stickmanAnimator, skill.anim);
-
+        // stickman 클립 미리보기(AnimatorController/전이조건 무시)
+        PlayClipPreview(skill.anim);
     }
 
-    // ================= Stickman Preview =================
-    private void PrepareStickmanOverride()
+    // ================= Stickman Clip Preview =================
+    private void PlayClipPreview(AnimationClip clip)
     {
         if (stickmanAnimator == null) return;
-        if (stickmanAoc != null) return;
+        if (clip == null) return;
 
-        stickmanBaseController = stickmanAnimator.runtimeAnimatorController;
-        stickmanAoc = new AnimatorOverrideController(stickmanBaseController);
-        stickmanAnimator.runtimeAnimatorController = stickmanAoc;
-    }
-
-    private void PlayStickmanPreview(Skill skill)
-    {
-        if (skill == null || skill.anim == null) return;
-        if (stickmanAoc == null || stickmanAnimator == null) return;
-
-        AnimationClip original = null;
-        foreach (var pair in stickmanAoc.clips)
+        // stickman이 previewRoot 아래에 있으면, previewRoot가 켜져도 내부 오브젝트가 꺼져있는 경우가 있음
+        if (!stickmanAnimator.gameObject.activeInHierarchy)
         {
-            if (pair.originalClip != null && pair.originalClip.name == previewBaseClipName)
-            {
-                original = pair.originalClip;
-                break;
-            }
+            stickmanAnimator.gameObject.SetActive(true);
         }
 
-        if (original == null)
-        {
-            Debug.LogWarning($"[ShopUI] Preview base clip '{previewBaseClipName}' not found.");
-            return;
-        }
-
-        stickmanAoc[original] = skill.anim;
-
-        stickmanAnimator.ResetTrigger(previewTriggerName);
-        stickmanAnimator.SetTrigger(previewTriggerName);
-    }
-
-    // ================= Utils =================
-    private string BuildCommandString(List<InputKey> command)
-    {
-        if (command == null || command.Count == 0) return "";
-
-        System.Text.StringBuilder sb = new System.Text.StringBuilder();
-        for (int i = 0; i < command.Count; i++)
-        {
-            if (i > 0) sb.Append(" , ");
-            sb.Append(FlagsToString(command[i]));
-        }
-        return sb.ToString();
-    }
-
-    private string FlagsToString(InputKey key)
-    {
-        string raw = key.keyData.ToString();
-        raw = raw.Replace(", ", " + ");
-        raw = raw.Replace("WeekAttack", "Week Attack");
-        raw = raw.Replace("StrongAttack", "Strong Attack");
-        return raw;
-    }
-
-    private void ClearButtons()
-    {
-        for (int i = 0; i < spawnedButtons.Count; i++)
-        {
-            if (spawnedButtons[i] != null)
-                Destroy(spawnedButtons[i].gameObject);
-        }
-        spawnedButtons.Clear();
-        lastClickTime.Clear();
-    }
-
-    private void RefreshOwnerPlayerUI()
-    {
-        if (ownerPlayerText != null)
-            ownerPlayerText.text = $"Player {ownerIndex + 1} Selecting";
-    }
-
-    private List<Skill> PickRandomOffersFromAll(List<Skill> all, int count)
-    {
-        List<Skill> result = new List<Skill>();
-        if (all == null || all.Count == 0) return result;
-
-        List<Skill> pool = new List<Skill>(all);
-        int pick = Mathf.Min(count, pool.Count);
-
-        for (int i = 0; i < pick; i++)
-        {
-            int r = UnityEngine.Random.Range(0, pool.Count);
-            result.Add(pool[r]);
-            pool.RemoveAt(r);
-        }
-        return result;
-    }
-    private void PlayClipDirectly(Animator animator, AnimationClip clip)//클립 미리보기
-    {
-        if (animator == null || clip == null) return;
-
-        // 기존 그래프 정리
-        if (previewGraph.IsValid())
-        {
-            previewGraph.Destroy();
-        }
+        // 기존 프리뷰 정리(겹침 방지)
+        StopClipPreview();
 
         // 새 PlayableGraph 생성
-        previewGraph = PlayableGraph.Create("SkillPreviewGraph");
+        previewGraph = PlayableGraph.Create("ShopSkillPreviewGraph");
         previewGraph.SetTimeUpdateMode(DirectorUpdateMode.UnscaledGameTime);
 
-        previewOutput = AnimationPlayableOutput.Create(
-            previewGraph,
-            "PreviewOutput",
-            animator
-        );
+        var output = AnimationPlayableOutput.Create(previewGraph, "ShopPreviewOutput", stickmanAnimator);
 
         previewClipPlayable = AnimationClipPlayable.Create(previewGraph, clip);
         previewClipPlayable.SetApplyFootIK(false);
         previewClipPlayable.SetApplyPlayableIK(false);
+
+        // 클릭할 때마다 0초부터 재생
         previewClipPlayable.SetTime(0);
         previewClipPlayable.SetSpeed(1);
 
-        previewOutput.SetSourcePlayable(previewClipPlayable);
+        output.SetSourcePlayable(previewClipPlayable);
         previewGraph.Play();
     }
+
     private void StopClipPreview()
     {
         if (previewGraph.IsValid())
         {
             previewGraph.Destroy();
         }
+    }
+
+    private void OnDisable()//프리뷰 예외처리들
+    {
+        StopClipPreview();
+    }
+
+    private void OnDestroy()//프리뷰 예외처리들
+    {
+        StopClipPreview();
+    }
+
+    // ================= Utils =================
+    private string BuildCommandString(List<InputKey> command)//커맨드 string으로 불러옴
+    {
+        if (command == null || command.Count == 0) return "";
+
+        System.Text.StringBuilder sb = new System.Text.StringBuilder();
+
+        for (int i = 0; i < command.Count; i++)
+        {
+            if (i > 0)
+                sb.Append(" , ");
+
+            sb.Append(FlagsToString(command[i]));
+        }
+
+        return sb.ToString();
+    }
+
+    private string FlagsToString(InputKey key)
+    {
+        // 키데이터를 string로 바꿈
+        string raw = key.keyData.ToString();
+
+        raw = raw.Replace(", ", " + ");
+        raw = raw.Replace("WeekAttack", "Week Attack");
+        raw = raw.Replace("StrongAttack", "Strong Attack");
+
+        return raw;
+    }
+
+    private void ClearButtons()//오른쪽 퍽버튼 클리어
+    {
+        for (int i = 0; i < spawnedButtons.Count; i++)
+        {
+            if (spawnedButtons[i] != null)
+            {
+                Destroy(spawnedButtons[i].gameObject);
+            }
+        }
+        spawnedButtons.Clear();
+        lastClickTime.Clear();
+    }
+
+    private void RefreshOwnerPlayerUI()//상점 선택중인 플레이어 표시
+    {
+        if (ownerPlayerText == null) return;
+
+        ownerPlayerText.text = $"Player {ownerIndex + 1} Selecting";
+    }
+
+    private List<Skill> PickRandomOffersFromAll(List<Skill> all, int count)//전체스킬중 상점 출현 스킬 선택
+    {
+        List<Skill> result = new List<Skill>();
+        if (all == null || all.Count == 0) return result;
+
+        // null 제거 + 풀 생성
+        List<Skill> pool = new List<Skill>();
+        for (int i = 0; i < all.Count; i++)
+        {
+            if (all[i] != null) pool.Add(all[i]);
+        }
+
+        int pick = Mathf.Min(count, pool.Count);
+        for (int i = 0; i < pick; i++)
+        {
+            int r = UnityEngine.Random.Range(0, pool.Count);
+            result.Add(pool[r]);
+            pool.RemoveAt(r); // 중복 방지
+        }
+
+        return result;
     }
 }

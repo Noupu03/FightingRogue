@@ -86,18 +86,18 @@ public class PlayerManager : MonoBehaviour
         
     }
 
-    private void SyncBackToP1P2()
+    private void SyncBackToP1P2()//플레이어 할당
     {
         if (players.Count > 0) p1 = players[0];
         if (players.Count > 1) p2 = players[1];
     }
 
-    public bool IsValidIndex(int index)
+    public bool IsValidIndex(int index)//인덱스 맞는지
     {
         return index >= 0 && index < players.Count;
     }
 
-    PlayerStruct CreatePlayer(Vector3 pos, int index, string actionMapName)
+    PlayerStruct CreatePlayer(Vector3 pos, int index, string actionMapName)//플레이어 생성
     {
         GameObject go = Instantiate(playerPrefab, pos, Quaternion.identity);
         //식별용 이름지정
@@ -368,7 +368,7 @@ public class PlayerManager : MonoBehaviour
         SyncBackToP1P2();
         return true;
     }
-    // ===== 커맨드 길이 기반 정렬(긴 것 우선) =====
+    // ===== 언락스킬 커맨드 길이 기반 정렬(긴 것 우선) =====
     private static int GetCommandCount(Skill s)
     {
         if (s == null) return 0;
@@ -412,7 +412,7 @@ public class PlayerManager : MonoBehaviour
         return true;
     }
 
-    public void ResetPlayersForNewRound(float hpMax)
+    public void ResetPlayersForNewRound(float hpMax)//새라운드시 플레이어 초기화
     {
         // 기존 p1SpawnPos/p2SpawnPos 유지하면서도, 리스트로 처리
         for (int i = 0; i < players.Count; i++)
@@ -430,7 +430,7 @@ public class PlayerManager : MonoBehaviour
         SyncBackToP1P2();
     }
 
-    private void ResetOne(ref PlayerStruct p, Vector3 spawnPos, float hpMax)
+    private void ResetOne(ref PlayerStruct p, Vector3 spawnPos, float hpMax)//새라운드시 초기화할것들
     {
         if (p.transform != null)
         {
@@ -472,7 +472,7 @@ public class PlayerManager : MonoBehaviour
     {
         return playerInput.actions.FindActionMap(name);
     }
-    public void SetShopLock(bool locked)//상점열때 플레이어 정지
+    public void SetShopLock(bool locked)//상점열때 플레이어 정지하기
     {
         shopLocked = locked;
 
