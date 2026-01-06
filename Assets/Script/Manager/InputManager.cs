@@ -107,10 +107,12 @@ public class InputManager : MonoBehaviour
     //버퍼에 등록될 때마다 15프레임 지난 입력들은 삭제
     void BufferClear(int time)
     {
-        //while ((15 > (time - bufferkeys.TryGetRear().timeData)) & bufferkeys.is_empty())
-        //{
-        //    bufferkeys.DeleteFront();
-        //}
+
+        while ((15 < (time - bufferkeys.TryGetRear().timeData)) &! bufferkeys.is_empty())
+        {
+            Debug.Log($"현재시간 {time}, 지금시간{bufferkeys.TryGetRear().timeData}, {time - bufferkeys.TryGetRear().timeData}");
+                bufferkeys.DeleteFront();            
+        }
     }
 
     //animation clip 시작할 때 호출
