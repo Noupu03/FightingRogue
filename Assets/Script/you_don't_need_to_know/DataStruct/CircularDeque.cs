@@ -7,10 +7,10 @@ public class CircularDeque<T>
     private int rear;
     private int range = 128;
 
-    bool is_empty() { return front == rear; }
+    public bool is_empty() { return front == rear; }
     bool is_full() { return front == (rear+1)%range;}
 
-    public void Clear() { front = rear = 0; }
+    private void Clear() { front = rear = 0; }
     public CircularDeque()
     {
         array = new T[range];
@@ -45,6 +45,8 @@ public class CircularDeque<T>
     }
 
     public T TryGetRear() => is_empty() ? default(T) : array[rear];
+
+
 
     public System.Collections.Generic.List<T> ToList()
     {

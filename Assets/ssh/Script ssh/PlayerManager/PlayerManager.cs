@@ -13,8 +13,8 @@ public class PlayerManager : MonoBehaviour
     [SerializeField] private Vector3 p2SpawnPos = new Vector3(5f, 0f, 0f);
 
     //p1/p2
-    public PlayerStruct p1;
-    public PlayerStruct p2;
+    private PlayerStruct p1;
+    private PlayerStruct p2;
 
     // 동적 관리 리스트
     private List<PlayerStruct> players = new List<PlayerStruct>();
@@ -22,6 +22,7 @@ public class PlayerManager : MonoBehaviour
     InputManager p1inputManager;
     InputManager p2inputManager;
 
+    //kubonhun added
     [SerializeField] public Skill[] DefaultSkills;
 
     
@@ -76,7 +77,7 @@ public class PlayerManager : MonoBehaviour
                 ? "null"
                 : string.Join(", ", p.unlockedSkills.Select(s => s.skillName));
 
-            Debug.Log($"[P{i}] Cost={p.cost}, Skills=[{skills}]");
+            //Debug.Log($"[P{i}] Cost={p.cost}, Skills=[{skills}]");
         }
         
     }
@@ -87,7 +88,7 @@ public class PlayerManager : MonoBehaviour
         if (players.Count > 1) p2 = players[1];
     }
 
-    private bool IsValidIndex(int index)
+    public bool IsValidIndex(int index)
     {
         return index >= 0 && index < players.Count;
     }
@@ -95,7 +96,8 @@ public class PlayerManager : MonoBehaviour
     PlayerStruct CreatePlayer(Vector3 pos, int index, string actionMapName)
     {
         GameObject go = Instantiate(playerPrefab, pos, Quaternion.identity);
-
+        //식별용 이름지정
+        go.name = $"P{index+1}";
         GroundChecker checker = go.GetComponent<GroundChecker>();
         checker.manager = this;
         checker.playerIndex = index;
@@ -105,6 +107,8 @@ public class PlayerManager : MonoBehaviour
 
         return new PlayerStruct
         {
+            //kubonhun added
+            name = actionMapName,
             transform = go.transform,
             rb = go.GetComponent<Rigidbody2D>(),
             animator = go.GetComponent<Animator>(),
@@ -448,5 +452,20 @@ public class PlayerManager : MonoBehaviour
             p.animator.Rebind();
             p.animator.Update(0f);
         }
+    }
+
+    //kubonhun Added
+    public PlayerStruct? GetPlayerStruct(string PlayerName)
+    {
+        Debug.Log($"PlayerStruct실행되었나?{PlayerName}, Players의 길이{players.Count()}");
+        for (int i = 0; IsValidIndex(i);i++)
+        {
+            Debug.Log(players[i].name);
+        }
+        return players.Find(p => p.name == PlayerName);
+    }
+    public InputActionMap GetPlayerActionmap(string name)
+    {
+        return playerInput.actions.FindActionMap(name);
     }
 }

@@ -5,6 +5,9 @@ using UnityEngine.InputSystem;
 [System.Serializable]
 public struct PlayerStruct
 {
+    //Name kubonhun add
+    public string name;
+
     public Transform transform;
     public Rigidbody2D rb;
     public Animator animator;

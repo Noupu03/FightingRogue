@@ -1703,6 +1703,7 @@ GameObject:
   - component: {fileID: 5189449460784062877}
   - component: {fileID: 1110132406221692152}
   - component: {fileID: 7446693206079532397}
+  - component: {fileID: 6752291636802734947}
   m_Layer: 0
   m_Name: Stickman
   m_TagString: Untagged
@@ -1976,6 +1977,117 @@ MonoBehaviour:
     - {fileID: 2106578411299838580}
     - {fileID: 688409083962643781}
     - {fileID: 6985166846073155948}
+--- !u!114 &6752291636802734947
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7122583484222597031}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69024234782f8f74eab79c152889f973, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InputManager
+  playerData:
+    name: 
+    transform: {fileID: 0}
+    rb: {fileID: 0}
+    animator: {fileID: 0}
+    Hp: 0
+    cost: 0
+    up:
+      m_Name: Up
+      m_Type: 0
+      m_ExpectedControlType: 
+      m_Id: f0bb56a0-414c-49bc-a86d-368571c42fa3
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+    left:
+      m_Name: Left
+      m_Type: 0
+      m_ExpectedControlType: 
+      m_Id: 64481531-06d5-4fa6-a032-9d1834b03ed6
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+    down:
+      m_Name: Down
+      m_Type: 0
+      m_ExpectedControlType: 
+      m_Id: 68b036ec-9e2f-4451-8d17-d4d2d5de9252
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+    right:
+      m_Name: Right
+      m_Type: 0
+      m_ExpectedControlType: 
+      m_Id: f3fd2e93-a45d-4d03-ab0b-3eb21d23c2e5
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+    jump:
+      m_Name: Jump
+      m_Type: 0
+      m_ExpectedControlType: 
+      m_Id: 92d68f95-4d84-459a-8149-ce3627e75010
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+    weekAttack:
+      m_Name: Week Attack
+      m_Type: 0
+      m_ExpectedControlType: 
+      m_Id: de97f4f4-2b2a-4e56-9cea-ab61061d36e3
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+    shield:
+      m_Name: Shield
+      m_Type: 0
+      m_ExpectedControlType: 
+      m_Id: 0bbf1884-d4d7-4f57-a203-5fc121085d28
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+    strongAttack:
+      m_Name: Strong Attack
+      m_Type: 0
+      m_ExpectedControlType: 
+      m_Id: 236b98fb-239f-47c8-938a-5344083a853b
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+    ultimate:
+      m_Name: Ultimate
+      m_Type: 0
+      m_ExpectedControlType: 
+      m_Id: e637b8b0-8aba-4d01-82d8-d1e8d5dcf8af
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+    isGrounded: 0
+    isJumping: 0
+    isHiting: 0
+    isControlAble: 0
+    animElapsedTime: 0
+    jumpTimer: 0
+    isCrouching: 0
+    wasGrounded: 0
+  nowState: 0
+  timingContol: 0
+  actionDelay: 0
 --- !u!1 &7676273193721547542
 GameObject:
   m_ObjectHideFlags: 0
