@@ -15,7 +15,6 @@ public class CircularDeque<T>
     {
         array = new T[range];
         front = rear =0;
-
     }
 
 
@@ -31,8 +30,7 @@ public class CircularDeque<T>
     public T DeleteFront()
     {
         if (is_empty()) throw new InvalidOperationException("Deque is empty");
-        {
-        }
+        
 
         front = (front + 1) % range;
         return array[front];
@@ -47,7 +45,7 @@ public class CircularDeque<T>
     }
 
     public T TryGetRear() => is_empty() ? default(T) : array[rear];
-
+    public T TryGetFront() => is_empty() ? default(T) : array[front];
 
 
     public System.Collections.Generic.List<T> ToList()
