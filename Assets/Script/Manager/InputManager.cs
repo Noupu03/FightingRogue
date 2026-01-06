@@ -124,7 +124,7 @@ public class InputManager : MonoBehaviour
     public void EnableControl()
     {
         Debug.Log("GoIdleToFalse");
-        //animator.SetBool("GoIdle", false);
+        animator.SetBool("GoIdle", false);
         animator.SetTrigger("GoIdle2");
     }
     public void ActionSkill()
