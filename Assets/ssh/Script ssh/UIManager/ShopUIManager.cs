@@ -134,17 +134,37 @@ public class ShopUIManager : MonoBehaviour
 
         if (now - prev <= doubleClickThreshold)
         {
+            int needCost = (skill != null) ? skill.skillCost : 0;
+
+            // 코스트 부족이면 구매 불가
+            if (ownerCost < needCost)
+            {
+                lastClickTime[btn] = -999f;
+                return;
+            }
+
+            // 구매 처리
             if (skillManager != null)
             {
                 skillManager.TryBuySkill(ownerIndex, skill);
-                RefreshCostUI(skillManager != null ? skillManager.GetCost(ownerIndex) : ownerCost);
+
+                // ShopUI가 코스트를 직접 관리하는 구조라면 여기서 차감
+                ownerCost -= needCost;
+                RefreshCostUI(ownerCost);
+
+                // 만약 SkillManager가 코스트를 내부에서 관리한다면, 아래 한 줄로 대체하세요.
+                // RefreshCostUI(skillManager != null ? skillManager.GetCost(ownerIndex) : ownerCost);
+            }
+            else
+            {
+                // SkillManager가 없으면 UI만 차감 처리
+                ownerCost -= needCost;
+                RefreshCostUI(ownerCost);
             }
 
             lastClickTime[btn] = -999f;
             return;
         }
-
-
 
         lastClickTime[btn] = now;
     }

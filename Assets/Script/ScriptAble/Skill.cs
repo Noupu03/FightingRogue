@@ -12,6 +12,11 @@ public class Skill : ScriptableObject
     //윗 커맨드 상태일때 타이밍 조건
     [SerializeField]
     public AnimationClip anim;
+    [SerializeField]
+    public int skillCost;//스킬 요구 코스트
+
+
+
     //애니메이션과 연결함
     public void Action()
     {
