@@ -153,7 +153,13 @@ public class GameManager : MonoBehaviour
     private void OpenShop(int loserIndex)
     {
         state = GameState.ShopOpen;
-        Time.timeScale = 0f;
+
+        // 플레이어만 상점 잠금
+        if (playerManager != null)
+        {
+            playerManager.SetShopLock(true);
+        }
+
 
         // 패자 코스트 +3
         playerManager.AddCost(loserIndex, loserCostGain);
@@ -216,12 +222,16 @@ public class GameManager : MonoBehaviour
 
     private void OnShopOk()
     {
-        if (state != GameState.ShopOpen) return;
+        if (playerManager != null)
+        {
+            playerManager.SetShopLock(false);
+        }
+        state = GameState.Playing;
 
-        Time.timeScale = 1f;
         round++;
         StartRound();
         UpdateUIForce();
+
     }
 
     private void StartNextRoundImmediate()
