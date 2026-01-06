@@ -16,20 +16,16 @@ public class InputManager : MonoBehaviour
 
     private Animator animator;//애님 데이터
 
-    SkillTrigger skillTrigger;//스킬 발동용 클래스
-
 
     private void Start()
     {
-        skillTrigger = new SkillTrigger();
         PlayerManager playerManager = FindAnyObjectByType<PlayerManager>().GetComponent<PlayerManager>();
         actionMap = playerManager.GetPlayerActionmap(gameObject.name);
         PlayerStruct? data = playerManager.GetPlayerStruct(gameObject.name);
 
-
         if (data.HasValue)
         {
-            var playerData = data.Value;
+            playerData = data.Value;
             //Anim 이거는 분리해야함
             animator = playerData.animator;
 
@@ -77,7 +73,7 @@ public class InputManager : MonoBehaviour
             {
                 actionDelay = 0;
                 timingContol = 0;
-                skillTrigger.ActionSkill(bufferkeys.ToList(), playerData.unlockedSkills, ref animator);
+                ActionSkill();
             }
         }
     }
@@ -102,6 +98,7 @@ public class InputManager : MonoBehaviour
         {
             nowState &= ~data;
         }
+
         BufferClear(timingContol);
         bufferkeys.AddData(new InputKey(nowState, timingContol));
         Debug.Log($"입력 감지됨! 액션 이름: {nowState},{timingContol}");
@@ -110,10 +107,10 @@ public class InputManager : MonoBehaviour
     //버퍼에 등록될 때마다 15프레임 지난 입력들은 삭제
     void BufferClear(int time)
     {
-        while ((15 > (time - bufferkeys.TryGetRear().timeData)) & bufferkeys.is_empty())
-        {
-            bufferkeys.DeleteFront();
-        }
+        //while ((15 > (time - bufferkeys.TryGetRear().timeData)) & bufferkeys.is_empty())
+        //{
+        //    bufferkeys.DeleteFront();
+        //}
     }
 
     //animation clip 시작할 때 호출
@@ -128,4 +125,46 @@ public class InputManager : MonoBehaviour
         Debug.Log("GoIdleToFalse");
         animator.SetBool("GoIdle", false);
     }
+    public void ActionSkill()
+    {
+        List<InputKey> bufferData = bufferkeys.ToList();
+        bool found = false;
+        Debug.Log(playerData);
+        //모든 스킬들 탐색     
+        foreach (Skill Skill in playerData.unlockedSkills)
+        {
+            Debug.Log($"스킬이름{Skill.skillName},현재 애님재생{animator.GetCurrentAnimatorClipInfo(0)[0].clip.name}");
+
+            //애니메이션과 비교
+            if (animator.GetCurrentAnimatorClipInfo(0)[0].clip.name == Skill.LastAnime)
+            {
+                //입력 버퍼 데이터 복사하고 초기화
+                int count = Skill.command.Count - 1;
+
+                //커맨드 찾기 부분 
+                for (int i = 0; i <= bufferData.Count - 1; i++)
+                {
+                    //커맨드 맞으면
+                    if ((Skill.command[count].keyData & bufferData[i].keyData) == Skill.command[count].keyData)
+                        count--;
+
+                    //커맨드가 일치하면
+                    if (count < 0)
+                    {
+                        found = true;
+                        break;
+                    }
+                }
+                if (found)
+                {
+                    //나중에 트리거로 발동시키기 의도
+                    Debug.Log("ActionSkill");
+                    animator.CrossFade(Skill.skillName, 0.1f);
+                    Debug.Log($"스킬이름{Skill.skillName}");
+                    break;
+                }
+            }
+        }
+    }
+
 }

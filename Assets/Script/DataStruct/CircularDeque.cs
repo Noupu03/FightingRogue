@@ -31,9 +31,11 @@ public class CircularDeque<T>
     public T DeleteFront()
     {
         if (is_empty()) throw new InvalidOperationException("Deque is empty");
+        {
+        }
+
         front = (front + 1) % range;
         return array[front];
-
     }
     public T DeleteRear()
     {
