@@ -66,7 +66,7 @@ public class PlayerManager : MonoBehaviour
         for (int i = 0; i < players.Count; i++)
         {
             PlayerStruct p = players[i];   // struct บนป็บป
-            if (animator.GetBool("GoIdle"))
+            if (p.animator.GetBool("GoIdle"))
             {
                 UpdatePlayer(ref p);
             }
