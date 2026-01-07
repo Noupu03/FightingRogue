@@ -243,7 +243,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         // 앉은 상태에서 "바라보는 방향"은 바뀌어야 함
         // 이동은 막았더라도 입력(xInput)이 있으면 플립은 수행
         //공격중 플립을 막기 위해 루프에서 뺴둠
-        if (p.animator.GetBool("IsGrounded")|(p.animator.GetBool("GoIdle")))//플립(땅일때, 공격중일때)
+        if (p.animator.GetBool("IsGrounded")&&(p.animator.GetBool("GoIdle")))//플립(땅일때, 공격중일때)
         {
             if (xInput < -0.01f)
             {
@@ -486,9 +486,16 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
     {
         return playerInput.actions.FindActionMap(name);
     }
-    public void SetShopLock(bool locked)//상점열때 플레이어 정지하기
+    public void SetShopLock(bool locked)//상점열때 플레이어 정지하기 
     {
         shopLocked = locked;
+
+        // 상점 락이면 입력 매니저도 같이 잠금(참조 누락 방지)
+        InputManager[] ims = FindObjectsByType<InputManager>(FindObjectsSortMode.None);
+        for (int i = 0; i < ims.Length; i++)
+        {
+            ims[i].SetInputLock(locked);
+        }
 
         // 잠글 때는 즉시 관성 제거 + 물리 정지(원하면)
         if (locked)
@@ -506,6 +513,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
             SyncBackToP1P2();
         }
     }
+
     // 상점/UI에서 플레이어의 해금 스킬 목록을 읽기 위한 용도
     public List<Skill> GetUnlockedSkills(int playerIndex)
     {

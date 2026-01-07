@@ -17,6 +17,7 @@ public class InputManager : MonoBehaviour
 
     private Animator animator;//애님 데이터
 
+    private bool inputLocked = false; //송성현 : 상점 등에서 입력/스킬 잠금
 
     private void Start()
     {
@@ -63,6 +64,7 @@ public class InputManager : MonoBehaviour
 
     private void FixedUpdate()
     {
+        if (!actionMap.enabled) return;
         animator.SetBool("IsControl", false);
         timingContol++;//딜레이 프레임
 
@@ -83,6 +85,8 @@ public class InputManager : MonoBehaviour
     //입력 감지시 호출
     private void performInvoked(InputAction.CallbackContext context)
     {
+        if (inputLocked) return; //송성현 :락이면 버퍼에 절대 쌓지 않음
+
         if (Enum.TryParse<InputState>(context.action.name, out InputState data))
         {
             nowState |= data;
@@ -95,6 +99,7 @@ public class InputManager : MonoBehaviour
     //입력 해제시 호출
     private void canceledInvoked(InputAction.CallbackContext context)
     {
+        if (inputLocked) return; //송성현 :락이면 버퍼에 절대 쌓지 않음
         if (Enum.TryParse<InputState>(context.action.name, out InputState data))
         {
             nowState &= ~data;
@@ -173,4 +178,32 @@ public class InputManager : MonoBehaviour
         yield return new WaitForFixedUpdate();
         animator.SetBool("GoIdle", true);
     }
+
+    public void SetInputLock(bool locked)//송성현:상점락
+    {
+        inputLocked = locked;
+
+        //락 걸릴 때 남아있는 예약 발동을 끊어야 함
+        actionDelay = 0;
+        timingContol = 0;
+        nowState = 0;
+
+        if (bufferkeys != null)
+        {
+            while (!bufferkeys.is_empty())
+            {
+                bufferkeys.DeleteFront();
+            }
+        }
+
+        // actionMap.Disable()은 보조 수단(있으면 좋고, 없어도 위 가드로 완벽 차단)
+        if (actionMap != null)
+        {
+            if (locked) actionMap.Disable();
+            else actionMap.Enable();
+        }
+    }
+
+
 }
+
