@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 using System.Collections.Generic;
 using System.Linq;//디버깅 테스트용
 
-public class PlayerManager : MonoBehaviour
+public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
 {
     [Header("Players")]
     [SerializeField] private GameObject playerPrefab;
@@ -31,14 +31,14 @@ public class PlayerManager : MonoBehaviour
 
 
     // ===== 이동 / 점프 파라미터 =====
-    private float moveSpeed = 10f;
-
-    private float jumpStartForce = 20f;
-    private float jumpHoldForce = 35f;
-    private float maxRiseSpeed = 60f;
-    private float riseDamping = 20f;
-    private float maxJumpHoldTime = 2f;
-    private float fastFallForce = 30f;
+    [Header("Parameters")]
+    [SerializeField] private float moveSpeed = 10f;
+    [SerializeField] private float jumpStartForce = 20f;
+    [SerializeField] private float jumpHoldForce = 35f;
+    [SerializeField] private float maxRiseSpeed = 60f;
+    [SerializeField] private float riseDamping = 20f;
+    [SerializeField] private float maxJumpHoldTime = 2f;
+    [SerializeField] private float fastFallForce = 30f;
 
     // 최대 하강 속도(양수로 적고, 내부에서 -로 사용)
     private float maxFallSpeed = 30f;
@@ -147,10 +147,10 @@ public class PlayerManager : MonoBehaviour
     }
 
     // ================= Update =================
-    void UpdatePlayer(ref PlayerStruct p)
+    void UpdatePlayer(ref PlayerStruct p)//플러이어 갱신.(Update)
     {
         float xInput = 0f;
-        if (p.animator.GetBool("GoIdle")|(!p.isJumping))//공격중 정지용, 점프 중 정지 해제
+        if (p.animator.GetBool("GoIdle")|(!p.isJumping))//공격중 정지용, 점프 중에는 정지 해제
         {
             // IsControl(현재 구조에서 조작 가능 여부 애니 파라미터)
             p.animator.SetBool("IsControl", p.isControlAble);
@@ -239,14 +239,10 @@ public class PlayerManager : MonoBehaviour
                 p.isJumping = false;
             }
             p.wasGrounded = p.isGrounded;
-
-            // 참고:
-            // Crouch 애니메이션 진입/유지는 Animator 쪽에서
-            // IsControl, IsGrounded, Down 입력(또는 별도 IsCrouch 파라미터) 조건으로 구성하면 된다.
-            // 여기서는 "이동 금지 + 방향 전환"만 코드로 보장한다.
         }
         // 앉은 상태에서 "바라보는 방향"은 바뀌어야 함
         // 이동은 막았더라도 입력(xInput)이 있으면 플립은 수행
+        //공격중 플립을 막기 위해 루프에서 뺴둠
         if (p.animator.GetBool("IsGrounded")|(p.animator.GetBool("GoIdle")))//플립(땅일때, 공격중일때)
         {
             if (xInput < -0.01f)
@@ -264,7 +260,7 @@ public class PlayerManager : MonoBehaviour
         }
     }
 
-    bool HandleJump(ref PlayerStruct p, bool jumpPressed, bool jumpHeld, float verticalInput)
+    bool HandleJump(ref PlayerStruct p, bool jumpPressed, bool jumpHeld, float verticalInput)//점프 통제
     {
         bool started = false;
 
@@ -327,7 +323,7 @@ public class PlayerManager : MonoBehaviour
         return started;
     }
 
-    public void SetGrounded(int index, bool grounded)
+    public void SetGrounded(int index, bool grounded)//grounded 초기화
     {
         if (!IsValidIndex(index)) return;
 
@@ -339,13 +335,13 @@ public class PlayerManager : MonoBehaviour
         SyncBackToP1P2();
     }
 
-    public float GetHp(int playerIndex)
+    public float GetHp(int playerIndex)//HP값 Get
     {
         if (!IsValidIndex(playerIndex)) return 0f;
         return players[playerIndex].Hp;
     }
 
-    public void SetHp(int playerIndex, float hp)
+    public void SetHp(int playerIndex, float hp)//코스트값 초기세팅
     {
         if (!IsValidIndex(playerIndex)) return;
 
@@ -356,13 +352,13 @@ public class PlayerManager : MonoBehaviour
         SyncBackToP1P2();
     }
 
-    public int GetCost(int playerIndex)
+    public int GetCost(int playerIndex)//코스트 값 get
     {
         if (!IsValidIndex(playerIndex)) return 0;
         return players[playerIndex].cost;
     }
 
-    public void AddCost(int playerIndex, int amount)
+    public void AddCost(int playerIndex, int amount)//코스트 추가(패배시)
     {
         if (amount <= 0) return;
         if (!IsValidIndex(playerIndex)) return;
@@ -374,7 +370,7 @@ public class PlayerManager : MonoBehaviour
         SyncBackToP1P2();
     }
 
-    public bool TrySpendCost(int playerIndex, int amount)
+    public bool TrySpendCost(int playerIndex, int amount)//코스트 소비
     {
         if (amount <= 0) return true;
         if (!IsValidIndex(playerIndex)) return false;
@@ -389,7 +385,7 @@ public class PlayerManager : MonoBehaviour
         return true;
     }
     // ===== 언락스킬 커맨드 길이 기반 정렬(긴 것 우선) =====
-    private static int GetCommandCount(Skill s)
+    private static int GetCommandCount(Skill s)//커맨드 개수 세기
     {
         if (s == null) return 0;
 
@@ -398,7 +394,7 @@ public class PlayerManager : MonoBehaviour
     }
 
 
-    private static void SortUnlockedSkillsByCommandLength(ref PlayerStruct p)
+    private static void SortUnlockedSkillsByCommandLength(ref PlayerStruct p)//커맨드 길이대로 언락스킬 정렬
     {
         if (p.unlockedSkills == null) return;
 
@@ -446,7 +442,6 @@ public class PlayerManager : MonoBehaviour
             ResetOne(ref p, spawnPos, hpMax);
             players[i] = p;
         }
-
         SyncBackToP1P2();
     }
 
@@ -462,7 +457,6 @@ public class PlayerManager : MonoBehaviour
             p.rb.linearVelocity = Vector2.zero;
             p.rb.angularVelocity = 0f;
         }
-
         p.Hp = hpMax;
         p.isGrounded = false;
         p.isJumping = false;
@@ -502,16 +496,13 @@ public class PlayerManager : MonoBehaviour
             for (int i = 0; i < players.Count; i++)
             {
                 PlayerStruct p = players[i];
-
                 if (p.rb != null)
                 {
                     p.rb.linearVelocity = Vector2.zero;
                     p.rb.angularVelocity = 0f;
                 }
-
                 players[i] = p;
             }
-
             SyncBackToP1P2();
         }
     }
@@ -526,10 +517,10 @@ public class PlayerManager : MonoBehaviour
         return p.unlockedSkills;
     }
 
-    // ===== Hit Control + Knockback (PlayerManager 전담) =====
-    private Coroutine[] hitRoutineByPlayer = new Coroutine[2];
+    // ===== Hit Control + Knockback  =====
+    private Coroutine[] hitRoutineByPlayer = new Coroutine[2];//중복적용 막기
 
-    public void RequestHit(int playerIndex, int hitStiffness, float hitSlip, float attackerX)
+    public void RequestHit(int playerIndex, int hitStiffness, float hitSlip, float attackerX)//히트 요청.
     {
         if (!IsValidIndex(playerIndex)) return;
 
@@ -544,11 +535,10 @@ public class PlayerManager : MonoBehaviour
             StopCoroutine(hitRoutineByPlayer[playerIndex]);
             hitRoutineByPlayer[playerIndex] = null;
         }
-
         hitRoutineByPlayer[playerIndex] = StartCoroutine(HitRoutine(playerIndex, hitStiffness, hitSlip, attackerX));
     }
 
-    private System.Collections.IEnumerator HitRoutine(int playerIndex, int hitStiffness, float hitSlip, float attackerX)
+    private System.Collections.IEnumerator HitRoutine(int playerIndex, int hitStiffness, float hitSlip, float attackerX)//히트시 적용되는 루틴들(코루틴 사용함)
     {
         PlayerStruct p = players[playerIndex];
 
@@ -596,7 +586,7 @@ public class PlayerManager : MonoBehaviour
         hitRoutineByPlayer[playerIndex] = null;
     }
 
-    private void ApplyHitSlip(ref PlayerStruct p, float hitSlip, float attackerX)
+    private void ApplyHitSlip(ref PlayerStruct p, float hitSlip, float attackerX)//히트 넉백 적용
     {
         if (p.rb == null) return;
         if (hitSlip <= 0f) return;
@@ -610,5 +600,4 @@ public class PlayerManager : MonoBehaviour
         v.x = dir * hitSlip;
         p.rb.linearVelocity = v;
     }
-
 }

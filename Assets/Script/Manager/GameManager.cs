@@ -2,7 +2,7 @@ using UnityEngine;
 using TMPro;
 using System.Collections.Generic;
 
-public class GameManager : MonoBehaviour
+public class GameManager : MonoBehaviour//게임 룰들 및 게임 상태 관리
 {
     public enum GameState
     {
@@ -77,7 +77,7 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    private void StartRound()
+    private void StartRound()//라운드 시작
     {
         state = GameState.Playing;
         Time.timeScale = 1f;
@@ -149,7 +149,7 @@ public class GameManager : MonoBehaviour
         OpenShop(shopOwner);
     }
 
-    private void OpenShop(int loserIndex)
+    private void OpenShop(int loserIndex)//상점 열기
     {
         state = GameState.ShopOpen;
 
@@ -171,7 +171,7 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    private void OnBuyRequested(int loserIndex, Skill skill)
+    private void OnBuyRequested(int loserIndex, Skill skill)//buy 요청이 들어왔을때.
     {
         if (state != GameState.ShopOpen) return;
         if (loserIndex != shopOwner) return;
@@ -237,7 +237,7 @@ public class GameManager : MonoBehaviour
     }
 
     // ===== UI =====
-    private void UpdateUI(float p1Hp, float p2Hp, float time)
+    private void UpdateUI(float p1Hp, float p2Hp, float time)//체력, 시간 업데이트.(추후 UI 개선시 수정해야함)
     {
         if (p1HpText != null) p1HpText.text = Mathf.CeilToInt(p1Hp).ToString();
         if (p2HpText != null) p2HpText.text = Mathf.CeilToInt(p2Hp).ToString();
@@ -255,12 +255,12 @@ public class GameManager : MonoBehaviour
         UpdateScoreUI();
     }
 
-    private void UpdateScoreUI()
+    private void UpdateScoreUI()//점수 UI 업데이트
     {
         if (scoreText != null) scoreText.text = $"{p1Win} : {p2Win}";
     }
 
-    private void UpdateUIForce()
+    private void UpdateUIForce()//UI 강제전환
     {
         if (playerManager == null) return;
 

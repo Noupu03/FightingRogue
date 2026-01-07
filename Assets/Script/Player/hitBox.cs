@@ -10,7 +10,7 @@ public class hitBox : MonoBehaviour
     public int guard_stiffness;
     public int hit_stiffness;
     //위에 4개 건들면 안됨
-    public float hitSlip; //송성현 수정함 : 피격 넉백 강도(임시)
+    public float hitKnockBack; //송성현 수정함 : 피격 넉백 강도(임시)
 
     void OnEnable()
     {
@@ -30,7 +30,7 @@ public class hitBox : MonoBehaviour
             Debug.Log($"{other.name} + 가  + {Damage} + 의 데미지를 입었습니다");
 
             // 송성현 추가함 : 피격 연출 요청(조작불가 통제는 PlayerManager가 전담)
-            playerManager.RequestHit(1, hit_stiffness, hitSlip, transform.position.x);
+            playerManager.RequestHit(1, hit_stiffness, hitKnockBack, transform.position.x);
         }
     }
 }

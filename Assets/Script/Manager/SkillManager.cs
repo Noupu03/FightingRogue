@@ -13,8 +13,7 @@ public class SkillManager : MonoBehaviour
     [Header("Refs")]
     [SerializeField] private PlayerManager playerManager;
 
-    [Header("Shop Rule")]
-    [SerializeField] private int perkPrice = 1;//코스트 공간이 따로 없어서 일단 다 1로 통일해둠. 나중에 바꿀거임
+     private int perkPrice;
 
     void Awake()
     {

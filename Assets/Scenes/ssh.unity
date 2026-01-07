@@ -1274,6 +1274,13 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 2c934da7eee177a47922cc75448bb280, type: 2}
   - {fileID: 11400000, guid: 249ef10fda3acc24d9fc68be5d8e7a7a, type: 2}
   - {fileID: 11400000, guid: e998a13e22c29fd4fa72ef2f1d685181, type: 2}
+  moveSpeed: 10
+  jumpStartForce: 20
+  jumpHoldForce: 35
+  maxRiseSpeed: 60
+  riseDamping: 20
+  maxJumpHoldTime: 2
+  fastFallForce: 30
 --- !u!114 &666414109
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1633,6 +1640,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 380484717840923792, guid: 44c6640a246a1d54e9c66184f5795fee, type: 3}
+    - {fileID: 5189449460784062877, guid: 44c6640a246a1d54e9c66184f5795fee, type: 3}
+    - {fileID: 1110132406221692152, guid: 44c6640a246a1d54e9c66184f5795fee, type: 3}
+    - {fileID: 7446693206079532397, guid: 44c6640a246a1d54e9c66184f5795fee, type: 3}
+    - {fileID: 6752291636802734947, guid: 44c6640a246a1d54e9c66184f5795fee, type: 3}
+    - {fileID: 4632356040293327105, guid: 44c6640a246a1d54e9c66184f5795fee, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
@@ -2471,7 +2483,7 @@ Transform:
   m_GameObject: {fileID: 1555687781}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -6.16, z: 0}
+  m_LocalPosition: {x: 0, y: -5.04, z: 0}
   m_LocalScale: {x: 5, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2811,7 +2823,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b8cf4c3ed78e6e74fb6f6db2b7bc2752, type: 2}
   - {fileID: 11400000, guid: cc196a79a254c044fa439625ea36ab55, type: 2}
   playerManager: {fileID: 666414108}
-  perkPrice: 1
 --- !u!1 &1784595398
 GameObject:
   m_ObjectHideFlags: 0

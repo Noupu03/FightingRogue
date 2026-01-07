@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class GroundChecker : MonoBehaviour
+public class GroundChecker : MonoBehaviour//raycast를 이용한 플레이어가 땅인지 아닌지 체크함(프리팹 안에 들어가야함.)
 {
     public PlayerManager manager;
     public int playerIndex;

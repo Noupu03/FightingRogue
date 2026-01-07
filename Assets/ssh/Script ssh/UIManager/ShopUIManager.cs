@@ -6,7 +6,7 @@ using TMPro;
 using UnityEngine.Playables;     // 상점 미리보기 전용
 using UnityEngine.Animations;    // 상점 미리보기 전용
 
-public class ShopUIManager : MonoBehaviour
+public class ShopUIManager : MonoBehaviour//상점 UI 관련 전반
 {
     [Header("Root")]
     [SerializeField] private GameObject shopPanel;

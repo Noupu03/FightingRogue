@@ -168,7 +168,7 @@ public class InputManager : MonoBehaviour
             }
         }
     }
-    IEnumerator GoIdle()
+    IEnumerator GoIdle()//공격 끝날때
     {
         yield return new WaitForFixedUpdate();
         animator.SetBool("GoIdle", true);
