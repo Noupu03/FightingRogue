@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -117,15 +118,14 @@ public class InputManager : MonoBehaviour
     //animation clip 시작할 때 호출
     public void DisableControl()
     {
-        animator.SetBool("GoIdle", true);
+        animator.SetBool("GoIdle", false);
     }
 
     //animation clip 끝났을 때 호출
     public void EnableControl()
     {
-        Debug.Log("GoIdleToFalse");
-        animator.SetBool("GoIdle", false);
         animator.SetTrigger("GoIdle2");
+        StartCoroutine(GoIdle());
     }
     public void ActionSkill()
     {
@@ -168,5 +168,9 @@ public class InputManager : MonoBehaviour
             }
         }
     }
-
+    IEnumerator GoIdle()
+    {
+        animator.SetBool("GoIdle", true);
+        yield return new WaitForFixedUpdate();
+    }
 }
