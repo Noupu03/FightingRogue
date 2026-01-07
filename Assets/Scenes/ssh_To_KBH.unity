@@ -798,9 +798,11 @@ MonoBehaviour:
   GamePanel: {fileID: 150331509}
   perkButtonParent: {fileID: 1495795024}
   perkButtonPrefab: {fileID: 2204095660301720923, guid: 0bfdf51c41cb81441b8a08196653539b, type: 3}
+  previewRoot: {fileID: 0}
   previewNameText: {fileID: 2928508282960051096}
-  previewAnimator: {fileID: 0}
-  previewTriggerName: Preview
+  previewCommandText: {fileID: 0}
+  previewCostText: {fileID: 0}
+  stickmanAnimator: {fileID: 0}
   roundText: {fileID: 1587014081}
   costText: {fileID: 1108486398}
   ownerPlayerText: {fileID: 1583948933}
@@ -1098,6 +1100,111 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!1001 &656683812
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 449855996623295414, guid: 44c6640a246a1d54e9c66184f5795fee, type: 3}
+      propertyPath: m_Positions.Array.data[0].x
+      value: 4.523065
+      objectReference: {fileID: 0}
+    - target: {fileID: 449855996623295414, guid: 44c6640a246a1d54e9c66184f5795fee, type: 3}
+      propertyPath: m_Positions.Array.data[0].y
+      value: -0.63816345
+      objectReference: {fileID: 0}
+    - target: {fileID: 449855996623295414, guid: 44c6640a246a1d54e9c66184f5795fee, type: 3}
+      propertyPath: m_Positions.Array.data[1].x
+      value: 4.7711883
+      objectReference: {fileID: 0}
+    - target: {fileID: 449855996623295414, guid: 44c6640a246a1d54e9c66184f5795fee, type: 3}
+      propertyPath: m_Positions.Array.data[1].y
+      value: -1.0597682
+      objectReference: {fileID: 0}
+    - target: {fileID: 449855996623295414, guid: 44c6640a246a1d54e9c66184f5795fee, type: 3}
+      propertyPath: m_Positions.Array.data[2].x
+      value: 4.985467
+      objectReference: {fileID: 0}
+    - target: {fileID: 449855996623295414, guid: 44c6640a246a1d54e9c66184f5795fee, type: 3}
+      propertyPath: m_Positions.Array.data[2].y
+      value: -1.5115254
+      objectReference: {fileID: 0}
+    - target: {fileID: 2293420217539431564, guid: 44c6640a246a1d54e9c66184f5795fee, type: 3}
+      propertyPath: m_Positions.Array.data[0].x
+      value: 4.5369353
+      objectReference: {fileID: 0}
+    - target: {fileID: 2293420217539431564, guid: 44c6640a246a1d54e9c66184f5795fee, type: 3}
+      propertyPath: m_Positions.Array.data[0].y
+      value: -0.63816345
+      objectReference: {fileID: 0}
+    - target: {fileID: 2293420217539431564, guid: 44c6640a246a1d54e9c66184f5795fee, type: 3}
+      propertyPath: m_Positions.Array.data[1].x
+      value: 4.288812
+      objectReference: {fileID: 0}
+    - target: {fileID: 2293420217539431564, guid: 44c6640a246a1d54e9c66184f5795fee, type: 3}
+      propertyPath: m_Positions.Array.data[1].y
+      value: -1.0597682
+      objectReference: {fileID: 0}
+    - target: {fileID: 2293420217539431564, guid: 44c6640a246a1d54e9c66184f5795fee, type: 3}
+      propertyPath: m_Positions.Array.data[2].x
+      value: 4.0745335
+      objectReference: {fileID: 0}
+    - target: {fileID: 2293420217539431564, guid: 44c6640a246a1d54e9c66184f5795fee, type: 3}
+      propertyPath: m_Positions.Array.data[2].y
+      value: -1.5115254
+      objectReference: {fileID: 0}
+    - target: {fileID: 2934586537851917350, guid: 44c6640a246a1d54e9c66184f5795fee, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 4.53
+      objectReference: {fileID: 0}
+    - target: {fileID: 2934586537851917350, guid: 44c6640a246a1d54e9c66184f5795fee, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2934586537851917350, guid: 44c6640a246a1d54e9c66184f5795fee, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2934586537851917350, guid: 44c6640a246a1d54e9c66184f5795fee, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2934586537851917350, guid: 44c6640a246a1d54e9c66184f5795fee, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2934586537851917350, guid: 44c6640a246a1d54e9c66184f5795fee, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2934586537851917350, guid: 44c6640a246a1d54e9c66184f5795fee, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2934586537851917350, guid: 44c6640a246a1d54e9c66184f5795fee, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2934586537851917350, guid: 44c6640a246a1d54e9c66184f5795fee, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2934586537851917350, guid: 44c6640a246a1d54e9c66184f5795fee, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7122583484222597031, guid: 44c6640a246a1d54e9c66184f5795fee, type: 3}
+      propertyPath: m_Name
+      value: Stickman
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 44c6640a246a1d54e9c66184f5795fee, type: 3}
 --- !u!1 &666414106
 GameObject:
   m_ObjectHideFlags: 0
@@ -1220,8 +1327,6 @@ MonoBehaviour:
   shopUI: {fileID: 202987841}
   loserCostGain: 3
   offerCount: 6
-  perkPrice: 1
-  allSkills: []
   winsToWinMatch: 3
   roundStartHp: 100
   roundDurationSeconds: 60
@@ -3009,3 +3114,4 @@ SceneRoots:
   - {fileID: 730179275}
   - {fileID: 1305155364}
   - {fileID: 202987842}
+  - {fileID: 656683812}
