@@ -18,9 +18,9 @@ public class hitBox : MonoBehaviour
     }
     void OnTriggerEnter2D(Collider2D other)
     {
-        Debug.Log($"{other.name}충돌감지");
+        Debug.Log($"{other.transform.parent.name}충돌감지");
 
-        if (other.name == "P2")
+        if (other.transform.parent.name == "P2")
         {
             PlayerManager playerManager = FindAnyObjectByType<PlayerManager>();
             if (playerManager == null) return;
