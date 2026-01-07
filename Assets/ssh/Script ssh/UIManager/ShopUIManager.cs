@@ -290,11 +290,30 @@ public class ShopUIManager : MonoBehaviour
         List<Skill> result = new List<Skill>();
         if (all == null || all.Count == 0) return result;
 
-        // null 제거 + 풀 생성
+        // ===== 이미 보유한 스킬 제외용 Set 구성 =====
+        HashSet<Skill> owned = new HashSet<Skill>();
+
+        // SkillManager가 ownerIndex의 해금 스킬을 반환해준다는 전제
+        // (아래 2)에서 SkillManager에 함수 추가 예시 제공)
+        if (skillManager != null)
+        {
+            List<Skill> unlocked = skillManager.GetUnlockedSkills(ownerIndex);
+            if (unlocked != null)
+            {
+                for (int i = 0; i < unlocked.Count; i++)
+                {
+                    if (unlocked[i] != null) owned.Add(unlocked[i]);
+                }
+            }
+        }
+
+        // null 제거 + 풀 생성 (이미 보유한 스킬은 제외)
         List<Skill> pool = new List<Skill>();
         for (int i = 0; i < all.Count; i++)
         {
-            if (all[i] != null) pool.Add(all[i]);
+            if (all[i] == null) continue;
+            if (owned.Contains(all[i])) continue; // 이미 보유한 스킬이면 상점 풀에서 제외
+            pool.Add(all[i]);
         }
 
         int pick = Mathf.Min(count, pool.Count);
@@ -307,4 +326,5 @@ public class ShopUIManager : MonoBehaviour
 
         return result;
     }
+
 }

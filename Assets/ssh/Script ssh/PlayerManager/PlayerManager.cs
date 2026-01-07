@@ -504,5 +504,15 @@ public class PlayerManager : MonoBehaviour
             SyncBackToP1P2();
         }
     }
+    // 상점/UI에서 플레이어의 해금 스킬 목록을 읽기 위한 용도
+    public List<Skill> GetUnlockedSkills(int playerIndex)
+    {
+        if (!IsValidIndex(playerIndex)) return null;
+
+        // struct 복사
+        PlayerStruct p = players[playerIndex];
+
+        return p.unlockedSkills;
+    }
 
 }

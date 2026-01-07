@@ -70,4 +70,10 @@ public class SkillManager : MonoBehaviour
         return skill;
         
     }
+    // 송성현 추가내용 : ShopUIManager가 ownerIndex의 "이미 보유한 스킬"을 제외하기 위해 사용
+    public List<Skill> GetUnlockedSkills(int playerIndex)
+    {
+        if (playerManager == null) return null;
+        return playerManager.GetUnlockedSkills(playerIndex);
+    }
 }
