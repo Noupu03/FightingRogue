@@ -486,9 +486,16 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
     {
         return playerInput.actions.FindActionMap(name);
     }
-    public void SetShopLock(bool locked)//상점열때 플레이어 정지하기
+    public void SetShopLock(bool locked)//상점열때 플레이어 정지하기 
     {
         shopLocked = locked;
+
+        // 상점 락이면 입력 매니저도 같이 잠금(참조 누락 방지)
+        InputManager[] ims = FindObjectsByType<InputManager>(FindObjectsSortMode.None);
+        for (int i = 0; i < ims.Length; i++)
+        {
+            ims[i].SetInputLock(locked);
+        }
 
         // 잠글 때는 즉시 관성 제거 + 물리 정지(원하면)
         if (locked)
@@ -506,6 +513,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
             SyncBackToP1P2();
         }
     }
+
     // 상점/UI에서 플레이어의 해금 스킬 목록을 읽기 위한 용도
     public List<Skill> GetUnlockedSkills(int playerIndex)
     {

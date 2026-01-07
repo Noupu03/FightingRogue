@@ -95,6 +95,7 @@ MonoBehaviour:
   guard_Damage: 0
   guard_stiffness: 0
   hit_stiffness: 0
+  hitKnockBack: 0
 --- !u!1 &205543672094897790
 GameObject:
   m_ObjectHideFlags: 0
