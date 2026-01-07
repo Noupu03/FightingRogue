@@ -155,6 +155,17 @@ public class PlayerManager : MonoBehaviour
             // IsControl(현재 구조에서 조작 가능 여부 애니 파라미터)
             p.animator.SetBool("IsControl", p.isControlAble);
 
+            // 조작 불가면 입력 기반 이동/점프는 막고, 애니 파라미터만 정리
+            if (!p.isControlAble)
+            {
+                p.animator.SetFloat("MoveX", 0f);
+                p.animator.SetFloat("AbsMoveX", 0f);
+                p.animator.SetBool("IsCrouch", false);
+                p.animator.SetBool("IsGrounded", p.isGrounded);
+                return;
+            }
+
+
             // ===== 입력(좌/우) =====
             // 입력값은 '바라보는 방향' 전환에도 사용해야 하므로 따로 보관
             if (p.left.IsPressed()) xInput -= 1f;
@@ -513,6 +524,91 @@ public class PlayerManager : MonoBehaviour
         PlayerStruct p = players[playerIndex];
 
         return p.unlockedSkills;
+    }
+
+    // ===== Hit Control + Knockback (PlayerManager 전담) =====
+    private Coroutine[] hitRoutineByPlayer = new Coroutine[2];
+
+    public void RequestHit(int playerIndex, int hitStiffness, float hitSlip, float attackerX)
+    {
+        if (!IsValidIndex(playerIndex)) return;
+
+        if (hitStiffness < 0) hitStiffness = 0;
+
+        // 넉백은 음수로 들어오면 0 처리
+        if (hitSlip < 0f) hitSlip = 0f;
+
+        // 기존 피격 루틴 중단(겹침 방지)
+        if (hitRoutineByPlayer[playerIndex] != null)
+        {
+            StopCoroutine(hitRoutineByPlayer[playerIndex]);
+            hitRoutineByPlayer[playerIndex] = null;
+        }
+
+        hitRoutineByPlayer[playerIndex] = StartCoroutine(HitRoutine(playerIndex, hitStiffness, hitSlip, attackerX));
+    }
+
+    private System.Collections.IEnumerator HitRoutine(int playerIndex, int hitStiffness, float hitSlip, float attackerX)
+    {
+        PlayerStruct p = players[playerIndex];
+
+        // 조작 불가
+        p.isControlAble = false;
+
+        // Hit 애니메이션 강제 재생(상태전이 X)
+        if (p.animator != null)
+        {
+            p.animator.SetBool("GoIdle", false);
+            p.animator.CrossFade("Hit", 0f);
+        }
+
+        // 넉백 적용(1회)
+        ApplyHitSlip(ref p, hitSlip, attackerX);
+
+        players[playerIndex] = p;
+        SyncBackToP1P2();
+
+        // 피격 경직 시간 대기(프레임 기준)
+        for (int i = 0; i < hitStiffness; i++)
+            yield return new WaitForFixedUpdate();
+
+        // 조작 가능 복귀
+        p = players[playerIndex];
+        p.isControlAble = true;
+
+        players[playerIndex] = p;
+        SyncBackToP1P2();
+
+        // GoIdle 복귀는 InputManager에 맡김(EnableControl -> GoIdle 코루틴)
+        if (p.transform != null)
+        {
+            InputManager im = p.transform.GetComponent<InputManager>();
+            if (im != null)
+            {
+                im.EnableControl();
+            }
+            else
+            {
+                if (p.animator != null) p.animator.SetBool("GoIdle", true);
+            }
+        }
+
+        hitRoutineByPlayer[playerIndex] = null;
+    }
+
+    private void ApplyHitSlip(ref PlayerStruct p, float hitSlip, float attackerX)
+    {
+        if (p.rb == null) return;
+        if (hitSlip <= 0f) return;
+
+        // 공격자 위치 기준으로 반대 방향으로 밀기
+        float victimX = (p.transform != null) ? p.transform.position.x : 0f;
+        float dir = (victimX >= attackerX) ? 1f : -1f; // 피해자가 공격자보다 오른쪽이면 +, 왼쪽이면 -
+
+        // 기존 x 속도는 덮어쓰고, y는 유지 (원하면 y도 같이 조정 가능)
+        Vector2 v = p.rb.linearVelocity;
+        v.x = dir * hitSlip;
+        p.rb.linearVelocity = v;
     }
 
 }

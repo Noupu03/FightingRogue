@@ -10,7 +10,8 @@ public class hitBox : MonoBehaviour
     public int guard_stiffness;
     public int hit_stiffness;
     //위에 4개 건들면 안됨
-    
+    public float hitSlip; //송성현 수정함 : 피격 넉백 강도(임시)
+
     void OnEnable()
     {
         boxCollider = GetComponent<BoxCollider2D>();
@@ -18,12 +19,18 @@ public class hitBox : MonoBehaviour
     void OnTriggerEnter2D(Collider2D other)
     {
         Debug.Log($"{other.name}충돌감지");
-        if(other.name=="P2")
+
+        if (other.name == "P2")
         {
-            PlayerManager playerManager = FindAnyObjectByType<PlayerManager>().GetComponent<PlayerManager>();
+            PlayerManager playerManager = FindAnyObjectByType<PlayerManager>();
+            if (playerManager == null) return;
+
             playerManager.SetHp(1, playerManager.GetHp(1) - Damage);
             Debug.Log($"체력은 {playerManager.GetHp(1)}");
             Debug.Log($"{other.name} + 가  + {Damage} + 의 데미지를 입었습니다");
+
+            // 송성현 추가함 : 피격 연출 요청(조작불가 통제는 PlayerManager가 전담)
+            playerManager.RequestHit(1, hit_stiffness, hitSlip, transform.position.x);
         }
     }
 }
