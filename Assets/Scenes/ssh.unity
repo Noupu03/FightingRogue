@@ -802,8 +802,6 @@ MonoBehaviour:
   previewNameText: {fileID: 715863615080401420}
   previewCommandText: {fileID: 3795880686788513933}
   previewCostText: {fileID: 8740749145513430915}
-  previewAnimator: {fileID: 1629266278}
-  previewTriggerName: Preview
   stickmanAnimator: {fileID: 1629266278}
   roundText: {fileID: 1587014081}
   costText: {fileID: 1108486398}
@@ -1267,7 +1265,15 @@ MonoBehaviour:
   playerInput: {fileID: 666414109}
   p1SpawnPos: {x: -5, y: 0, z: 0}
   p2SpawnPos: {x: 5, y: 0, z: 0}
-  DefaultSkills: []
+  DefaultSkills:
+  - {fileID: 11400000, guid: 2bd75b9dca7ce4d41bff7a3fc63f6961, type: 2}
+  - {fileID: 11400000, guid: 9e21ef9436b4e3344a56fa6a00436abe, type: 2}
+  - {fileID: 11400000, guid: a9df55694bb3094449f7bd427bbaa107, type: 2}
+  - {fileID: 11400000, guid: 275d5900578f3d1488ae42aeedb91569, type: 2}
+  - {fileID: 11400000, guid: ed0263c0a0b94dd48847ac9d04e2e95c, type: 2}
+  - {fileID: 11400000, guid: 2c934da7eee177a47922cc75448bb280, type: 2}
+  - {fileID: 11400000, guid: 249ef10fda3acc24d9fc68be5d8e7a7a, type: 2}
+  - {fileID: 11400000, guid: e998a13e22c29fd4fa72ef2f1d685181, type: 2}
 --- !u!114 &666414109
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1331,8 +1337,6 @@ MonoBehaviour:
   shopUI: {fileID: 202987841}
   loserCostGain: 3
   offerCount: 6
-  perkPrice: 1
-  allSkills: []
   winsToWinMatch: 3
   roundStartHp: 100
   roundDurationSeconds: 60
