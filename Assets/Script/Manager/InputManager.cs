@@ -170,7 +170,7 @@ public class InputManager : MonoBehaviour
     }
     IEnumerator GoIdle()
     {
-        animator.SetBool("GoIdle", true);
         yield return new WaitForFixedUpdate();
+        animator.SetBool("GoIdle", true);
     }
 }

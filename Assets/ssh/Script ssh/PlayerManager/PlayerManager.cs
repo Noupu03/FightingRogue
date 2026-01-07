@@ -66,10 +66,7 @@ public class PlayerManager : MonoBehaviour
         for (int i = 0; i < players.Count; i++)
         {
             PlayerStruct p = players[i];   // struct 복사본
-            if (p.animator.GetBool("GoIdle"))
-            {
-                UpdatePlayer(ref p);
-            }
+            UpdatePlayer(ref p);
 
             players[i] = p;                // 다시 저장
         }
@@ -152,102 +149,108 @@ public class PlayerManager : MonoBehaviour
     // ================= Update =================
     void UpdatePlayer(ref PlayerStruct p)
     {
-        
-        // IsControl(현재 구조에서 조작 가능 여부 애니 파라미터)
-        p.animator.SetBool("IsControl", p.isControlAble);
-
-        // ===== 입력(좌/우) =====
-        // 입력값은 '바라보는 방향' 전환에도 사용해야 하므로 따로 보관
         float xInput = 0f;
-        if (p.left.IsPressed()) xInput -= 1f;
-        if (p.right.IsPressed()) xInput += 1f;
+        if (p.animator.GetBool("GoIdle")|(!p.isJumping))//공격중 정지용, 점프 중 정지 해제
+        {
+            // IsControl(현재 구조에서 조작 가능 여부 애니 파라미터)
+            p.animator.SetBool("IsControl", p.isControlAble);
 
-        // ===== 수직 입력 =====
-        bool upHeld = p.up.IsPressed();
-        bool downHeld = p.down.IsPressed();
+            // ===== 입력(좌/우) =====
+            // 입력값은 '바라보는 방향' 전환에도 사용해야 하므로 따로 보관
+            if (p.left.IsPressed()) xInput -= 1f;
+            if (p.right.IsPressed()) xInput += 1f;
 
-        bool jumpPressed = p.jump.WasPressedThisFrame();
-        bool jumpHeld = p.jump.IsPressed();
+            // ===== 수직 입력 =====
+            bool upHeld = p.up.IsPressed();
+            bool downHeld = p.down.IsPressed();
 
-        // ===== Crouch(앉기) =====
-        // 조건: isControlAble==true 이면서, 지상에서, 아래키 홀드 중일 때만 진입/유지
-        // 점프/공격은 가능해야 하므로 입력은 막지 않고, 이동만 막는다
-        bool isCrouching = p.isControlAble && p.isGrounded && downHeld;
-        p.animator.SetBool("IsCrouch", isCrouching);
+            bool jumpPressed = p.jump.WasPressedThisFrame();
+            bool jumpHeld = p.jump.IsPressed();
 
-        // ===== 이동 적용 =====
-        // 앉은 상태에서는 좌우 이동만 막힘(점프/공격 입력은 그대로)
-        float xMove = isCrouching ? 0f : xInput;
+            // ===== Crouch(앉기) =====
+            // 조건: isControlAble==true 이면서, 지상에서, 아래키 홀드 중일 때만 진입/유지
+            // 점프/공격은 가능해야 하므로 입력은 막지 않고, 이동만 막는다
+            bool isCrouching = p.isControlAble && p.isGrounded && downHeld;
+            p.animator.SetBool("IsCrouch", isCrouching);
 
-        // 현재 코드는 Transform 이동을 사용
-        p.transform.position += Vector3.right * xMove * moveSpeed * Time.deltaTime;
+            // ===== 이동 적용 =====
+            // 앉은 상태에서는 좌우 이동만 막힘(점프/공격 입력은 그대로)
+            float xMove = isCrouching ? 0f : xInput;
 
+            // 현재 코드는 Transform 이동을 사용
+            p.transform.position += Vector3.right * xMove * moveSpeed * Time.deltaTime;
+
+            
+
+            // ===== 점프 처리 =====
+            // 앉은 상태에서도 점프 가능해야 하므로 그대로 처리
+            float vertical = 0f;
+            if (jumpHeld) vertical = 1f;
+            else if (downHeld) vertical = -0.5f;//하강속도
+
+            bool jumpStartedThisFrame = HandleJump(ref p, jumpPressed, jumpHeld, vertical);
+
+            // MoveX
+            // 앉은 상태에서는 Run으로 가지 않게 0으로 주는 편이 자연스럽다
+            float animMoveX = isCrouching ? 0f : xMove;
+
+            p.animator.SetFloat("MoveX", animMoveX);
+            p.animator.SetFloat("AbsMoveX", Mathf.Abs(animMoveX));//절대값
+
+            // Ground
+            p.animator.SetBool("IsGrounded", p.isGrounded);
+
+            // Jump trigger: 점프가 실제로 시작된 프레임에만
+            if (jumpStartedThisFrame)
+            {
+                p.animator.ResetTrigger("Jump");
+                p.animator.SetTrigger("Jump");
+                p.animator.SetBool("IsJumping", true);
+            }
+
+            // Jump 상태 플래그(애니용): 공중이면 true로 두는 편이 안정적
+            // (Jump/OnAir/Land 트랜지션 구성에 따라 필요 없으면 제거 가능)
+            if (!p.isGrounded)
+            {
+                p.animator.SetBool("IsJumping", true);
+            }
+            else
+            {
+                p.animator.SetBool("IsJumping", false);
+            }
+
+            // ===== 착지 순간 감지 =====
+            bool landedThisFrame = (!p.wasGrounded && p.isGrounded);
+            if (landedThisFrame)
+            {
+                // 착지 시 점프 트리거/점프 상태 강제 제거
+                p.animator.ResetTrigger("Jump");
+                p.isJumping = false;
+            }
+            p.wasGrounded = p.isGrounded;
+
+            // 참고:
+            // Crouch 애니메이션 진입/유지는 Animator 쪽에서
+            // IsControl, IsGrounded, Down 입력(또는 별도 IsCrouch 파라미터) 조건으로 구성하면 된다.
+            // 여기서는 "이동 금지 + 방향 전환"만 코드로 보장한다.
+        }
         // 앉은 상태에서 "바라보는 방향"은 바뀌어야 함
         // 이동은 막았더라도 입력(xInput)이 있으면 플립은 수행
-        if (xInput < -0.01f)
+        if (p.animator.GetBool("IsGrounded")|(p.animator.GetBool("GoIdle")))//플립(땅일때, 공격중일때)
         {
-            Vector3 s = p.transform.localScale;
-            s.x = -Mathf.Abs(s.x);
-            p.transform.localScale = s;
+            if (xInput < -0.01f)
+            {
+                Vector3 s = p.transform.localScale;
+                s.x = -Mathf.Abs(s.x);
+                p.transform.localScale = s;
+            }
+            else if (xInput > 0.01f)
+            {
+                Vector3 s = p.transform.localScale;
+                s.x = Mathf.Abs(s.x);
+                p.transform.localScale = s;
+            }
         }
-        else if (xInput > 0.01f)
-        {
-            Vector3 s = p.transform.localScale;
-            s.x = Mathf.Abs(s.x);
-            p.transform.localScale = s;
-        }
-
-        // ===== 점프 처리 =====
-        // 앉은 상태에서도 점프 가능해야 하므로 그대로 처리
-        float vertical = 0f;
-        if (jumpHeld) vertical = 1f;
-        else if (downHeld) vertical = -0.5f;//하강속도
-
-        bool jumpStartedThisFrame = HandleJump(ref p, jumpPressed, jumpHeld, vertical);
-
-        // MoveX
-        // 앉은 상태에서는 Run으로 가지 않게 0으로 주는 편이 자연스럽다
-        float animMoveX = isCrouching ? 0f : xMove;
-
-        p.animator.SetFloat("MoveX", animMoveX);
-        p.animator.SetFloat("AbsMoveX", Mathf.Abs(animMoveX));//절대값
-
-        // Ground
-        p.animator.SetBool("IsGrounded", p.isGrounded);
-
-        // Jump trigger: 점프가 실제로 시작된 프레임에만
-        if (jumpStartedThisFrame)
-        {
-            p.animator.ResetTrigger("Jump");
-            p.animator.SetTrigger("Jump");
-            p.animator.SetBool("IsJumping", true);
-        }
-
-        // Jump 상태 플래그(애니용): 공중이면 true로 두는 편이 안정적
-        // (Jump/OnAir/Land 트랜지션 구성에 따라 필요 없으면 제거 가능)
-        if (!p.isGrounded)
-        {
-            p.animator.SetBool("IsJumping", true);
-        }
-        else
-        {
-            p.animator.SetBool("IsJumping", false);
-        }
-
-        // ===== 착지 순간 감지 =====
-        bool landedThisFrame = (!p.wasGrounded && p.isGrounded);
-        if (landedThisFrame)
-        {
-            // 착지 시 점프 트리거/점프 상태 강제 제거
-            p.animator.ResetTrigger("Jump");
-            p.isJumping = false;
-        }
-        p.wasGrounded = p.isGrounded;
-
-        // 참고:
-        // Crouch 애니메이션 진입/유지는 Animator 쪽에서
-        // IsControl, IsGrounded, Down 입력(또는 별도 IsCrouch 파라미터) 조건으로 구성하면 된다.
-        // 여기서는 "이동 금지 + 방향 전환"만 코드로 보장한다.
     }
 
     bool HandleJump(ref PlayerStruct p, bool jumpPressed, bool jumpHeld, float verticalInput)
