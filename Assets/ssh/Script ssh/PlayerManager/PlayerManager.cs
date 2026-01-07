@@ -243,7 +243,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         // 앉은 상태에서 "바라보는 방향"은 바뀌어야 함
         // 이동은 막았더라도 입력(xInput)이 있으면 플립은 수행
         //공격중 플립을 막기 위해 루프에서 뺴둠
-        if (p.animator.GetBool("IsGrounded")|(p.animator.GetBool("GoIdle")))//플립(땅일때, 공격중일때)
+        if (p.animator.GetBool("IsGrounded")&&(p.animator.GetBool("GoIdle")))//플립(땅일때, 공격중일때)
         {
             if (xInput < -0.01f)
             {
