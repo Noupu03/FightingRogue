@@ -27,7 +27,8 @@ public class PlayerManager : MonoBehaviour
     //kubonhun added
     [SerializeField] public Skill[] DefaultSkills;
 
-    
+    private Animator animator;
+
 
     // ===== 이동 / 점프 파라미터 =====
     private float moveSpeed = 10f;
@@ -65,7 +66,11 @@ public class PlayerManager : MonoBehaviour
         for (int i = 0; i < players.Count; i++)
         {
             PlayerStruct p = players[i];   // struct 복사본
-            UpdatePlayer(ref p);
+            if (animator.GetBool("GoIdle"))
+            {
+                UpdatePlayer(ref p);
+            }
+
             players[i] = p;                // 다시 저장
         }
 
@@ -147,6 +152,7 @@ public class PlayerManager : MonoBehaviour
     // ================= Update =================
     void UpdatePlayer(ref PlayerStruct p)
     {
+        
         // IsControl(현재 구조에서 조작 가능 여부 애니 파라미터)
         p.animator.SetBool("IsControl", p.isControlAble);
 
