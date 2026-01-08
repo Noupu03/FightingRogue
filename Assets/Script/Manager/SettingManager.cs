@@ -18,18 +18,8 @@ public class SettingManager : MonoBehaviour
     float SFXVolume;
     float BGMVolume;
 
-
-
     //화면
-    bool fullScreen;
-    public resolutionData[] resolution = new resolutionData[]
-    {
-
-        new resolutionData{width = 1280, height = 720},
-        new resolutionData{width = 1920, height = 1080},
-        new resolutionData{width = 2560, height = 1440},
-        new resolutionData{width = 3840, height = 2160}
-    };
+    int fullScreen;
     public TMP_Dropdown resDropdown;//텍스트 매시 프로 기능
     public Resolution[] resolutions;
 
@@ -37,7 +27,7 @@ public class SettingManager : MonoBehaviour
     [SerializeField] private Slider bgmSlider;
     [SerializeField] private Slider SFXSlider;
 
-    //
+    
     private void Start()
     {
         //해상도 옵션 설정
@@ -86,4 +76,25 @@ public class SettingManager : MonoBehaviour
         if (volume <= 0.0001f) audioMixer.SetFloat("BGM_Vol", -80f);
         else audioMixer.SetFloat("BGM_Vol", Mathf.Log10(volume) * 20);
     }
+    public void SetResolution(int index)
+    {
+        Resolution res = resolutions[index];
+        // 가로, 세로, 전체화면 모드(FullScreenMode) 설정
+        switch(fullScreen)
+        {
+            case 0:
+                Screen.SetResolution(res.width, res.height, FullScreenMode.ExclusiveFullScreen);
+                Debug.Log("전체 화면 모드로 전환");
+                break;
+            case 1:
+                Screen.SetResolution(res.width, res.height, FullScreenMode.FullScreenWindow);
+                Debug.Log("테두리 없는 창 모드로 전환");
+                break;
+            case 2:
+                Screen.SetResolution(res.width, res.height, FullScreenMode.Windowed);
+                Debug.Log("창 모드로 전환");
+                break;
+        }
+    }
+
 }

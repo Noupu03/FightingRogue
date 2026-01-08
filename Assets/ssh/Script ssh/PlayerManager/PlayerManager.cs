@@ -150,7 +150,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
     void UpdatePlayer(ref PlayerStruct p)//플러이어 갱신.(Update)
     {
         float xInput = 0f;
-        if (p.animator.GetBool("GoIdle")|(!p.isJumping))//공격중 정지용, 점프 중에는 정지 해제
+        if (p.animator.GetBool("IsAttack")|(!p.isJumping))//공격중 정지용, 점프 중에는 정지 해제
         {
             // IsControl(현재 구조에서 조작 가능 여부 애니 파라미터)
             p.animator.SetBool("IsControl", p.isControlAble);
@@ -243,7 +243,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         // 앉은 상태에서 "바라보는 방향"은 바뀌어야 함
         // 이동은 막았더라도 입력(xInput)이 있으면 플립은 수행
         //공격중 플립을 막기 위해 루프에서 뺴둠
-        if (p.animator.GetBool("IsGrounded")&&(p.animator.GetBool("GoIdle")))//플립(땅일때, 공격중일때)
+        if (p.animator.GetBool("IsGrounded")&&(p.animator.GetBool("IsAttack")))//플립(땅일때, 공격중일때)
         {
             if (xInput < -0.01f)
             {
@@ -556,7 +556,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         // Hit 애니메이션 강제 재생(상태전이 X)
         if (p.animator != null)
         {
-            p.animator.SetBool("GoIdle", false);
+            p.animator.SetBool("IsAttack", false);
             p.animator.CrossFade("Hit", 0f);
         }
 
@@ -580,7 +580,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         players[playerIndex] = p;
         SyncBackToP1P2();
 
-        // GoIdle 복귀는 InputManager에 맡김(EnableControl -> GoIdle 코루틴)
+        // IsAttack 복귀는 InputManager에 맡김(EnableControl -> IsAttack 코루틴)
         if (p.transform != null)
         {
             InputManager im = p.transform.GetComponent<InputManager>();
@@ -590,7 +590,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
             }
             else
             {
-                if (p.animator != null) p.animator.SetBool("GoIdle", true);
+                if (p.animator != null) p.animator.SetBool("IsAttack", true);
             }
         }
 

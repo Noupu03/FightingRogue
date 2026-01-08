@@ -69,7 +69,7 @@ public class InputManager : MonoBehaviour
         timingContol++;//딜레이 프레임
 
         //커맨드 보낼 수 있는 상태인지 아닌 상태인지 검사
-        if (/*animator.GetBool("GoIdle") == false &*/ (((bufferkeys.TryGetRear().keyData & (InputState.weekAttack | InputState.StrongAttack | InputState.Shield | InputState.Ultimate)) != 0) | actionDelay != 0))
+        if (/*animator.GetBool("IsAttack") == false &*/ (((bufferkeys.TryGetRear().keyData & (InputState.weekAttack | InputState.StrongAttack | InputState.Shield | InputState.Ultimate)) != 0) | actionDelay != 0))
         {
             actionDelay++;
             if (actionDelay >= 3)//3프레임 대기
@@ -104,6 +104,10 @@ public class InputManager : MonoBehaviour
         {
             nowState &= ~data;
         }
+        if (((animator.GetCurrentAnimatorClipInfo(0)[0].clip.name == "Guard") | (animator.GetCurrentAnimatorClipInfo(0)[0].clip.name == "Crouch Guard"))& !(nowState.HasFlag(InputState.Shield)))
+        {
+            EnableControl();
+        }
 
         BufferClear(timingContol);
         bufferkeys.AddData(new InputKey(nowState, timingContol));
@@ -116,43 +120,47 @@ public class InputManager : MonoBehaviour
         while ((15 < (time - bufferkeys.TryGetFront().timeData)) & (!bufferkeys.is_empty()))
         {
             Debug.Log($"현재시간 {time}, 지금시간{bufferkeys.TryGetRear().timeData}, {time - bufferkeys.TryGetRear().timeData}");
-                bufferkeys.DeleteFront();            
+            bufferkeys.DeleteFront();
         }
     }
 
     //animation clip 시작할 때 호출
     public void DisableControl()
     {
-        animator.SetBool("GoIdle", false);
+        animator.SetBool("IsAttack", true);
     }
 
     //animation clip 끝났을 때 호출
     public void EnableControl()
     {
-        animator.SetTrigger("GoIdle2");
-        StartCoroutine(GoIdle());
+        animator.SetTrigger("FinishAttack");
+        StartCoroutine(IsAttack());
     }
     public void ActionSkill()
     {
         List<InputKey> bufferData = bufferkeys.ToList();
         bool found = false;
         Debug.Log(playerData);
-        //모든 스킬들 탐색     
+
+        //모든 스킬들 탐색
         foreach (Skill Skill in playerData.unlockedSkills)
         {
             Debug.Log($"스킬이름{Skill.skillName},현재 애님재생{animator.GetCurrentAnimatorClipInfo(0)[0].clip.name}");
 
             //애니메이션과 비교
-            if (animator.GetCurrentAnimatorClipInfo(0)[0].clip.name == Skill.LastAnime)
+            for(int i=0;i< Skill.LastAnime.Length;i++)
+            {
+                //Debug.Log($"애니메이션 클립 이름 {animator.GetCurrentAnimatorClipInfo(0)[i].clip.name}");
+            if (animator.GetCurrentAnimatorClipInfo(0)[0].clip.name == Skill.LastAnime[i])
             {
                 //입력 버퍼 데이터 복사하고 초기화
                 int count = Skill.command.Count - 1;
 
                 //커맨드 찾기 부분 
-                for (int i = 0; i <= bufferData.Count - 1; i++)
+                for (int j = 0; j <= bufferData.Count - 1; j++)
                 {
                     //커맨드 맞으면
-                    if ((Skill.command[count].keyData & bufferData[i].keyData) == Skill.command[count].keyData)
+                    if ((Skill.command[count].keyData & bufferData[j].keyData) == Skill.command[count].keyData)
                         count--;
 
                     //커맨드가 일치하면
@@ -171,12 +179,13 @@ public class InputManager : MonoBehaviour
                     break;
                 }
             }
+            }
         }
     }
-    IEnumerator GoIdle()//공격 끝날때
+    IEnumerator IsAttack()//공격 끝날때
     {
         yield return new WaitForFixedUpdate();
-        animator.SetBool("GoIdle", true);
+        animator.SetBool("IsAttack", false);
     }
 
     public void SetInputLock(bool locked)//송성현:상점락
@@ -203,7 +212,5 @@ public class InputManager : MonoBehaviour
             else actionMap.Enable();
         }
     }
-
-
 }
 

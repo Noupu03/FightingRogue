@@ -70,7 +70,8 @@
 //    {
 
 //        //Debug.Log($"애니메이션 진행도{animator.GetCurrentAnimatorStateInfo(0).normalizedTime}");
-//        if ((animator.GetCurrentAnimatorStateInfo(0).normalizedTime >= 1f) &((animator.GetBool("GoIdle")==true)))
+//        if ((animator.GetCurrentAnimatorStateInfo(0).normalizedTime >= 1f) &((animator.GetBool("
+//        ")==true)))
 //        {
 //            EnableControl();
 //        }
@@ -84,7 +85,7 @@
 //        //만약 3프레임 이상 입력 안하면 입력 초기화 시키기 부분
 
 //        //나중에 개선해
-//        if (animator.GetBool("GoIdle") == false & ((bufferkeys.TryGetRear().keyData & (InputState.weekAttack | InputState.StrongAttack | InputState.Shield | InputState.Ultimate)) != 0))
+//        if (animator.GetBool("IsAttack") == false & ((bufferkeys.TryGetRear().keyData & (InputState.weekAttack | InputState.StrongAttack | InputState.Shield | InputState.Ultimate)) != 0))
 //        {
 //            actionDelay++;
 //            if (actionDelay >= 3)//3프레임 대기
@@ -175,14 +176,14 @@
 //    }
 //    public void DisableControl()
 //    {
-//        animator.SetBool("GoIdle",true);
+//        animator.SetBool("IsAttack",true);
 //    }
 
 //    // 2. 제어권을 돌려주는 함수 (애니메이션 종료 시점용)
-//    //추후에 GoIdle트리거를 애니메이션에 내장
+//    //추후에 IsAttack트리거를 애니메이션에 내장
 //    public void EnableControl()
 //    {
-//        Debug.Log("GoIdleToFalse");
-//        animator.SetBool("GoIdle", false);
+//        Debug.Log("IsAttackToFalse");
+//        animator.SetBool("IsAttack", false);
 //    }
 //}

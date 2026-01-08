@@ -6,7 +6,7 @@ public class Skill : ScriptableObject
     [SerializeField]
     public string skillName;
     [SerializeField]
-    private string lastAnime;
+    private string[] lastAnime;
     [SerializeField]
     public System.Collections.Generic.List<InputKey> command;
     //윗 커맨드 상태일때 타이밍 조건
@@ -24,12 +24,10 @@ public class Skill : ScriptableObject
     }
 
     public string SkillName => skillName;
-    public string LastAnime => lastAnime;
-    public string Input => lastAnime;
-    public AnimationClip Anim => anim;
-
-    public SkillKey GetKey()
-    {
-        return new SkillKey(lastAnime, lastAnime);
-    }
+    public string[] LastAnime => lastAnime;
+    //public string[] Input => lastAnime;
+    //public AnimationClip Anim => anim;
+    //public SkillKey GetKey()
+    //{
+    //    return new SkillKey(lastAnime, lastAnime);
 }
