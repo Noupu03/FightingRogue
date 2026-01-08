@@ -13,8 +13,10 @@ MonoBehaviour:
   m_Name: Crouch_LightPunch
   m_EditorClassIdentifier: Assembly-CSharp::Skill
   skillName: Crouch_LightPunch
-  lastAnime: Crouch
+  lastAnime:
+  - Crouch
   command:
   - keyData: 18
     timeData: 1
   anim: {fileID: 7400000, guid: c394fc2b51c3485409434721a8ce5cdc, type: 2}
+  skillCost: 0

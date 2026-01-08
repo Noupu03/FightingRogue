@@ -13,8 +13,10 @@ MonoBehaviour:
   m_Name: Stand_HeavyPunch
   m_EditorClassIdentifier: Assembly-CSharp::Skill
   skillName: Stand_HeavyPunch
-  lastAnime: Idle
+  lastAnime:
+  - Idle
   command:
   - keyData: 128
     timeData: 1
   anim: {fileID: 7400000, guid: c4834a4f228d6624c9ea2117ee88aae7, type: 2}
+  skillCost: 0

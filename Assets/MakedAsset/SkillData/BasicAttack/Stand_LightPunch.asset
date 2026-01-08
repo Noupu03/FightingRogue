@@ -13,8 +13,10 @@ MonoBehaviour:
   m_Name: Stand_LightPunch
   m_EditorClassIdentifier: Assembly-CSharp::Skill
   skillName: Stand_LightPunch
-  lastAnime: Idle
+  lastAnime:
+  - Idle
   command:
   - keyData: 16
     timeData: 1
   anim: {fileID: 7400000, guid: 45dc5f24054e7c6419fad7b276e39f9c, type: 2}
+  skillCost: 0

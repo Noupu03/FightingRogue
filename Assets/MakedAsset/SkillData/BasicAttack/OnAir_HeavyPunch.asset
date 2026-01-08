@@ -13,8 +13,10 @@ MonoBehaviour:
   m_Name: OnAir_HeavyPunch
   m_EditorClassIdentifier: Assembly-CSharp::Skill
   skillName: OnAir_HeavyPunch
-  lastAnime: OnAir
+  lastAnime:
+  - OnAir
   command:
   - keyData: 128
     timeData: 1
   anim: {fileID: 7400000, guid: d245b6f044f1b2342bd59081025d8bcc, type: 2}
+  skillCost: 0

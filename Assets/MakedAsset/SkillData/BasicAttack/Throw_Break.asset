@@ -13,8 +13,10 @@ MonoBehaviour:
   m_Name: Throw_Break
   m_EditorClassIdentifier: Assembly-CSharp::Skill
   skillName: Throw_Break
-  lastAnime: Throw_Try
+  lastAnime:
+  - 
   command:
   - keyData: 144
     timeData: 1
   anim: {fileID: 7400000, guid: 3679fd38bdcd8624c8f74598f4e0f8c4, type: 2}
+  skillCost: 0
