@@ -560,8 +560,11 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
             p.animator.CrossFade("Hit", 0f);
         }
 
+        // 공격자 방향(플레이어 방향) 계산
+        float attackerFacingDir = GetAttackerFacingDir(playerIndex, attackerX);
+
         // 넉백 적용(1회)
-        ApplyHitSlip(ref p, hitSlip, attackerX);
+        ApplyHitSlip(ref p, hitSlip, attackerFacingDir);
 
         players[playerIndex] = p;
         SyncBackToP1P2();
@@ -594,18 +597,50 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         hitRoutineByPlayer[playerIndex] = null;
     }
 
-    private void ApplyHitSlip(ref PlayerStruct p, float hitSlip, float attackerX)//히트 넉백 적용
+    // attackerX(히트박스/공격자 근처 X)를 이용해서 "공격자 플레이어"를 찾고 방향을 반환
+    private float GetAttackerFacingDir(int victimIndex, float attackerX)
+    {
+        int attackerIndex = -1;
+        float bestDist = float.MaxValue;
+
+        for (int i = 0; i < players.Count; i++)
+        {
+            if (i == victimIndex) continue;
+
+            Transform t = players[i].transform;
+            if (t == null) continue;
+
+            float d = Mathf.Abs(t.position.x - attackerX);
+            if (d < bestDist)
+            {
+                bestDist = d;
+                attackerIndex = i;
+            }
+        }
+
+        // fallback: 못 찾으면 기본 +1
+        if (attackerIndex < 0) return 1f;
+
+        Transform atkT = players[attackerIndex].transform;
+        if (atkT == null) return 1f;
+
+        float dir = Mathf.Sign(atkT.localScale.x);
+        if (dir == 0f) dir = 1f;
+        return dir;
+    }
+
+    private void ApplyHitSlip(ref PlayerStruct p, float hitSlip, float attackerFacingDir)//히트 넉백 적용
     {
         if (p.rb == null) return;
         if (hitSlip <= 0f) return;
 
-        // 공격자 위치 기준으로 반대 방향으로 밀기
-        float victimX = (p.transform != null) ? p.transform.position.x : 0f;
-        float dir = (victimX >= attackerX) ? 1f : -1f; // 피해자가 공격자보다 오른쪽이면 +, 왼쪽이면 -
+        float dir = Mathf.Sign(attackerFacingDir);
+        if (dir == 0f) dir = 1f;
 
         // 기존 x 속도는 덮어쓰고, y는 유지 (원하면 y도 같이 조정 가능)
         Vector2 v = p.rb.linearVelocity;
         v.x = dir * hitSlip;
         p.rb.linearVelocity = v;
     }
+
 }
