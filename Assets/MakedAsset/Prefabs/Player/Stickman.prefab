@@ -17,7 +17,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &4093419246594724519
 Transform:
   m_ObjectHideFlags: 0
@@ -96,6 +96,7 @@ MonoBehaviour:
   guard_stiffness: 0
   hit_stiffness: 0
   hitKnockBack: 0
+  isKnockDownSkill: 0
 --- !u!1 &205543672094897790
 GameObject:
   m_ObjectHideFlags: 0
@@ -2086,6 +2087,9 @@ MonoBehaviour:
     jumpTimer: 0
     isCrouching: 0
     wasGrounded: 0
+    comboHitCount: 0
+    isKnockDown: 0
+    hurtBoxes: []
   nowState: 0
   timingContol: 0
   actionDelay: 0

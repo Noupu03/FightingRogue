@@ -103,13 +103,31 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
     {
         GameObject go = Instantiate(playerPrefab, pos, Quaternion.identity);
         //식별용 이름지정
-        go.name = $"P{index+1}";
+        go.name = $"P{index + 1}";
         GroundChecker checker = go.GetComponent<GroundChecker>();
         checker.manager = this;
         checker.playerIndex = index;
 
         var map = playerInput.actions.FindActionMap(actionMapName);
         map.Enable();
+
+        // ===== HurtBox 캐싱(넉다운 중 비활성) =====
+        int hurtBoxLayer = LayerMask.NameToLayer("HurtBox");
+
+        Collider2D[] allCols = go.GetComponentsInChildren<Collider2D>(true);
+        List<Collider2D> hurtList = new List<Collider2D>();
+
+        for (int i = 0; i < allCols.Length; i++)
+        {
+            if (allCols[i] == null) continue;
+
+            // HurtBox 레이어만 수집
+            if (allCols[i].gameObject.layer == hurtBoxLayer)
+            {
+                hurtList.Add(allCols[i]);
+            }
+        }
+
 
         return new PlayerStruct
         {
@@ -139,12 +157,17 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
             jumpTimer = 0f,
             wasGrounded = false,
 
+            // ===== Hit / KnockDown State =====
+            comboHitCount = 0,
+            isKnockDown = false,
+            hurtBoxes = hurtList.ToArray(),
 
             unlockedSkills = (DefaultSkills == null)
                 ? new List<Skill>()
                 : new List<Skill>(DefaultSkills) //기본 스킬 제외 처음엔 비어 있음
         };
     }
+
 
     // ================= Update =================
     void UpdatePlayer(ref PlayerStruct p)//플러이어 갱신.(Update)
@@ -527,15 +550,47 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
 
     // ===== Hit Control + Knockback  =====
     private Coroutine[] hitRoutineByPlayer = new Coroutine[2];//중복적용 막기
+    private Coroutine[] knockDownRoutineByPlayer = new Coroutine[2];//넉다운 루틴 중복 방지
 
-    public void RequestHit(int playerIndex, int hitStiffness, float hitSlip, float attackerX)//히트 요청.
+    // ===== KnockDown Clips =====
+    private const string CLIP_HIT = "Hit";
+    private const string CLIP_KD = "KnockDown";
+    private const string CLIP_KD_MIDAIR = "KnockDown_MidAir";
+    private const string CLIP_KD_FLOOR = "KnockDown_OnFloor";
+    private const string CLIP_WAKEUP = "WakeUp";
+
+    // ===== KnockDown Params =====
+    private const int COMBO_KNOCKDOWN_THRESHOLD = 100;
+    private const float KD_HIT_SHOW_TIME = 1f; // "피격(Hit) 출력(1f) 후 즉시 KnockDown"
+
+    // 넉다운 공격(forceKnockDownSkill=true)일 때는 "기존스킬처럼 hit(경직) 재생 후 넉다운"
+    public void RequestHit(int playerIndex, int hitStiffness, float hitSlip, float attackerX, bool forceKnockDownSkill)
     {
         if (!IsValidIndex(playerIndex)) return;
 
         if (hitStiffness < 0) hitStiffness = 0;
-
-        // 넉백은 음수로 들어오면 0 처리
         if (hitSlip < 0f) hitSlip = 0f;
+
+        PlayerStruct p = players[playerIndex];
+
+        // 이미 넉다운 중이면 추가 피격 처리 무시(요구사항: 넉다운 모든 클립 동안 HurtBox 사라짐)
+        if (p.isKnockDown)
+            return;
+
+        // ===== 콤보 누적(조건1) =====
+        // "플레이어 경직시마다 comboHitCount가 hit_stiffness만큼 증가"
+        p.comboHitCount += hitStiffness;
+
+        // 공격자 방향(플레이어 방향) 계산
+        float attackerFacingDir = GetAttackerFacingDir(playerIndex, attackerX);
+
+        // 즉시 저장
+        players[playerIndex] = p;
+        SyncBackToP1P2();
+
+        // ===== 넉다운 조건 판단 =====
+        bool knockDownByCombo = (p.comboHitCount > COMBO_KNOCKDOWN_THRESHOLD);
+        bool shouldKnockDown = knockDownByCombo || forceKnockDownSkill;
 
         // 기존 피격 루틴 중단(겹침 방지)
         if (hitRoutineByPlayer[playerIndex] != null)
@@ -543,10 +598,36 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
             StopCoroutine(hitRoutineByPlayer[playerIndex]);
             hitRoutineByPlayer[playerIndex] = null;
         }
-        hitRoutineByPlayer[playerIndex] = StartCoroutine(HitRoutine(playerIndex, hitStiffness, hitSlip, attackerX));
+
+        // 넉다운이면 넉다운 루틴 시작
+        if (shouldKnockDown)
+        {
+            // 넉다운 루틴 중복 방지
+            if (knockDownRoutineByPlayer[playerIndex] != null)
+            {
+                StopCoroutine(knockDownRoutineByPlayer[playerIndex]);
+                knockDownRoutineByPlayer[playerIndex] = null;
+            }
+
+            // 조건1: 누적 넉다운이면 Hit를 1초 보여주고 바로 넉다운
+            // 조건2: 넉다운 스킬이면 즉시 넉다운(0초)
+            float preHitTime = forceKnockDownSkill ? 0f : KD_HIT_SHOW_TIME;
+
+
+            knockDownRoutineByPlayer[playerIndex] = StartCoroutine(
+                KnockDownRoutine(playerIndex, preHitTime, hitSlip, attackerFacingDir)
+            );
+
+            return;
+        }
+
+        // 넉다운 아니면 일반 피격 처리
+        hitRoutineByPlayer[playerIndex] = StartCoroutine(
+            HitRoutine(playerIndex, hitStiffness, hitSlip, attackerFacingDir)
+        );
     }
 
-    private System.Collections.IEnumerator HitRoutine(int playerIndex, int hitStiffness, float hitSlip, float attackerX)//히트시 적용되는 루틴들(코루틴 사용함)
+    private System.Collections.IEnumerator HitRoutine(int playerIndex, int hitStiffness, float hitSlip, float attackerFacingDir)//히트시 적용되는 루틴들(코루틴 사용함)
     {
         PlayerStruct p = players[playerIndex];
 
@@ -557,11 +638,8 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         if (p.animator != null)
         {
             p.animator.SetBool("GoIdle", false);
-            p.animator.CrossFade("Hit", 0f);
+            p.animator.CrossFade(CLIP_HIT, 0f);
         }
-
-        // 공격자 방향(플레이어 방향) 계산
-        float attackerFacingDir = GetAttackerFacingDir(playerIndex, attackerX);
 
         // 넉백 적용(1회)
         ApplyHitSlip(ref p, hitSlip, attackerFacingDir);
@@ -573,8 +651,11 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         for (int i = 0; i < hitStiffness; i++)
             yield return new WaitForFixedUpdate();
 
-        // 조작 가능 복귀
+        // 경직 풀리면 comboHitCount =0;(초기화)
         p = players[playerIndex];
+        p.comboHitCount = 0;
+
+        // 조작 가능 복귀
         p.isControlAble = true;
 
         players[playerIndex] = p;
@@ -595,6 +676,173 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         }
 
         hitRoutineByPlayer[playerIndex] = null;
+    }
+
+    // ===== KnockDown =====
+    private System.Collections.IEnumerator KnockDownRoutine(int playerIndex, float preHitTime, float knockBack, float attackerFacingDir)
+    {
+        PlayerStruct p = players[playerIndex];
+
+        // 넉다운 진입
+        p.isKnockDown = true;
+        p.isControlAble = false;
+
+        // 넉다운 동안 HurtBox 제거
+        SetHurtBoxesEnabled(ref p, false);
+
+        players[playerIndex] = p;
+        SyncBackToP1P2();
+
+        // 1) 피격 직후 Hit 출력
+        if (p.animator != null)
+        {
+            p.animator.SetBool("GoIdle", false);
+            p.animator.CrossFade(CLIP_HIT, 0f);
+        }
+
+        // preHitTime 만큼 대기
+        if (preHitTime > 0f)
+            yield return new WaitForSeconds(preHitTime);
+
+        // 2) KnockDown 클립으로 전환 및 공중으로 날아가기 시작
+        if (p.animator != null)
+        {
+            p.animator.CrossFade(CLIP_KD, 0f);
+        }
+
+        // 포물선 비행 초기속도 적용
+        ApplyKnockDownLaunch(ref p, knockBack, attackerFacingDir);
+
+        players[playerIndex] = p;
+        SyncBackToP1P2();
+
+        // 3) 공중 상태에서는 KnockDown_MidAir 재생
+        while (true)
+        {
+            p = players[playerIndex];
+
+            // 넉다운 중에는 컨트롤 불가 유지
+            p.isControlAble = false;
+
+            // 공중이면 MidAir
+            if (!p.isGrounded)
+            {
+                if (p.animator != null)
+                    p.animator.CrossFade(CLIP_KD_MIDAIR, 0.05f);
+            }
+            else
+            {
+                break;
+            }
+
+            players[playerIndex] = p;
+            SyncBackToP1P2();
+
+            yield return new WaitForFixedUpdate();
+        }
+
+        // 4) 바닥에 닿을 경우 KnockDown_OnFloor
+        p = players[playerIndex];
+        if (p.animator != null)
+            p.animator.CrossFade(CLIP_KD_FLOOR, 0.05f);
+
+        players[playerIndex] = p;
+        SyncBackToP1P2();
+
+        // OnFloor 클립 재생 후 WakeUp 전환
+        // 애니 길이를 정확히 쓰려면 클립 길이를 읽어야 하지만, 일단 0.6초 기본값으로 둠(원하면 조정)
+        yield return new WaitForSeconds(1.1f);
+
+        p = players[playerIndex];
+        if (p.animator != null)
+            p.animator.CrossFade(CLIP_WAKEUP, 0f);
+
+        players[playerIndex] = p;
+        SyncBackToP1P2();
+
+        // WakeUp 애니메이션 클립 길이만큼 대기
+        float wakeUpLength = GetAnimationClipLength(p.animator, CLIP_WAKEUP);
+
+        // 혹시 못 찾았을 경우를 대비한 최소 안전값
+        if (wakeUpLength <= 0f)
+            wakeUpLength = 0.3f;
+
+        yield return new WaitForSeconds(wakeUpLength);
+
+
+        // ===== 넉다운 종료 =====
+        p = players[playerIndex];
+
+        // comboHitCount 정리
+        p.comboHitCount = 0;
+
+        // HurtBox 복구
+        SetHurtBoxesEnabled(ref p, true);
+
+        // 상태 복구
+        p.isKnockDown = false;
+        p.isControlAble = true;
+
+        players[playerIndex] = p;
+        SyncBackToP1P2();
+
+        // GoIdle 복귀는 InputManager에 맡김
+        if (p.transform != null)
+        {
+            InputManager im = p.transform.GetComponent<InputManager>();
+            if (im != null)
+            {
+                im.EnableControl();
+            }
+            else
+            {
+                if (p.animator != null) p.animator.SetBool("GoIdle", true);
+            }
+        }
+
+        knockDownRoutineByPlayer[playerIndex] = null;
+    }
+
+    // ===== Helpers =====
+    private float FramesToSeconds(int frames)
+    {
+        if (frames <= 0) return 0f;
+
+        // FixedUpdate 기준으로 기다렸던 것과 최대한 비슷하게 맞춤
+        // Time.fixedDeltaTime을 사용해서 "프레임 수"를 시간으로 환산
+        return frames * Time.fixedDeltaTime;
+    }
+
+    private void SetHurtBoxesEnabled(ref PlayerStruct p, bool enabled)
+    {
+        if (p.hurtBoxes == null) return;
+
+        for (int i = 0; i < p.hurtBoxes.Length; i++)
+        {
+            if (p.hurtBoxes[i] == null) continue;
+            p.hurtBoxes[i].enabled = enabled;
+        }
+    }
+
+    // 넉다운 포물선: 높이 = knockBack * 0.5, 거리 = knockBack
+    private void ApplyKnockDownLaunch(ref PlayerStruct p, float knockBack, float attackerFacingDir)
+    {
+        if (p.rb == null) return;
+        if (knockBack <= 0f) return;
+
+        float dir = Mathf.Sign(attackerFacingDir);
+        if (dir == 0f) dir = 1f;
+
+        // "날아가는 높이"는 y 초기속도 비례로 간단히 구현
+        // "거리"는 x 초기속도 비례로 구현
+        float vx = dir * knockBack;
+        float vy = knockBack * 0.5f;
+
+        // 기존 속도 리셋 후 발사(원하면 y 유지로 바꿔도 됨)
+        p.rb.linearVelocity = Vector2.zero;
+        p.rb.angularVelocity = 0f;
+
+        p.rb.linearVelocity = new Vector2(vx, vy);
     }
 
     // attackerX(히트박스/공격자 근처 X)를 이용해서 "공격자 플레이어"를 찾고 방향을 반환
@@ -641,6 +889,20 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         Vector2 v = p.rb.linearVelocity;
         v.x = dir * hitSlip;
         p.rb.linearVelocity = v;
+    }
+    private float GetAnimationClipLength(Animator animator, string clipName)
+    {
+        if (animator == null) return 0f;
+        if (animator.runtimeAnimatorController == null) return 0f;
+
+        AnimationClip[] clips = animator.runtimeAnimatorController.animationClips;
+        for (int i = 0; i < clips.Length; i++)
+        {
+            if (clips[i].name == clipName)
+                return clips[i].length;
+        }
+
+        return 0f;
     }
 
 }
