@@ -1152,6 +1152,7 @@ MonoBehaviour:
   DefaultSkills:
   - {fileID: 11400000, guid: 0d3aef5778bc2a2439bb0d96bb928bd8, type: 2}
   - {fileID: 11400000, guid: 3db86f72da6eb4d42bc2198757075bcf, type: 2}
+  - {fileID: 11400000, guid: 2c934da7eee177a47922cc75448bb280, type: 2}
   moveSpeed: 10
   jumpStartForce: 20
   jumpHoldForce: 35
@@ -1817,7 +1818,7 @@ MonoBehaviour:
   m_IsGlobal: 1
   priority: 0
   blendDistance: 0
-  weight: 1
+  weight: 0
   sharedProfile: {fileID: 11400000, guid: ba43a45788d696c43b426357fa1bc470, type: 2}
 --- !u!4 &1308583155
 Transform:

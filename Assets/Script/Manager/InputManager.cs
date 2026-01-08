@@ -133,7 +133,7 @@ public class InputManager : MonoBehaviour
     //animation clip 끝났을 때 호출
     public void EnableControl()
     {
-        animator.SetTrigger("FinishAttack");
+        animator.SetTrigger("GoIdle2");
         StartCoroutine(GoIdle());
     }
     public void ActionSkill()
@@ -185,7 +185,7 @@ public class InputManager : MonoBehaviour
     IEnumerator GoIdle()//공격 끝날때
     {
         yield return new WaitForFixedUpdate();
-        animator.SetBool("GoIdle", false);
+        animator.SetBool("GoIdle", true);
     }
 
     public void SetInputLock(bool locked)//송성현:상점락
