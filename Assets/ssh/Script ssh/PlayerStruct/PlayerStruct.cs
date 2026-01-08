@@ -40,5 +40,11 @@ public struct PlayerStruct
 
     // Skills
     public List<Skill> unlockedSkills {  get;set; } //언락된 스킬들 넣는 딕셔너리(리스트로 계획 변경.)
+
+    // ===== Hit / KnockDown State =====
+    public int comboHitCount;
+    public bool isKnockDown;
+    public Collider2D[] hurtBoxes; // 넉다운 중 피격 판정 제거용
+
 }
 

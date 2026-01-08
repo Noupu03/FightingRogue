@@ -230,7 +230,7 @@ AnimatorStateMachine:
     m_Position: {x: 900, y: 500, z: 0}
   - serializedVersion: 1
     m_State: {fileID: -2750464178335873950}
-    m_Position: {x: 300, y: 700, z: 0}
+    m_Position: {x: 300, y: 690, z: 0}
   - serializedVersion: 1
     m_State: {fileID: 886529627419029138}
     m_Position: {x: 300, y: 750, z: 0}
