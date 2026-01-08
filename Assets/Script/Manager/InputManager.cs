@@ -104,7 +104,7 @@ public class InputManager : MonoBehaviour
         {
             nowState &= ~data;
         }
-        if (((animator.GetCurrentAnimatorClipInfo(0)[0].clip.name == "Guard") | (animator.GetCurrentAnimatorClipInfo(0)[0].clip.name == "Crouch Guard"))& !(nowState.HasFlag(InputState.Shield)))
+        if (((animator.GetCurrentAnimatorClipInfo(0)[0].clip.name == "Guard") | (animator.GetCurrentAnimatorClipInfo(0)[0].clip.name == "Crouch Guard")) & !(nowState.HasFlag(InputState.Shield)))
         {
             EnableControl();
         }
@@ -148,37 +148,37 @@ public class InputManager : MonoBehaviour
             Debug.Log($"스킬이름{Skill.skillName},현재 애님재생{animator.GetCurrentAnimatorClipInfo(0)[0].clip.name}");
 
             //애니메이션과 비교
-            for(int i=0;i< Skill.LastAnime.Length;i++)
+            for (int i = 0; i < Skill.LastAnime.Length; i++)
             {
                 //Debug.Log($"애니메이션 클립 이름 {animator.GetCurrentAnimatorClipInfo(0)[i].clip.name}");
-            if (animator.GetCurrentAnimatorClipInfo(0)[0].clip.name == Skill.LastAnime[i])
-            {
-                //입력 버퍼 데이터 복사하고 초기화
-                int count = Skill.command.Count - 1;
-
-                //커맨드 찾기 부분 
-                for (int j = 0; j <= bufferData.Count - 1; j++)
+                if (animator.GetCurrentAnimatorClipInfo(0)[0].clip.name == Skill.LastAnime[i])
                 {
-                    //커맨드 맞으면
-                    if ((Skill.command[count].keyData & bufferData[j].keyData) == Skill.command[count].keyData)
-                        count--;
+                    //입력 버퍼 데이터 복사하고 초기화
+                    int count = Skill.command.Count - 1;
 
-                    //커맨드가 일치하면
-                    if (count < 0)
+                    //커맨드 찾기 부분 
+                    for (int j = 0; j <= bufferData.Count - 1; j++)
                     {
-                        found = true;
+                        //커맨드 맞으면
+                        if ((Skill.command[count].keyData & bufferData[j].keyData) == Skill.command[count].keyData)
+                            count--;
+
+                        //커맨드가 일치하면
+                        if (count < 0)
+                        {
+                            found = true;
+                            break;
+                        }
+                    }
+                    if (found)
+                    {
+                        //나중에 트리거로 발동시키기 의도
+                        Debug.Log("ActionSkill");
+                        animator.CrossFade(Skill.skillName, 0.1f);
+                        Debug.Log($"스킬이름{Skill.skillName}");
                         break;
                     }
                 }
-                if (found)
-                {
-                    //나중에 트리거로 발동시키기 의도
-                    Debug.Log("ActionSkill");
-                    animator.CrossFade(Skill.skillName, 0.1f);
-                    Debug.Log($"스킬이름{Skill.skillName}");
-                    break;
-                }
-            }
             }
         }
     }

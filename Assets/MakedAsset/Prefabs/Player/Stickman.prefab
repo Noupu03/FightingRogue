@@ -2082,7 +2082,6 @@ MonoBehaviour:
     isGrounded: 0
     isJumping: 0
     isHiting: 0
-    isControlAble: 0
     animElapsedTime: 0
     jumpTimer: 0
     isCrouching: 0
