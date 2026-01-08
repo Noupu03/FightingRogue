@@ -1,0 +1,27 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Assets/Settings/SettingUI/CustomSlider.uss?fileID=7433441132597879392&amp;guid=623462b67fd4f7c4ab4121c59cca97f1&amp;type=3#CustomSlider" />
+    <ui:VisualElement name="Root-container" style="flex-grow: 1; justify-content: flex-end; align-items: center; width: 100%; height: 100%;">
+        <ui:VisualElement name="Settings-panel" style="flex-grow: 1; align-items: center; justify-content: center; width: 100%; height: 100%; min-width: 60%; min-height: 60%; max-width: 80%; max-height: 90%; margin-top: 5%; padding-top: 9px; padding-right: 9px; padding-bottom: 9px; padding-left: 9px; margin-bottom: 5%; background-image: none; background-color: rgba(255, 0, 0, 0.25);">
+            <ui:Label text="Label" name="SettingText" />
+            <ui:VisualElement name="Shared" style="flex-grow: 1; flex-direction: row; width: 100%;">
+                <ui:VisualElement name="VisualElement" style="flex-grow: 1; width: 30%;">
+                    <ui:VisualElement name="Sliders" style="flex-grow: 1; flex-direction: row;">
+                        <ui:Label text="Master&#10;" name="Label" style="width: 35%; align-items: auto; align-content: auto; justify-content: flex-start; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0;" />
+                        <ui:Slider label="Slider" value="42" high-value="100" name="Master" style="width: 65%;" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="Sliders" style="flex-grow: 1; flex-direction: row;">
+                        <ui:Label text="SFX&#10;" style="width: 35%; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0;" />
+                        <ui:Slider label="Slider" value="42" high-value="100" name="Master" style="width: 65%;" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="Sliders" style="flex-grow: 1; flex-direction: row;">
+                        <ui:Label text="BGM" style="width: 35%; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0;" />
+                        <ui:Slider label="Slider" value="42" high-value="100" name="Master" style="width: 65%; height: 24px;" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement style="flex-grow: 1; width: 60%;" />
+            </ui:VisualElement>
+            <ui:Foldout text="Foldout" />
+            <ui:Button text="Button" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
