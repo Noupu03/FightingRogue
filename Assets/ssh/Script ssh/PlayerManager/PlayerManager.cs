@@ -43,6 +43,8 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
     // 최대 하강 속도(양수로 적고, 내부에서 -로 사용)
     private float maxFallSpeed = 30f;
 
+    #region Unity Lifecycle
+
     void Awake()
     {
         // 생성
@@ -75,7 +77,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         SyncBackToP1P2();
 
         // ===== 디버그(테스트용): P1 / P2 스킬 리스트 상태 =====
-        
+
         for (int i = 0; i < players.Count; i++)
         {
             var p = players[i];
@@ -85,8 +87,13 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
 
             //Debug.Log($"[P{i}] Cost={p.cost}, Skills=[{skills}]");
         }
-        
+
     }
+
+    #endregion
+
+
+    #region Player Creation / Index / Sync
 
     private void SyncBackToP1P2()//플레이어 할당
     {
@@ -110,6 +117,35 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
 
         var map = playerInput.actions.FindActionMap(actionMapName);
         map.Enable();
+
+        // ===== Player Color (P1=Red, P2=Blue) =====
+        RendererColorSetManager colorSet = go.GetComponentInChildren<RendererColorSetManager>(true);
+        if (colorSet != null)
+        {
+            // A/B는 알파가 자동으로 1로 고정되고, RGB 최소값도 NormalizeABColor에서 보정됨
+            if (index == 0)
+            {
+                // P1 = 빨간색
+                colorSet.A.color = new Color(1f, 0f, 0f, 1f);
+                colorSet.B.color = new Color(1f, 0f, 0f, 1f);
+
+                // C는 트레일용(원하면 취향대로)
+                colorSet.C.startColor = new Color(1f, 0.2f, 0.2f, 1f);
+                colorSet.C.endColor = new Color(1f, 0.2f, 0.2f, 100f / 255f);
+            }
+            else
+            {
+                // P2 = 파란색
+                colorSet.A.color = new Color(0f, 0f, 1f, 1f);
+                colorSet.B.color = new Color(0f, 0f, 1f, 1f);
+
+                // C는 트레일용(원하면 취향대로)
+                colorSet.C.startColor = new Color(0.2f, 0.2f, 1f, 1f);
+                colorSet.C.endColor = new Color(0.2f, 0.2f, 1f, 100f / 255f);
+            }
+
+            colorSet.ApplyAll();
+        }
 
         // ===== HurtBox 캐싱(넉다운 중 비활성) =====
         int hurtBoxLayer = LayerMask.NameToLayer("HurtBox");
@@ -147,8 +183,10 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
             strongAttack = map.FindAction("StrongAttack"),
             ultimate = map.FindAction("Ultimate"),
 
-            Hp = 100f,
+            Hp = 1000f,
             cost = 0,
+
+            UltimateGauge = 0, // 최대 100
 
             isGrounded = false,
             isJumping = false,
@@ -168,12 +206,16 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         };
     }
 
+    #endregion
+
+
+    #region Movement / Animation Update
 
     // ================= Update =================
     void UpdatePlayer(ref PlayerStruct p)//플러이어 갱신.(Update)
     {
         float xInput = 0f;
-        if (p.animator.GetBool("GoIdle")|(!p.isJumping))//공격중 정지용, 점프 중에는 정지 해제
+        if (p.animator.GetBool("GoIdle") | (!p.isJumping))//공격중 정지용, 점프 중에는 정지 해제
         {
             // IsControl(현재 구조에서 조작 가능 여부 애니 파라미터)
             p.animator.SetBool("IsControl", p.isControlAble);
@@ -214,7 +256,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
             // 현재 코드는 Transform 이동을 사용
             p.transform.position += Vector3.right * xMove * moveSpeed * Time.deltaTime;
 
-            
+
 
             // ===== 점프 처리 =====
             // 앉은 상태에서도 점프 가능해야 하므로 그대로 처리
@@ -266,7 +308,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         // 앉은 상태에서 "바라보는 방향"은 바뀌어야 함
         // 이동은 막았더라도 입력(xInput)이 있으면 플립은 수행
         //공격중 플립을 막기 위해 루프에서 뺴둠
-        if (p.animator.GetBool("IsGrounded")&&(p.animator.GetBool("GoIdle")))//플립(땅일때, 공격중일때)
+        if (p.animator.GetBool("IsGrounded") && (p.animator.GetBool("GoIdle")))//플립(땅일때, 공격중일때)
         {
             if (xInput < -0.01f)
             {
@@ -346,6 +388,11 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         return started;
     }
 
+    #endregion
+
+
+    #region Basic Player State API (Ground/HP/Cost)
+
     public void SetGrounded(int index, bool grounded)//grounded 초기화
     {
         if (!IsValidIndex(index)) return;
@@ -407,6 +454,12 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         SyncBackToP1P2();
         return true;
     }
+
+    #endregion
+
+
+    #region Skill Unlock / Sorting / Read API
+
     // ===== 언락스킬 커맨드 길이 기반 정렬(긴 것 우선) =====
     private static int GetCommandCount(Skill s)//커맨드 개수 세기
     {
@@ -415,7 +468,6 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         // Skill의 Command 원소 개수 기준
         return (s.command == null) ? 0 : s.command.Count;
     }
-
 
     private static void SortUnlockedSkillsByCommandLength(ref PlayerStruct p)//커맨드 길이대로 언락스킬 정렬
     {
@@ -451,6 +503,22 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         return true;
     }
 
+    // 상점/UI에서 플레이어의 해금 스킬 목록을 읽기 위한 용도
+    public List<Skill> GetUnlockedSkills(int playerIndex)
+    {
+        if (!IsValidIndex(playerIndex)) return null;
+
+        // struct 복사
+        PlayerStruct p = players[playerIndex];
+
+        return p.unlockedSkills;
+    }
+
+    #endregion
+
+
+    #region Round Reset
+
     public void ResetPlayersForNewRound(float hpMax)//새라운드시 플레이어 초기화
     {
         // 기존 p1SpawnPos/p2SpawnPos 유지하면서도, 리스트로 처리
@@ -480,6 +548,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
             p.rb.linearVelocity = Vector2.zero;
             p.rb.angularVelocity = 0f;
         }
+        p.UltimateGauge = 0;
         p.Hp = hpMax;
         p.isGrounded = false;
         p.isJumping = false;
@@ -495,20 +564,32 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         }
     }
 
+    #endregion
+
+
+    #region Player Lookup / ActionMap
+
     //kubonhun Added
     public PlayerStruct? GetPlayerStruct(string PlayerName)
     {
         Debug.Log($"PlayerStruct실행되었나?{PlayerName}, Players의 길이{players.Count()}");
-        for (int i = 0; IsValidIndex(i);i++)
+        for (int i = 0; IsValidIndex(i); i++)
         {
             Debug.Log(players[i].name);
         }
         return players.Find(p => p.name == PlayerName);
     }
+
     public InputActionMap GetPlayerActionmap(string name)
     {
         return playerInput.actions.FindActionMap(name);
     }
+
+    #endregion
+
+
+    #region Shop Lock / Input Lock
+
     public void SetShopLock(bool locked)//상점열때 플레이어 정지하기 
     {
         shopLocked = locked;
@@ -537,16 +618,10 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         }
     }
 
-    // 상점/UI에서 플레이어의 해금 스킬 목록을 읽기 위한 용도
-    public List<Skill> GetUnlockedSkills(int playerIndex)
-    {
-        if (!IsValidIndex(playerIndex)) return null;
+    #endregion
 
-        // struct 복사
-        PlayerStruct p = players[playerIndex];
 
-        return p.unlockedSkills;
-    }
+    #region Hit / KnockDown Control
 
     // ===== Hit Control + Knockback  =====
     private Coroutine[] hitRoutineByPlayer = new Coroutine[2];//중복적용 막기
@@ -634,7 +709,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         // 조작 불가
         p.isControlAble = false;
 
-        // Hit 애니메이션 강제 재생(상태전이 X)
+        // Hit 애니메이션 강제 재생
         if (p.animator != null)
         {
             p.animator.SetBool("GoIdle", false);
@@ -803,15 +878,20 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         knockDownRoutineByPlayer[playerIndex] = null;
     }
 
-    // ===== Helpers =====
-    private float FramesToSeconds(int frames)
+    #endregion
+
+
+    #region Hit / KnockDown Helpers
+
+    // ===== Helpers =====참조 0개라 일단 지워둠..
+    /*private float FramesToSeconds(int frames)
     {
         if (frames <= 0) return 0f;
 
         // FixedUpdate 기준으로 기다렸던 것과 최대한 비슷하게 맞춤
         // Time.fixedDeltaTime을 사용해서 "프레임 수"를 시간으로 환산
         return frames * Time.fixedDeltaTime;
-    }
+    }*/
 
     private void SetHurtBoxesEnabled(ref PlayerStruct p, bool enabled)
     {
@@ -890,6 +970,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         v.x = dir * hitSlip;
         p.rb.linearVelocity = v;
     }
+
     private float GetAnimationClipLength(Animator animator, string clipName)
     {
         if (animator == null) return 0f;
@@ -905,4 +986,37 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         return 0f;
     }
 
+    #endregion
+
+    #region UltimateGauge API
+    public int GetUltimateGauge(int playerIndex)//UltimateGauge get
+    {
+        if (!IsValidIndex(playerIndex)) return 0;
+        return players[playerIndex].UltimateGauge;
+    }
+
+    public void SetUltimateGauge(int playerIndex, int value)//UltimateGauge set
+    {
+        if (!IsValidIndex(playerIndex)) return;
+
+        PlayerStruct p = players[playerIndex];
+        p.UltimateGauge = Mathf.Clamp(value, 0, 100);
+        players[playerIndex] = p;
+
+        SyncBackToP1P2();
+    }
+
+    public void AddUltimateGauge(int playerIndex, int amount)//UltimateGauge add
+    {
+        if (!IsValidIndex(playerIndex)) return;
+        if (amount == 0) return;
+
+        PlayerStruct p = players[playerIndex];
+        p.UltimateGauge = Mathf.Clamp(p.UltimateGauge + amount, 0, 100);
+        players[playerIndex] = p;
+
+        SyncBackToP1P2();
+    }
+
+    #endregion
 }

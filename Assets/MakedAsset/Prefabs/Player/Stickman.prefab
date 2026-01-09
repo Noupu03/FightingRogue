@@ -1998,6 +1998,7 @@ MonoBehaviour:
     animator: {fileID: 0}
     Hp: 0
     cost: 0
+    UltimateGauge: 0
     up:
       m_Name: Up
       m_Type: 0

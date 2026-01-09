@@ -1,6 +1,7 @@
 using UnityEngine;
 using TMPro;
 using System.Collections.Generic;
+using UnityEngine.UI;
 
 public class GameManager : MonoBehaviour//게임 룰들 및 게임 상태 관리
 {
@@ -22,7 +23,7 @@ public class GameManager : MonoBehaviour//게임 룰들 및 게임 상태 관리
 
     [Header("Rule")]
     [SerializeField] private int winsToWinMatch = 3;
-    [SerializeField] private float roundStartHp = 100f;
+    [SerializeField] private float roundStartHp = 1000f;
 
     [Header("Round Timer")]
     [SerializeField] private float roundDurationSeconds = 60f;
@@ -34,6 +35,10 @@ public class GameManager : MonoBehaviour//게임 룰들 및 게임 상태 관리
     [SerializeField] private TextMeshProUGUI timeText;
     [SerializeField] private TextMeshProUGUI scoreText;
     [SerializeField] private TextMeshProUGUI roundText;
+
+    [Header("UI (UltimateGauge Bar)")]
+    [SerializeField] private Slider p1UltimateBar;
+    [SerializeField] private Slider p2UltimateBar;
 
     private int round;
     public int CurrentRound => round;
@@ -47,6 +52,19 @@ public class GameManager : MonoBehaviour//게임 룰들 및 게임 상태 관리
     void Start()
     {
         round = 1;
+
+        // UltimateGauge Bar 초기 세팅
+        if (p1UltimateBar != null)
+        {
+            p1UltimateBar.minValue = 0f;
+            p1UltimateBar.maxValue = 100f;
+        }
+        if (p2UltimateBar != null)
+        {
+            p2UltimateBar.minValue = 0f;
+            p2UltimateBar.maxValue = 100f;
+        }
+
         StartRound();
         UpdateUIForce();
     }
@@ -251,6 +269,13 @@ public class GameManager : MonoBehaviour//게임 룰들 및 게임 상태 관리
         }
 
         if (roundText != null) roundText.text = $"Round {round}";
+
+        // UltimateGauge Bar 갱신
+        if (playerManager != null)
+        {
+            if (p1UltimateBar != null) p1UltimateBar.value = playerManager.GetUltimateGauge(0);
+            if (p2UltimateBar != null) p2UltimateBar.value = playerManager.GetUltimateGauge(1);
+        }
 
         UpdateScoreUI();
     }

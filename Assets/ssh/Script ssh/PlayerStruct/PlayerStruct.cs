@@ -16,6 +16,9 @@ public struct PlayerStruct
     public float Hp;
     public int cost; // 상점 코스트
 
+    // Ultimate
+    public int UltimateGauge; // 최대 100
+
     // Input
     public InputAction up;
     public InputAction left;
