@@ -224,7 +224,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
     void UpdatePlayer(ref PlayerStruct p)//플러이어 갱신.(Update)
     {
         float xInput = 0f;
-        if (p.animator.GetBool("GoIdle") | (!p.isJumping))//공격중 정지용, 점프 중에는 정지 해제
+        if (p.animator.GetBool("GoIdle") | !(p.animator.GetBool("IsGrounded")))//공격중 정지용, 점프 중에는 정지 해제
         {
             // IsControl(현재 구조에서 조작 가능 여부 애니 파라미터)
             p.animator.SetBool("IsControl", p.isControlAble);

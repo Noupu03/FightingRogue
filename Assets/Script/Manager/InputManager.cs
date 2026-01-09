@@ -61,7 +61,6 @@ public class InputManager : MonoBehaviour
             action.canceled -= canceledInvoked;
         }
     }
-
     private void FixedUpdate()
     {
         if (!actionMap.enabled) return;
@@ -127,7 +126,7 @@ public class InputManager : MonoBehaviour
     //animation clip 시작할 때 호출
     public void DisableControl()
     {
-        animator.SetBool("GoIdle", true);
+        animator.SetBool("GoIdle", false);
     }
 
     //animation clip 끝났을 때 호출
