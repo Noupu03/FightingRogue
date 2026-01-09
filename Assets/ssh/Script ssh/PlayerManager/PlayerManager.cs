@@ -157,6 +157,8 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
             Hp = 100f,
             cost = 0,
 
+            UltimateGauge = 0, // 최대 100
+
             isGrounded = false,
             isJumping = false,
             isControlAble = false,
@@ -517,6 +519,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
             p.rb.linearVelocity = Vector2.zero;
             p.rb.angularVelocity = 0f;
         }
+        p.UltimateGauge = 0;
         p.Hp = hpMax;
         p.isGrounded = false;
         p.isJumping = false;
@@ -952,6 +955,38 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         }
 
         return 0f;
+    }
+
+    #endregion
+
+    #region UltimateGauge API
+    public int GetUltimateGauge(int playerIndex)//UltimateGauge get
+    {
+        if (!IsValidIndex(playerIndex)) return 0;
+        return players[playerIndex].UltimateGauge;
+    }
+
+    public void SetUltimateGauge(int playerIndex, int value)//UltimateGauge set
+    {
+        if (!IsValidIndex(playerIndex)) return;
+
+        PlayerStruct p = players[playerIndex];
+        p.UltimateGauge = Mathf.Clamp(value, 0, 100);
+        players[playerIndex] = p;
+
+        SyncBackToP1P2();
+    }
+
+    public void AddUltimateGauge(int playerIndex, int amount)//UltimateGauge add
+    {
+        if (!IsValidIndex(playerIndex)) return;
+        if (amount == 0) return;
+
+        PlayerStruct p = players[playerIndex];
+        p.UltimateGauge = Mathf.Clamp(p.UltimateGauge + amount, 0, 100);
+        players[playerIndex] = p;
+
+        SyncBackToP1P2();
     }
 
     #endregion
