@@ -23,7 +23,7 @@ public class GameManager : MonoBehaviour//게임 룰들 및 게임 상태 관리
 
     [Header("Rule")]
     [SerializeField] private int winsToWinMatch = 3;
-    [SerializeField] private float roundStartHp = 100f;
+    [SerializeField] private float roundStartHp = 1000f;
 
     [Header("Round Timer")]
     [SerializeField] private float roundDurationSeconds = 60f;

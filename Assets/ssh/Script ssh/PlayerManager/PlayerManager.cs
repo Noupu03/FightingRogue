@@ -118,6 +118,35 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         var map = playerInput.actions.FindActionMap(actionMapName);
         map.Enable();
 
+        // ===== Player Color (P1=Red, P2=Blue) =====
+        RendererColorSetManager colorSet = go.GetComponentInChildren<RendererColorSetManager>(true);
+        if (colorSet != null)
+        {
+            // A/B는 알파가 자동으로 1로 고정되고, RGB 최소값도 NormalizeABColor에서 보정됨
+            if (index == 0)
+            {
+                // P1 = 빨간색
+                colorSet.A.color = new Color(1f, 0f, 0f, 1f);
+                colorSet.B.color = new Color(1f, 0f, 0f, 1f);
+
+                // C는 트레일용(원하면 취향대로)
+                colorSet.C.startColor = new Color(1f, 0.2f, 0.2f, 1f);
+                colorSet.C.endColor = new Color(1f, 0.2f, 0.2f, 100f / 255f);
+            }
+            else
+            {
+                // P2 = 파란색
+                colorSet.A.color = new Color(0f, 0f, 1f, 1f);
+                colorSet.B.color = new Color(0f, 0f, 1f, 1f);
+
+                // C는 트레일용(원하면 취향대로)
+                colorSet.C.startColor = new Color(0.2f, 0.2f, 1f, 1f);
+                colorSet.C.endColor = new Color(0.2f, 0.2f, 1f, 100f / 255f);
+            }
+
+            colorSet.ApplyAll();
+        }
+
         // ===== HurtBox 캐싱(넉다운 중 비활성) =====
         int hurtBoxLayer = LayerMask.NameToLayer("HurtBox");
 
@@ -154,7 +183,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
             strongAttack = map.FindAction("StrongAttack"),
             ultimate = map.FindAction("Ultimate"),
 
-            Hp = 100f,
+            Hp = 1000f,
             cost = 0,
 
             UltimateGauge = 0, // 최대 100
