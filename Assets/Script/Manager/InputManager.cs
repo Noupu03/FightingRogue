@@ -104,7 +104,7 @@ public class InputManager : MonoBehaviour
         {
             nowState &= ~data;
         }
-        if (((animator.GetCurrentAnimatorClipInfo(0)[0].clip.name == "Guard") | (animator.GetCurrentAnimatorClipInfo(0)[0].clip.name == "Crouch Guard")) & !(nowState.HasFlag(InputState.Shield)))
+        if (((animator.GetCurrentAnimatorStateInfo(0).IsName("Guard")) | (animator.GetCurrentAnimatorStateInfo(0).IsName("Crouch Guard")) & ((nowState & InputState.Shield)==0)))
         {
             EnableControl();
         }
@@ -142,16 +142,17 @@ public class InputManager : MonoBehaviour
         bool found = false;
         Debug.Log(playerData);
 
+        int direction = 0;
+  
         //모든 스킬들 탐색
         foreach (Skill Skill in playerData.unlockedSkills)
         {
-            Debug.Log($"스킬이름{Skill.skillName},현재 애님재생{animator.GetCurrentAnimatorClipInfo(0)[0].clip.name}");
 
             //애니메이션과 비교
             for (int i = 0; i < Skill.LastAnime.Length; i++)
             {
                 //Debug.Log($"애니메이션 클립 이름 {animator.GetCurrentAnimatorClipInfo(0)[i].clip.name}");
-                if ((animator.GetCurrentAnimatorClipInfo(0)[0].clip.name == Skill.LastAnime[i])& !found)
+                if ((animator.GetCurrentAnimatorStateInfo(0).IsName(Skill.LastAnime[i])))
                 {
                     //입력 버퍼 데이터 복사하고 초기화
                     int count = Skill.command.Count - 1;
@@ -159,8 +160,38 @@ public class InputManager : MonoBehaviour
                     //커맨드 찾기 부분 
                     for (int j = 0; j <= bufferData.Count - 1; j++)
                     {
+                        InputState changeState = bufferData[j].keyData;//비교군
+
+                        switch (direction)
+                        {
+                            case 0: //방향 기준 없으면 그대로 있으면 바꾸기
+
+                                if((bufferData[j].keyData&InputState.Right)!=0)
+                                {
+                                    direction = 1;
+                                    goto case 1;
+                                }
+                                else if ((bufferData[j].keyData & InputState.Left) != 0)
+                                {
+                                    direction = 2;
+                                    goto case 2;
+                                }
+                                Debug.Log("NullDirect");
+                                break;
+                            case 1: //우측 기준이면 가만히
+                                Debug.Log("RightDirect");
+                                break;
+                            case 2:
+                                changeState = changeState & ~(InputState.Right| InputState.Left);
+                                changeState = (bufferData[j].keyData & InputState.Right) != 0 ? changeState | InputState.Left : changeState;
+                                changeState = (bufferData[j].keyData & InputState.Left) != 0 ? changeState | InputState.Right : changeState;
+                                Debug.Log("LeftDirect");
+                                break;
+
+
+                        }
                         //커맨드 맞으면
-                        if ((Skill.command[count].keyData & bufferData[j].keyData) == Skill.command[count].keyData)
+                        if ((Skill.command[count].keyData & changeState) == Skill.command[count].keyData)
                             count--;
 
                         //커맨드가 일치하면
@@ -176,6 +207,7 @@ public class InputManager : MonoBehaviour
                         Debug.Log("ActionSkill");
                         animator.CrossFade(Skill.skillName, 0.1f);
                         Debug.Log($"스킬이름{Skill.skillName}");
+                        return;
                     }
                 }
             }
