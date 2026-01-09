@@ -1,9 +1,9 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using System.Collections.Generic;
-using System.Linq;//µğ¹ö±ë Å×½ºÆ®¿ë
+using System.Linq;//ë””ë²„ê¹… í…ŒìŠ¤íŠ¸ìš©
 
-public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
+public class PlayerManager : MonoBehaviour//í”Œë ˆì´ì–´ ì´ë™ ë° ì• ë‹ˆë©”ì´ì…˜ ì „ë°˜
 {
     [Header("Players")]
     [SerializeField] private GameObject playerPrefab;
@@ -12,7 +12,7 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
     [SerializeField] private Vector3 p1SpawnPos = new Vector3(-5f, 0f, 0f);
     [SerializeField] private Vector3 p2SpawnPos = new Vector3(5f, 0f, 0f);
 
-    [Header("³Ë´Ù¿î ½ºÄÉÀÏ")]
+    [Header("ë„‰ë‹¤ìš´ ìŠ¤ì¼€ì¼")]
     [SerializeField] private float KnockDownYscale = 0.5f;
     [SerializeField] private float KnockDownXscale = 1f;
 
@@ -23,7 +23,7 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
 
     private bool shopLocked = false;
 
-    // µ¿Àû °ü¸® ¸®½ºÆ®
+    // ë™ì  ê´€ë¦¬ ë¦¬ìŠ¤íŠ¸
     private List<PlayerStruct> players = new List<PlayerStruct>();
 
     ////Kubonhun
@@ -36,7 +36,7 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
     //private Animator animator;
 
 
-    // ===== ÀÌµ¿ / Á¡ÇÁ ÆÄ¶ó¹ÌÅÍ =====
+    // ===== ì´ë™ / ì í”„ íŒŒë¼ë¯¸í„° =====
     [Header("Parameters")]
     [SerializeField] private float moveSpeed = 10f;
     [SerializeField] private float jumpStartForce = 20f;
@@ -46,23 +46,23 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
     [SerializeField] private float maxJumpHoldTime = 2f;
     [SerializeField] private float fastFallForce = 30f;
 
-    // ÃÖ´ë ÇÏ°­ ¼Óµµ(¾ç¼ö·Î Àû°í, ³»ºÎ¿¡¼­ -·Î »ç¿ë)
+    // ìµœëŒ€ í•˜ê°• ì†ë„(ì–‘ìˆ˜ë¡œ ì ê³ , ë‚´ë¶€ì—ì„œ -ë¡œ ì‚¬ìš©)
     private float maxFallSpeed = 30f;
 
     #region Unity Lifecycle
 
     void Awake()
     {
-        // »ı¼º
+        // ìƒì„±
         //p1 = CreatePlayer(p1SpawnPos, 0, "P1");
         //p2 = CreatePlayer(p2SpawnPos, 1, "P2");
 
-        // ¸®½ºÆ®·Î ÅëÇÕ °ü¸®
+        // ë¦¬ìŠ¤íŠ¸ë¡œ í†µí•© ê´€ë¦¬
         players.Clear();
         players.Add(CreatePlayer(p1SpawnPos, 0, "P1"));
         players.Add(CreatePlayer(p2SpawnPos, 1, "P2"));
 
-        // p1/p2°¡ ¿ÜºÎ¿¡¼­ ÇÊ¿äÇÏ¸é ¿©±â¼­ µ¿±âÈ­µÈ °ªÀ¸·Î À¯Áö
+        // p1/p2ê°€ ì™¸ë¶€ì—ì„œ í•„ìš”í•˜ë©´ ì—¬ê¸°ì„œ ë™ê¸°í™”ëœ ê°’ìœ¼ë¡œ ìœ ì§€
         //Delete Kunbonhun
         //SyncBackToP1P2();
     }
@@ -71,20 +71,20 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
     {
         if (shopLocked)
             return;
-        // ¼øÈ¸ ¾÷µ¥ÀÌÆ®(Áßº¹ Á¦°Å)
+        // ìˆœíšŒ ì—…ë°ì´íŠ¸(ì¤‘ë³µ ì œê±°)
         for (int i = 0; i < players.Count; i++)
         {
-            PlayerStruct p = players[i];   // struct º¹»çº»
+            PlayerStruct p = players[i];   // struct ë³µì‚¬ë³¸
             UpdatePlayer(ref p);
 
-            players[i] = p;                // ´Ù½Ã ÀúÀå
+            players[i] = p;                // ë‹¤ì‹œ ì €ì¥
         }
 
-        // p1/p2 ÇÊµåµµ ÃÖ½Å »óÅÂ·Î À¯Áö
+        // p1/p2 í•„ë“œë„ ìµœì‹  ìƒíƒœë¡œ ìœ ì§€
         //Delete Kunbonhun
         //SyncBackToP1P2();
 
-        // ===== µğ¹ö±×(Å×½ºÆ®¿ë): P1 / P2 ½ºÅ³ ¸®½ºÆ® »óÅÂ =====
+        // ===== ë””ë²„ê·¸(í…ŒìŠ¤íŠ¸ìš©): P1 / P2 ìŠ¤í‚¬ ë¦¬ìŠ¤íŠ¸ ìƒíƒœ =====
 
         for (int i = 0; i < players.Count; i++)
         {
@@ -104,21 +104,21 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
     #region Player Creation / Index / Sync
 
     //Delete Kunbonhun
-    //private void SyncBackToP1P2()//ÇÃ·¹ÀÌ¾î ÇÒ´ç
+    //private void SyncBackToP1P2()//í”Œë ˆì´ì–´ í• ë‹¹
     //{
     //    if (players.Count > 0) p1 = players[0];
     //    if (players.Count > 1) p2 = players[1];
     //}
 
-    public bool IsValidIndex(int index)//ÀÎµ¦½º ¸Â´ÂÁö
+    public bool IsValidIndex(int index)//ì¸ë±ìŠ¤ ë§ëŠ”ì§€
     {
         return index >= 0 && index < players.Count;
     }
 
-    PlayerStruct CreatePlayer(Vector3 pos, int index, string actionMapName)//ÇÃ·¹ÀÌ¾î »ı¼º
+    PlayerStruct CreatePlayer(Vector3 pos, int index, string actionMapName)//í”Œë ˆì´ì–´ ìƒì„±
     {
         GameObject go = Instantiate(playerPrefab, pos, Quaternion.identity);
-        //½Äº°¿ë ÀÌ¸§ÁöÁ¤
+        //ì‹ë³„ìš© ì´ë¦„ì§€ì •
         go.name = $"P{index + 1}";
         GroundChecker checker = go.GetComponent<GroundChecker>();
         checker.manager = this;
@@ -131,24 +131,24 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
         RendererColorSetManager colorSet = go.GetComponentInChildren<RendererColorSetManager>(true);
         if (colorSet != null)
         {
-            // A/B´Â ¾ËÆÄ°¡ ÀÚµ¿À¸·Î 1·Î °íÁ¤µÇ°í, RGB ÃÖ¼Ò°ªµµ NormalizeABColor¿¡¼­ º¸Á¤µÊ
+            // A/BëŠ” ì•ŒíŒŒê°€ ìë™ìœ¼ë¡œ 1ë¡œ ê³ ì •ë˜ê³ , RGB ìµœì†Œê°’ë„ NormalizeABColorì—ì„œ ë³´ì •ë¨
             if (index == 0)
             {
-                // P1 = »¡°£»ö
+                // P1 = ë¹¨ê°„ìƒ‰
                 colorSet.A.color = new Color(1f, 0f, 0f, 1f);
                 colorSet.B.color = new Color(1f, 0f, 0f, 1f);
 
-                // C´Â Æ®·¹ÀÏ¿ë(¿øÇÏ¸é ÃëÇâ´ë·Î)
+                // CëŠ” íŠ¸ë ˆì¼ìš©(ì›í•˜ë©´ ì·¨í–¥ëŒ€ë¡œ)
                 colorSet.C.startColor = new Color(1f, 0.2f, 0.2f, 1f);
                 colorSet.C.endColor = new Color(1f, 0.2f, 0.2f, 100f / 255f);
             }
             else
             {
-                // P2 = ÆÄ¶õ»ö
+                // P2 = íŒŒë€ìƒ‰
                 colorSet.A.color = new Color(0f, 0f, 1f, 1f);
                 colorSet.B.color = new Color(0f, 0f, 1f, 1f);
 
-                // C´Â Æ®·¹ÀÏ¿ë(¿øÇÏ¸é ÃëÇâ´ë·Î)
+                // CëŠ” íŠ¸ë ˆì¼ìš©(ì›í•˜ë©´ ì·¨í–¥ëŒ€ë¡œ)
                 colorSet.C.startColor = new Color(0.2f, 0.2f, 1f, 1f);
                 colorSet.C.endColor = new Color(0.2f, 0.2f, 1f, 100f / 255f);
             }
@@ -156,7 +156,7 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
             colorSet.ApplyAll();
         }
 
-        // ===== HurtBox Ä³½Ì(³Ë´Ù¿î Áß ºñÈ°¼º) =====
+        // ===== HurtBox ìºì‹±(ë„‰ë‹¤ìš´ ì¤‘ ë¹„í™œì„±) =====
         int hurtBoxLayer = LayerMask.NameToLayer("HurtBox");
 
         Collider2D[] allCols = go.GetComponentsInChildren<Collider2D>(true);
@@ -166,7 +166,7 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
         {
             if (allCols[i] == null) continue;
 
-            // HurtBox ·¹ÀÌ¾î¸¸ ¼öÁı
+            // HurtBox ë ˆì´ì–´ë§Œ ìˆ˜ì§‘
             if (allCols[i].gameObject.layer == hurtBoxLayer)
             {
                 hurtList.Add(allCols[i]);
@@ -195,7 +195,7 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
             Hp = 1000f,
             cost = 0,
 
-            UltimateGauge = 0, // ÃÖ´ë 100
+            UltimateGauge = 0, // ìµœëŒ€ 100
 
             isGrounded = false,
             isJumping = false,
@@ -211,7 +211,7 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
 
             unlockedSkills = (DefaultSkills == null)
                 ? new List<Skill>()
-                : new List<Skill>(DefaultSkills) //±âº» ½ºÅ³ Á¦¿Ü Ã³À½¿£ ºñ¾î ÀÖÀ½
+                : new List<Skill>(DefaultSkills) //ê¸°ë³¸ ìŠ¤í‚¬ ì œì™¸ ì²˜ìŒì—” ë¹„ì–´ ìˆìŒ
         };
     }
 
@@ -221,15 +221,15 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
     #region Movement / Animation Update
 
     // ================= Update =================
-    void UpdatePlayer(ref PlayerStruct p)//ÇÃ·¯ÀÌ¾î °»½Å.(Update)
+    void UpdatePlayer(ref PlayerStruct p)//í”ŒëŸ¬ì´ì–´ ê°±ì‹ .(Update)
     {
         float xInput = 0f;
-        if (p.animator.GetBool("GoIdle") | (!p.isJumping))//°ø°İÁß Á¤Áö¿ë, Á¡ÇÁ Áß¿¡´Â Á¤Áö ÇØÁ¦
+        if (p.animator.GetBool("GoIdle") | (!p.isJumping))//ê³µê²©ì¤‘ ì •ì§€ìš©, ì í”„ ì¤‘ì—ëŠ” ì •ì§€ í•´ì œ
         {
-            // IsControl(ÇöÀç ±¸Á¶¿¡¼­ Á¶ÀÛ °¡´É ¿©ºÎ ¾Ö´Ï ÆÄ¶ó¹ÌÅÍ)
+            // IsControl(í˜„ì¬ êµ¬ì¡°ì—ì„œ ì¡°ì‘ ê°€ëŠ¥ ì—¬ë¶€ ì• ë‹ˆ íŒŒë¼ë¯¸í„°)
             p.animator.SetBool("IsControl", p.isControlAble);
 
-            // Á¶ÀÛ ºÒ°¡¸é ÀÔ·Â ±â¹İ ÀÌµ¿/Á¡ÇÁ´Â ¸·°í, ¾Ö´Ï ÆÄ¶ó¹ÌÅÍ¸¸ Á¤¸®
+            // ì¡°ì‘ ë¶ˆê°€ë©´ ì…ë ¥ ê¸°ë°˜ ì´ë™/ì í”„ëŠ” ë§‰ê³ , ì• ë‹ˆ íŒŒë¼ë¯¸í„°ë§Œ ì •ë¦¬
             if (!p.isControlAble)
             {
                 p.animator.SetFloat("MoveX", 0f);
@@ -240,52 +240,52 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
             }
 
 
-            // ===== ÀÔ·Â(ÁÂ/¿ì) =====
-            // ÀÔ·Â°ªÀº '¹Ù¶óº¸´Â ¹æÇâ' ÀüÈ¯¿¡µµ »ç¿ëÇØ¾ß ÇÏ¹Ç·Î µû·Î º¸°ü
+            // ===== ì…ë ¥(ì¢Œ/ìš°) =====
+            // ì…ë ¥ê°’ì€ 'ë°”ë¼ë³´ëŠ” ë°©í–¥' ì „í™˜ì—ë„ ì‚¬ìš©í•´ì•¼ í•˜ë¯€ë¡œ ë”°ë¡œ ë³´ê´€
             if (p.left.IsPressed()) xInput -= 1f;
             if (p.right.IsPressed()) xInput += 1f;
 
-            // ===== ¼öÁ÷ ÀÔ·Â =====
+            // ===== ìˆ˜ì§ ì…ë ¥ =====
             bool upHeld = p.up.IsPressed();
             bool downHeld = p.down.IsPressed();
 
             bool jumpPressed = p.jump.WasPressedThisFrame();
             bool jumpHeld = p.jump.IsPressed();
 
-            // ===== Crouch(¾É±â) =====
-            // Á¶°Ç: isControlAble==true ÀÌ¸é¼­, Áö»ó¿¡¼­, ¾Æ·¡Å° È¦µå ÁßÀÏ ¶§¸¸ ÁøÀÔ/À¯Áö
-            // Á¡ÇÁ/°ø°İÀº °¡´ÉÇØ¾ß ÇÏ¹Ç·Î ÀÔ·ÂÀº ¸·Áö ¾Ê°í, ÀÌµ¿¸¸ ¸·´Â´Ù
+            // ===== Crouch(ì•‰ê¸°) =====
+            // ì¡°ê±´: isControlAble==true ì´ë©´ì„œ, ì§€ìƒì—ì„œ, ì•„ë˜í‚¤ í™€ë“œ ì¤‘ì¼ ë•Œë§Œ ì§„ì…/ìœ ì§€
+            // ì í”„/ê³µê²©ì€ ê°€ëŠ¥í•´ì•¼ í•˜ë¯€ë¡œ ì…ë ¥ì€ ë§‰ì§€ ì•Šê³ , ì´ë™ë§Œ ë§‰ëŠ”ë‹¤
             bool isCrouching = p.isControlAble && p.isGrounded && downHeld;
             p.animator.SetBool("IsCrouch", isCrouching);
 
-            // ===== ÀÌµ¿ Àû¿ë =====
-            // ¾ÉÀº »óÅÂ¿¡¼­´Â ÁÂ¿ì ÀÌµ¿¸¸ ¸·Èû(Á¡ÇÁ/°ø°İ ÀÔ·ÂÀº ±×´ë·Î)
+            // ===== ì´ë™ ì ìš© =====
+            // ì•‰ì€ ìƒíƒœì—ì„œëŠ” ì¢Œìš° ì´ë™ë§Œ ë§‰í˜(ì í”„/ê³µê²© ì…ë ¥ì€ ê·¸ëŒ€ë¡œ)
             float xMove = isCrouching ? 0f : xInput;
 
-            // ÇöÀç ÄÚµå´Â Transform ÀÌµ¿À» »ç¿ë
+            // í˜„ì¬ ì½”ë“œëŠ” Transform ì´ë™ì„ ì‚¬ìš©
             p.transform.position += Vector3.right * xMove * moveSpeed * Time.deltaTime;
 
 
 
-            // ===== Á¡ÇÁ Ã³¸® =====
-            // ¾ÉÀº »óÅÂ¿¡¼­µµ Á¡ÇÁ °¡´ÉÇØ¾ß ÇÏ¹Ç·Î ±×´ë·Î Ã³¸®
+            // ===== ì í”„ ì²˜ë¦¬ =====
+            // ì•‰ì€ ìƒíƒœì—ì„œë„ ì í”„ ê°€ëŠ¥í•´ì•¼ í•˜ë¯€ë¡œ ê·¸ëŒ€ë¡œ ì²˜ë¦¬
             float vertical = 0f;
             if (jumpHeld) vertical = 1f;
-            else if (downHeld) vertical = -0.5f;//ÇÏ°­¼Óµµ
+            else if (downHeld) vertical = -0.5f;//í•˜ê°•ì†ë„
 
             bool jumpStartedThisFrame = HandleJump(ref p, jumpPressed, jumpHeld, vertical);
 
             // MoveX
-            // ¾ÉÀº »óÅÂ¿¡¼­´Â RunÀ¸·Î °¡Áö ¾Ê°Ô 0À¸·Î ÁÖ´Â ÆíÀÌ ÀÚ¿¬½º·´´Ù
+            // ì•‰ì€ ìƒíƒœì—ì„œëŠ” Runìœ¼ë¡œ ê°€ì§€ ì•Šê²Œ 0ìœ¼ë¡œ ì£¼ëŠ” í¸ì´ ìì—°ìŠ¤ëŸ½ë‹¤
             float animMoveX = isCrouching ? 0f : xMove;
 
             p.animator.SetFloat("MoveX", animMoveX);
-            p.animator.SetFloat("AbsMoveX", Mathf.Abs(animMoveX));//Àı´ë°ª
+            p.animator.SetFloat("AbsMoveX", Mathf.Abs(animMoveX));//ì ˆëŒ€ê°’
 
             // Ground
             p.animator.SetBool("IsGrounded", p.isGrounded);
 
-            // Jump trigger: Á¡ÇÁ°¡ ½ÇÁ¦·Î ½ÃÀÛµÈ ÇÁ·¹ÀÓ¿¡¸¸
+            // Jump trigger: ì í”„ê°€ ì‹¤ì œë¡œ ì‹œì‘ëœ í”„ë ˆì„ì—ë§Œ
             if (jumpStartedThisFrame)
             {
                 p.animator.ResetTrigger("Jump");
@@ -293,8 +293,8 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
                 p.animator.SetBool("IsJumping", true);
             }
 
-            // Jump »óÅÂ ÇÃ·¡±×(¾Ö´Ï¿ë): °øÁßÀÌ¸é true·Î µÎ´Â ÆíÀÌ ¾ÈÁ¤Àû
-            // (Jump/OnAir/Land Æ®·£Áö¼Ç ±¸¼º¿¡ µû¶ó ÇÊ¿ä ¾øÀ¸¸é Á¦°Å °¡´É)
+            // Jump ìƒíƒœ í”Œë˜ê·¸(ì• ë‹ˆìš©): ê³µì¤‘ì´ë©´ trueë¡œ ë‘ëŠ” í¸ì´ ì•ˆì •ì 
+            // (Jump/OnAir/Land íŠ¸ëœì§€ì…˜ êµ¬ì„±ì— ë”°ë¼ í•„ìš” ì—†ìœ¼ë©´ ì œê±° ê°€ëŠ¥)
             if (!p.isGrounded)
             {
                 p.animator.SetBool("IsJumping", true);
@@ -304,20 +304,20 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
                 p.animator.SetBool("IsJumping", false);
             }
 
-            // ===== ÂøÁö ¼ø°£ °¨Áö =====
+            // ===== ì°©ì§€ ìˆœê°„ ê°ì§€ =====
             bool landedThisFrame = (!p.wasGrounded && p.isGrounded);
             if (landedThisFrame)
             {
-                // ÂøÁö ½Ã Á¡ÇÁ Æ®¸®°Å/Á¡ÇÁ »óÅÂ °­Á¦ Á¦°Å
+                // ì°©ì§€ ì‹œ ì í”„ íŠ¸ë¦¬ê±°/ì í”„ ìƒíƒœ ê°•ì œ ì œê±°
                 p.animator.ResetTrigger("Jump");
                 p.isJumping = false;
             }
             p.wasGrounded = p.isGrounded;
         }
-        // ¾ÉÀº »óÅÂ¿¡¼­ "¹Ù¶óº¸´Â ¹æÇâ"Àº ¹Ù²î¾î¾ß ÇÔ
-        // ÀÌµ¿Àº ¸·¾Ò´õ¶óµµ ÀÔ·Â(xInput)ÀÌ ÀÖÀ¸¸é ÇÃ¸³Àº ¼öÇà
-        //°ø°İÁß ÇÃ¸³À» ¸·±â À§ÇØ ·çÇÁ¿¡¼­ •ûµÒ
-        if (p.animator.GetBool("IsGrounded") && (p.animator.GetBool("GoIdle")))//ÇÃ¸³(¶¥ÀÏ¶§, °ø°İÁßÀÏ¶§)
+        // ì•‰ì€ ìƒíƒœì—ì„œ "ë°”ë¼ë³´ëŠ” ë°©í–¥"ì€ ë°”ë€Œì–´ì•¼ í•¨
+        // ì´ë™ì€ ë§‰ì•˜ë”ë¼ë„ ì…ë ¥(xInput)ì´ ìˆìœ¼ë©´ í”Œë¦½ì€ ìˆ˜í–‰
+        //ê³µê²©ì¤‘ í”Œë¦½ì„ ë§‰ê¸° ìœ„í•´ ë£¨í”„ì—ì„œ ëº´ë‘ 
+        if (p.animator.GetBool("IsGrounded") && (p.animator.GetBool("GoIdle")))//í”Œë¦½(ë•…ì¼ë•Œ, ê³µê²©ì¤‘ì¼ë•Œ)
         {
             if (xInput < -0.01f)
             {
@@ -334,14 +334,14 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
         }
     }
 
-    bool HandleJump(ref PlayerStruct p, bool jumpPressed, bool jumpHeld, float verticalInput)//Á¡ÇÁ ÅëÁ¦
+    bool HandleJump(ref PlayerStruct p, bool jumpPressed, bool jumpHeld, float verticalInput)//ì í”„ í†µì œ
     {
         bool started = false;
 
         bool jump = verticalInput > 0;
         bool down = verticalInput < 0;
 
-        // Á¡ÇÁ ½ÃÀÛ: Áö»ó¿¡¼­ ´­¸° ¼ø°£¿¡¸¸
+        // ì í”„ ì‹œì‘: ì§€ìƒì—ì„œ ëˆŒë¦° ìˆœê°„ì—ë§Œ
         if (jumpPressed && p.isGrounded && !p.isJumping)
         {
             p.isJumping = true;
@@ -351,7 +351,7 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
             started = true;
         }
 
-        // È¦µå·Î Ãß°¡ »ó½Â(´©¸£°í ÀÖ´Â µ¿¾È¸¸)
+        // í™€ë“œë¡œ ì¶”ê°€ ìƒìŠ¹(ëˆ„ë¥´ê³  ìˆëŠ” ë™ì•ˆë§Œ)
         if (jumpHeld && p.isJumping)
         {
             p.jumpTimer += Time.deltaTime;
@@ -388,7 +388,7 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
         }
 
 
-        // ¹öÆ°À» ¶¼¸é È¦µå Á¡ÇÁ Á¾·á
+        // ë²„íŠ¼ì„ ë–¼ë©´ í™€ë“œ ì í”„ ì¢…ë£Œ
         if (!jumpHeld)
         {
             p.isJumping = false;
@@ -402,7 +402,7 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
 
     #region Basic Player State API (Ground/HP/Cost)
 
-    public void SetGrounded(int index, bool grounded)//grounded ÃÊ±âÈ­
+    public void SetGrounded(int index, bool grounded)//grounded ì´ˆê¸°í™”
     {
         if (!IsValidIndex(index)) return;
 
@@ -410,18 +410,18 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
         p.isGrounded = grounded;
         players[index] = p;
 
-        // p1/p2µµ ÃÖ½ÅÈ­
+        // p1/p2ë„ ìµœì‹ í™”
         //Delete Kunbonhun
         //SyncBackToP1P2();
     }
 
-    public float GetHp(int playerIndex)//HP°ª Get
+    public float GetHp(int playerIndex)//HPê°’ Get
     {
         if (!IsValidIndex(playerIndex)) return 0f;
         return players[playerIndex].Hp;
     }
 
-    public void SetHp(int playerIndex, float hp)//ÄÚ½ºÆ®°ª ÃÊ±â¼¼ÆÃ
+    public void SetHp(int playerIndex, float hp)//ì½”ìŠ¤íŠ¸ê°’ ì´ˆê¸°ì„¸íŒ…
     {
         if (!IsValidIndex(playerIndex)) return;
 
@@ -433,13 +433,13 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
         //SyncBackToP1P2();
     }
 
-    public int GetCost(int playerIndex)//ÄÚ½ºÆ® °ª get
+    public int GetCost(int playerIndex)//ì½”ìŠ¤íŠ¸ ê°’ get
     {
         if (!IsValidIndex(playerIndex)) return 0;
         return players[playerIndex].cost;
     }
 
-    public void AddCost(int playerIndex, int amount)//ÄÚ½ºÆ® Ãß°¡(ÆĞ¹è½Ã)
+    public void AddCost(int playerIndex, int amount)//ì½”ìŠ¤íŠ¸ ì¶”ê°€(íŒ¨ë°°ì‹œ)
     {
         if (amount <= 0) return;
         if (!IsValidIndex(playerIndex)) return;
@@ -452,7 +452,7 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
         //SyncBackToP1P2();
     }
 
-    public bool TrySpendCost(int playerIndex, int amount)//ÄÚ½ºÆ® ¼Òºñ
+    public bool TrySpendCost(int playerIndex, int amount)//ì½”ìŠ¤íŠ¸ ì†Œë¹„
     {
         if (amount <= 0) return true;
         if (!IsValidIndex(playerIndex)) return false;
@@ -473,28 +473,28 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
 
     #region Skill Unlock / Sorting / Read API
 
-    // ===== ¾ğ¶ô½ºÅ³ Ä¿¸Çµå ±æÀÌ ±â¹İ Á¤·Ä(±ä °Í ¿ì¼±) =====
-    private static int GetCommandCount(Skill s)//Ä¿¸Çµå °³¼ö ¼¼±â
+    // ===== ì–¸ë½ìŠ¤í‚¬ ì»¤ë§¨ë“œ ê¸¸ì´ ê¸°ë°˜ ì •ë ¬(ê¸´ ê²ƒ ìš°ì„ ) =====
+    private static int GetCommandCount(Skill s)//ì»¤ë§¨ë“œ ê°œìˆ˜ ì„¸ê¸°
     {
         if (s == null) return 0;
 
-        // SkillÀÇ Command ¿ø¼Ò °³¼ö ±âÁØ
+        // Skillì˜ Command ì›ì†Œ ê°œìˆ˜ ê¸°ì¤€
         return (s.command == null) ? 0 : s.command.Count;
     }
 
-    private static void SortUnlockedSkillsByCommandLength(ref PlayerStruct p)//Ä¿¸Çµå ±æÀÌ´ë·Î ¾ğ¶ô½ºÅ³ Á¤·Ä
+    private static void SortUnlockedSkillsByCommandLength(ref PlayerStruct p)//ì»¤ë§¨ë“œ ê¸¸ì´ëŒ€ë¡œ ì–¸ë½ìŠ¤í‚¬ ì •ë ¬
     {
         if (p.unlockedSkills == null) return;
 
-        // 1¼øÀ§: Ä¿¸Çµå ±æÀÌ(³»¸²Â÷¼ø, ±ä °Í ¸ÕÀú)
-        // 2¼øÀ§: °°Àº ±æÀÌ¸é ÀÌ¸§À¸·Î(ÀÏ°ü¼º À¯Áö¿ë)
+        // 1ìˆœìœ„: ì»¤ë§¨ë“œ ê¸¸ì´(ë‚´ë¦¼ì°¨ìˆœ, ê¸´ ê²ƒ ë¨¼ì €)
+        // 2ìˆœìœ„: ê°™ì€ ê¸¸ì´ë©´ ì´ë¦„ìœ¼ë¡œ(ì¼ê´€ì„± ìœ ì§€ìš©)
         p.unlockedSkills = p.unlockedSkills
             .OrderByDescending(s => GetCommandCount(s))
             .ThenBy(s => s == null ? "" : s.skillName)
             .ToList();
     }
 
-    // ±¸¸Å=ÇØ±İ
+    // êµ¬ë§¤=í•´ê¸ˆ
     public bool UnlockSkill(int playerIndex, Skill skill)
     {
         if (skill == null) return false;
@@ -507,7 +507,7 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
 
         p.unlockedSkills.Add(skill);
 
-        // Ä¿¸Çµå ±ä ½ºÅ³ÀÌ ¸ÕÀú ºñ±³µÇµµ·Ï Á¤·Ä
+        // ì»¤ë§¨ë“œ ê¸´ ìŠ¤í‚¬ì´ ë¨¼ì € ë¹„êµë˜ë„ë¡ ì •ë ¬
         SortUnlockedSkillsByCommandLength(ref p);
 
         players[playerIndex] = p;
@@ -517,12 +517,12 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
         return true;
     }
 
-    // »óÁ¡/UI¿¡¼­ ÇÃ·¹ÀÌ¾îÀÇ ÇØ±İ ½ºÅ³ ¸ñ·ÏÀ» ÀĞ±â À§ÇÑ ¿ëµµ
+    // ìƒì /UIì—ì„œ í”Œë ˆì´ì–´ì˜ í•´ê¸ˆ ìŠ¤í‚¬ ëª©ë¡ì„ ì½ê¸° ìœ„í•œ ìš©ë„
     public List<Skill> GetUnlockedSkills(int playerIndex)
     {
         if (!IsValidIndex(playerIndex)) return null;
 
-        // struct º¹»ç
+        // struct ë³µì‚¬
         PlayerStruct p = players[playerIndex];
 
         return p.unlockedSkills;
@@ -533,9 +533,9 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
 
     #region Round Reset
 
-    public void ResetPlayersForNewRound(float hpMax)//»õ¶ó¿îµå½Ã ÇÃ·¹ÀÌ¾î ÃÊ±âÈ­
+    public void ResetPlayersForNewRound(float hpMax)//ìƒˆë¼ìš´ë“œì‹œ í”Œë ˆì´ì–´ ì´ˆê¸°í™”
     {
-        // ±âÁ¸ p1SpawnPos/p2SpawnPos À¯ÁöÇÏ¸é¼­µµ, ¸®½ºÆ®·Î Ã³¸®
+        // ê¸°ì¡´ p1SpawnPos/p2SpawnPos ìœ ì§€í•˜ë©´ì„œë„, ë¦¬ìŠ¤íŠ¸ë¡œ ì²˜ë¦¬
         for (int i = 0; i < players.Count; i++)
         {
             Vector3 spawnPos = Vector3.zero;
@@ -551,7 +551,7 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
         //SyncBackToP1P2();
     }
 
-    private void ResetOne(ref PlayerStruct p, Vector3 spawnPos, float hpMax)//»õ¶ó¿îµå½Ã ÃÊ±âÈ­ÇÒ°Íµé
+    private void ResetOne(ref PlayerStruct p, Vector3 spawnPos, float hpMax)//ìƒˆë¼ìš´ë“œì‹œ ì´ˆê¸°í™”í• ê²ƒë“¤
     {
         if (p.transform != null)
         {
@@ -587,7 +587,7 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
     //kubonhun Added
     public PlayerStruct? GetPlayerStruct(string PlayerName)
     {
-        Debug.Log($"PlayerStruct½ÇÇàµÇ¾ú³ª?{PlayerName}, PlayersÀÇ ±æÀÌ{players.Count()}");
+        Debug.Log($"PlayerStructì‹¤í–‰ë˜ì—ˆë‚˜?{PlayerName}, Playersì˜ ê¸¸ì´{players.Count()}");
         for (int i = 0; IsValidIndex(i); i++)
         {
             Debug.Log(players[i].name);
@@ -604,7 +604,7 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
     {
         if (!IsValidIndex(playerIndex)) return null;
 
-        // struct º¹»çº»ÀÌÁö¸¸ animator´Â ÂüÁ¶ Å¸ÀÔÀÌ¶ó "ÀĞ±â" ¿ëµµ¸é OK
+        // struct ë³µì‚¬ë³¸ì´ì§€ë§Œ animatorëŠ” ì°¸ì¡° íƒ€ì…ì´ë¼ "ì½ê¸°" ìš©ë„ë©´ OK
         return players[playerIndex].animator;
     }
 
@@ -613,18 +613,18 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
 
     #region Shop Lock / Input Lock
 
-    public void SetShopLock(bool locked)//»óÁ¡¿­¶§ ÇÃ·¹ÀÌ¾î Á¤ÁöÇÏ±â 
+    public void SetShopLock(bool locked)//ìƒì ì—´ë•Œ í”Œë ˆì´ì–´ ì •ì§€í•˜ê¸° 
     {
         shopLocked = locked;
 
-        // »óÁ¡ ¶ôÀÌ¸é ÀÔ·Â ¸Å´ÏÀúµµ °°ÀÌ Àá±İ(ÂüÁ¶ ´©¶ô ¹æÁö)
+        // ìƒì  ë½ì´ë©´ ì…ë ¥ ë§¤ë‹ˆì €ë„ ê°™ì´ ì ê¸ˆ(ì°¸ì¡° ëˆ„ë½ ë°©ì§€)
         InputManager[] ims = FindObjectsByType<InputManager>(FindObjectsSortMode.None);
         for (int i = 0; i < ims.Length; i++)
         {
             ims[i].SetInputLock(locked);
         }
 
-        // Àá±Û ¶§´Â Áï½Ã °ü¼º Á¦°Å + ¹°¸® Á¤Áö(¿øÇÏ¸é)
+        // ì ê¸€ ë•ŒëŠ” ì¦‰ì‹œ ê´€ì„± ì œê±° + ë¬¼ë¦¬ ì •ì§€(ì›í•˜ë©´)
         if (locked)
         {
             for (int i = 0; i < players.Count; i++)
@@ -648,8 +648,8 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
     #region Hit / KnockDown Control
 
     // ===== Hit Control + Knockback  =====
-    private Coroutine[] hitRoutineByPlayer = new Coroutine[2];//Áßº¹Àû¿ë ¸·±â
-    private Coroutine[] knockDownRoutineByPlayer = new Coroutine[2];//³Ë´Ù¿î ·çÆ¾ Áßº¹ ¹æÁö
+    private Coroutine[] hitRoutineByPlayer = new Coroutine[2];//ì¤‘ë³µì ìš© ë§‰ê¸°
+    private Coroutine[] knockDownRoutineByPlayer = new Coroutine[2];//ë„‰ë‹¤ìš´ ë£¨í‹´ ì¤‘ë³µ ë°©ì§€
 
     // ===== KnockDown Clips =====
     private const string CLIP_HIT = "Hit";
@@ -660,9 +660,9 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
 
     // ===== KnockDown Params =====
     private const int COMBO_KNOCKDOWN_THRESHOLD = 100;
-    private const float KD_HIT_SHOW_TIME = 1f; // "ÇÇ°İ(Hit) Ãâ·Â(1f) ÈÄ Áï½Ã KnockDown"
+    private const float KD_HIT_SHOW_TIME = 1f; // "í”¼ê²©(Hit) ì¶œë ¥(1f) í›„ ì¦‰ì‹œ KnockDown"
 
-    // ³Ë´Ù¿î °ø°İ(forceKnockDownSkill=true)ÀÏ ¶§´Â "±âÁ¸½ºÅ³Ã³·³ hit(°æÁ÷) Àç»ı ÈÄ ³Ë´Ù¿î"
+    // ë„‰ë‹¤ìš´ ê³µê²©(forceKnockDownSkill=true)ì¼ ë•ŒëŠ” "ê¸°ì¡´ìŠ¤í‚¬ì²˜ëŸ¼ hit(ê²½ì§) ì¬ìƒ í›„ ë„‰ë‹¤ìš´"
     public void RequestHit(int playerIndex, int hitStiffness, float hitSlip, float attackerX, bool forceKnockDownSkill, float knockDownXscale, float knockDownYscale)
     {
         if (!IsValidIndex(playerIndex)) return;
@@ -672,45 +672,45 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
 
         PlayerStruct p = players[playerIndex];
 
-        // ÀÌ¹Ì ³Ë´Ù¿î ÁßÀÌ¸é Ãß°¡ ÇÇ°İ Ã³¸® ¹«½Ã(¿ä±¸»çÇ×: ³Ë´Ù¿î ¸ğµç Å¬¸³ µ¿¾È HurtBox »ç¶óÁü)
+        // ì´ë¯¸ ë„‰ë‹¤ìš´ ì¤‘ì´ë©´ ì¶”ê°€ í”¼ê²© ì²˜ë¦¬ ë¬´ì‹œ(ìš”êµ¬ì‚¬í•­: ë„‰ë‹¤ìš´ ëª¨ë“  í´ë¦½ ë™ì•ˆ HurtBox ì‚¬ë¼ì§)
         if (p.isKnockDown)
             return;
 
-        // ===== ÄŞº¸ ´©Àû(Á¶°Ç1) =====
-        // "ÇÃ·¹ÀÌ¾î °æÁ÷½Ã¸¶´Ù comboHitCount°¡ hit_stiffness¸¸Å­ Áõ°¡"
+        // ===== ì½¤ë³´ ëˆ„ì (ì¡°ê±´1) =====
+        // "í”Œë ˆì´ì–´ ê²½ì§ì‹œë§ˆë‹¤ comboHitCountê°€ hit_stiffnessë§Œí¼ ì¦ê°€"
         p.comboHitCount += hitStiffness;
 
-        // °ø°İÀÚ ¹æÇâ(ÇÃ·¹ÀÌ¾î ¹æÇâ) °è»ê
+        // ê³µê²©ì ë°©í–¥(í”Œë ˆì´ì–´ ë°©í–¥) ê³„ì‚°
         float attackerFacingDir = GetAttackerFacingDir(playerIndex, attackerX);
 
-        // Áï½Ã ÀúÀå
+        // ì¦‰ì‹œ ì €ì¥
         players[playerIndex] = p;
         //Delete Kunbonhun
         //SyncBackToP1P2();
 
-        // ===== ³Ë´Ù¿î Á¶°Ç ÆÇ´Ü =====
+        // ===== ë„‰ë‹¤ìš´ ì¡°ê±´ íŒë‹¨ =====
         bool knockDownByCombo = (p.comboHitCount > COMBO_KNOCKDOWN_THRESHOLD);
         bool shouldKnockDown = knockDownByCombo || forceKnockDownSkill;
 
-        // ±âÁ¸ ÇÇ°İ ·çÆ¾ Áß´Ü(°ãÄ§ ¹æÁö)
+        // ê¸°ì¡´ í”¼ê²© ë£¨í‹´ ì¤‘ë‹¨(ê²¹ì¹¨ ë°©ì§€)
         if (hitRoutineByPlayer[playerIndex] != null)
         {
             StopCoroutine(hitRoutineByPlayer[playerIndex]);
             hitRoutineByPlayer[playerIndex] = null;
         }
 
-        // ³Ë´Ù¿îÀÌ¸é ³Ë´Ù¿î ·çÆ¾ ½ÃÀÛ
+        // ë„‰ë‹¤ìš´ì´ë©´ ë„‰ë‹¤ìš´ ë£¨í‹´ ì‹œì‘
         if (shouldKnockDown)
         {
-            // ³Ë´Ù¿î ·çÆ¾ Áßº¹ ¹æÁö
+            // ë„‰ë‹¤ìš´ ë£¨í‹´ ì¤‘ë³µ ë°©ì§€
             if (knockDownRoutineByPlayer[playerIndex] != null)
             {
                 StopCoroutine(knockDownRoutineByPlayer[playerIndex]);
                 knockDownRoutineByPlayer[playerIndex] = null;
             }
 
-            // Á¶°Ç1: ´©Àû ³Ë´Ù¿îÀÌ¸é Hit¸¦ 1ÃÊ º¸¿©ÁÖ°í ¹Ù·Î ³Ë´Ù¿î
-            // Á¶°Ç2: ³Ë´Ù¿î ½ºÅ³ÀÌ¸é Áï½Ã ³Ë´Ù¿î(0ÃÊ)
+            // ì¡°ê±´1: ëˆ„ì  ë„‰ë‹¤ìš´ì´ë©´ Hitë¥¼ 1ì´ˆ ë³´ì—¬ì£¼ê³  ë°”ë¡œ ë„‰ë‹¤ìš´
+            // ì¡°ê±´2: ë„‰ë‹¤ìš´ ìŠ¤í‚¬ì´ë©´ ì¦‰ì‹œ ë„‰ë‹¤ìš´(0ì´ˆ)
             float preHitTime = forceKnockDownSkill ? 0f : KD_HIT_SHOW_TIME;
 
 
@@ -722,49 +722,49 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
             return;
         }
 
-        // ³Ë´Ù¿î ¾Æ´Ï¸é ÀÏ¹İ ÇÇ°İ Ã³¸®
+        // ë„‰ë‹¤ìš´ ì•„ë‹ˆë©´ ì¼ë°˜ í”¼ê²© ì²˜ë¦¬
         hitRoutineByPlayer[playerIndex] = StartCoroutine(
             HitRoutine(playerIndex, hitStiffness, hitSlip, attackerFacingDir)
         );
     }
 
-    private System.Collections.IEnumerator HitRoutine(int playerIndex, int hitStiffness, float hitSlip, float attackerFacingDir)//È÷Æ®½Ã Àû¿ëµÇ´Â ·çÆ¾µé(ÄÚ·çÆ¾ »ç¿ëÇÔ)
+    private System.Collections.IEnumerator HitRoutine(int playerIndex, int hitStiffness, float hitSlip, float attackerFacingDir)//íˆíŠ¸ì‹œ ì ìš©ë˜ëŠ” ë£¨í‹´ë“¤(ì½”ë£¨í‹´ ì‚¬ìš©í•¨)
     {
         PlayerStruct p = players[playerIndex];
 
-        // Á¶ÀÛ ºÒ°¡
+        // ì¡°ì‘ ë¶ˆê°€
         p.isControlAble = false;
 
-        // Hit ¾Ö´Ï¸ŞÀÌ¼Ç °­Á¦ Àç»ı
+        // Hit ì• ë‹ˆë©”ì´ì…˜ ê°•ì œ ì¬ìƒ
         if (p.animator != null)
         {
             p.animator.SetBool("GoIdle", false);
             p.animator.CrossFade(CLIP_HIT, 0f);
         }
 
-        // ³Ë¹é Àû¿ë(1È¸)
+        // ë„‰ë°± ì ìš©(1íšŒ)
         ApplyHitSlip(ref p, hitSlip, attackerFacingDir);
 
         players[playerIndex] = p;
         //Delete Kunbonhun
         //SyncBackToP1P2();
 
-        // ÇÇ°İ °æÁ÷ ½Ã°£ ´ë±â(ÇÁ·¹ÀÓ ±âÁØ)
+        // í”¼ê²© ê²½ì§ ì‹œê°„ ëŒ€ê¸°(í”„ë ˆì„ ê¸°ì¤€)
         for (int i = 0; i < hitStiffness; i++)
             yield return new WaitForFixedUpdate();
 
-        // °æÁ÷ Ç®¸®¸é comboHitCount =0;(ÃÊ±âÈ­)
+        // ê²½ì§ í’€ë¦¬ë©´ comboHitCount =0;(ì´ˆê¸°í™”)
         p = players[playerIndex];
         p.comboHitCount = 0;
 
-        // Á¶ÀÛ °¡´É º¹±Í
+        // ì¡°ì‘ ê°€ëŠ¥ ë³µê·€
         p.isControlAble = true;
 
         players[playerIndex] = p;
         //Delete Kunbonhun
         //SyncBackToP1P2();
 
-        // GoIdle º¹±Í´Â InputManager¿¡ ¸Ã±è(EnableControl -> GoIdle ÄÚ·çÆ¾)
+        // GoIdle ë³µê·€ëŠ” InputManagerì— ë§¡ê¹€(EnableControl -> GoIdle ì½”ë£¨í‹´)
         if (p.transform != null)
         {
             InputManager im = p.transform.GetComponent<InputManager>();
@@ -781,40 +781,46 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
         hitRoutineByPlayer[playerIndex] = null;
     }
 
+    [Header("ë„‰ë‹¤ìš´ ì „í™˜ ì„ê³„ê°’")]
+    private float kd_LieDownSpeedThreshold = 15f; // ì´ ì´í•˜ë¡œ ëŠë ¤ì§€ë©´ ëˆ•ê¸° ì „í™˜(íŠœë‹)
+    private float kd_MinMidAirTime = 0.12f;        // ë„ˆë¬´ ì¦‰ì‹œ ëˆ•ëŠ” ê²ƒ ë°©ì§€(íŠœë‹)
+    private float kd_MaxMidAirTime = 2.0f;         // í˜¹ì‹œ ê³µì¤‘ì—ì„œ ë©ˆì¶”ëŠ” ë²„ê·¸ ë°©ì§€(ì•ˆì „ì¥ì¹˜)
+
+
     // ===== KnockDown =====
     private System.Collections.IEnumerator KnockDownRoutine(int playerIndex, float preHitTime, float knockBack, float attackerFacingDir, float knockDownXscale, float knockDownYscale)
     {
         PlayerStruct p = players[playerIndex];
 
-        // ³Ë´Ù¿î ÁøÀÔ
+        // ë„‰ë‹¤ìš´ ì§„ì…
         p.isKnockDown = true;
         p.isControlAble = false;
 
-        // ³Ë´Ù¿î µ¿¾È HurtBox Á¦°Å
+        // ë„‰ë‹¤ìš´ ë™ì•ˆ HurtBox ì œê±°
         SetHurtBoxesEnabled(ref p, false);
 
         players[playerIndex] = p;
         //Delete Kunbonhun
         //SyncBackToP1P2();
 
-        // 1) ÇÇ°İ Á÷ÈÄ Hit Ãâ·Â
+        // 1) í”¼ê²© ì§í›„ Hit ì¶œë ¥
         if (p.animator != null)
         {
             p.animator.SetBool("GoIdle", false);
             p.animator.CrossFade(CLIP_HIT, 0f);
         }
 
-        // preHitTime ¸¸Å­ ´ë±â
+        // preHitTime ë§Œí¼ ëŒ€ê¸°
         if (preHitTime > 0f)
             yield return new WaitForSeconds(preHitTime);
 
-        // 2) KnockDown Å¬¸³À¸·Î ÀüÈ¯ ¹× °øÁßÀ¸·Î ³¯¾Æ°¡±â ½ÃÀÛ
+        // 2) KnockDown í´ë¦½ìœ¼ë¡œ ì „í™˜ ë° ê³µì¤‘ìœ¼ë¡œ ë‚ ì•„ê°€ê¸° ì‹œì‘
         if (p.animator != null)
         {
             p.animator.CrossFade(CLIP_KD, 0f);
         }
 
-        // Æ÷¹°¼± ºñÇà ÃÊ±â¼Óµµ Àû¿ë
+        // í¬ë¬¼ì„  ë¹„í–‰ ì´ˆê¸°ì†ë„ ì ìš©
         ApplyKnockDownLaunch(ref p, knockBack, attackerFacingDir, knockDownXscale, knockDownYscale);
 
 
@@ -822,33 +828,47 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
         //Delete Kunbonhun
         //SyncBackToP1P2();
 
-        // 3) °øÁß »óÅÂ¿¡¼­´Â KnockDown_MidAir Àç»ı
+        // 3) ê³µì¤‘ ìƒíƒœì—ì„œëŠ” KnockDown_MidAir ì¬ìƒ
+        float midAirTimer = 0f;
+
         while (true)
         {
             p = players[playerIndex];
 
-            // ³Ë´Ù¿î Áß¿¡´Â ÄÁÆ®·Ñ ºÒ°¡ À¯Áö
+            // ë„‰ë‹¤ìš´ ì¤‘ì—ëŠ” ì»¨íŠ¸ë¡¤ ë¶ˆê°€ ìœ ì§€
             p.isControlAble = false;
 
-            // °øÁßÀÌ¸é MidAir
-            if (!p.isGrounded)
-            {
-                if (p.animator != null)
-                    p.animator.CrossFade(CLIP_KD_MIDAIR, 0.05f);
-            }
-            else
-            {
-                break;
-            }
+            // í˜„ì¬ ë¹„í–‰ ì†ë„(2D)
+            float speed = 0f;
+            if (p.rb != null)
+                speed = p.rb.linearVelocity.magnitude;
+
+            // MidAir ì• ë‹ˆ ì¬ìƒ(ì†ë„ê°€ ì¶©ë¶„íˆ ì¤„ì–´ë“¤ê¸° ì „ê¹Œì§€ ìœ ì§€)
+            if (p.animator != null)
+                p.animator.CrossFade(CLIP_KD_MIDAIR, 0.05f);
 
             players[playerIndex] = p;
             //Delete Kunbonhun
             //SyncBackToP1P2();
 
+            // ìµœì†Œ MidAir ì‹œê°„ ëˆ„ì 
+            midAirTimer += Time.fixedDeltaTime;
+
+            // 1) ìµœì†Œ ì‹œê°„ ì§€ë‚˜ê³ 
+            // 2) ì†ë„ê°€ ì„ê³„ê°’ ì´í•˜ë¡œ ë–¨ì–´ì§€ë©´
+            // ëˆ•ê¸°(OnFloor)ë¡œ ë„˜ì–´ê°
+            if (midAirTimer >= kd_MinMidAirTime && speed <= kd_LieDownSpeedThreshold)
+                break;
+
+            // ì•ˆì „ì¥ì¹˜: ë„ˆë¬´ ì˜¤ë˜ ë– ìˆìœ¼ë©´ ê°•ì œ ì „í™˜
+            if (midAirTimer >= kd_MaxMidAirTime)
+                break;
+
             yield return new WaitForFixedUpdate();
         }
 
-        // 4) ¹Ù´Ú¿¡ ´êÀ» °æ¿ì KnockDown_OnFloor
+
+        // 4) ë°”ë‹¥ì— ë‹¿ì„ ê²½ìš° KnockDown_OnFloor
         p = players[playerIndex];
         if (p.animator != null)
             p.animator.CrossFade(CLIP_KD_FLOOR, 0.05f);
@@ -858,8 +878,8 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
         //Delete Kunbonhun
         //SyncBackToP1P2();
 
-        // OnFloor Å¬¸³ Àç»ı ÈÄ WakeUp ÀüÈ¯
-        // ¾Ö´Ï ±æÀÌ¸¦ Á¤È®È÷ ¾²·Á¸é Å¬¸³ ±æÀÌ¸¦ ÀĞ¾î¾ß ÇÏÁö¸¸, ÀÏ´Ü 0.6ÃÊ ±âº»°ªÀ¸·Î µÒ(¿øÇÏ¸é Á¶Á¤)
+        // OnFloor í´ë¦½ ì¬ìƒ í›„ WakeUp ì „í™˜
+        // ì• ë‹ˆ ê¸¸ì´ë¥¼ ì •í™•íˆ ì“°ë ¤ë©´ í´ë¦½ ê¸¸ì´ë¥¼ ì½ì–´ì•¼ í•˜ì§€ë§Œ, ì¼ë‹¨ 0.6ì´ˆ ê¸°ë³¸ê°’ìœ¼ë¡œ ë‘ (ì›í•˜ë©´ ì¡°ì •)
         yield return new WaitForSeconds(1.1f);
 
         p = players[playerIndex];
@@ -870,26 +890,26 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
         //Delete Kunbonhun
         //SyncBackToP1P2();
 
-        // WakeUp ¾Ö´Ï¸ŞÀÌ¼Ç Å¬¸³ ±æÀÌ¸¸Å­ ´ë±â
+        // WakeUp ì• ë‹ˆë©”ì´ì…˜ í´ë¦½ ê¸¸ì´ë§Œí¼ ëŒ€ê¸°
         float wakeUpLength = GetAnimationClipLength(p.animator, CLIP_WAKEUP);
 
-        // È¤½Ã ¸ø Ã£¾ÒÀ» °æ¿ì¸¦ ´ëºñÇÑ ÃÖ¼Ò ¾ÈÀü°ª
+        // í˜¹ì‹œ ëª» ì°¾ì•˜ì„ ê²½ìš°ë¥¼ ëŒ€ë¹„í•œ ìµœì†Œ ì•ˆì „ê°’
         if (wakeUpLength <= 0f)
             wakeUpLength = 0.3f;
 
         yield return new WaitForSeconds(wakeUpLength);
 
 
-        // ===== ³Ë´Ù¿î Á¾·á =====
+        // ===== ë„‰ë‹¤ìš´ ì¢…ë£Œ =====
         p = players[playerIndex];
 
-        // comboHitCount Á¤¸®
+        // comboHitCount ì •ë¦¬
         p.comboHitCount = 0;
 
-        // HurtBox º¹±¸
+        // HurtBox ë³µêµ¬
         SetHurtBoxesEnabled(ref p, true);
 
-        // »óÅÂ º¹±¸
+        // ìƒíƒœ ë³µêµ¬
         p.isKnockDown = false;
         p.isControlAble = true;
 
@@ -897,7 +917,7 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
         //Delete Kunbonhun
         //SyncBackToP1P2();
 
-        // GoIdle º¹±Í´Â InputManager¿¡ ¸Ã±è
+        // GoIdle ë³µê·€ëŠ” InputManagerì— ë§¡ê¹€
         if (p.transform != null)
         {
             InputManager im = p.transform.GetComponent<InputManager>();
@@ -914,52 +934,52 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
         knockDownRoutineByPlayer[playerIndex] = null;
     }
 
-    // hitBox·ÎºÎÅÍ Ãæµ¹ º¸°í¸¦ ¹Ş¾Æ¼­, °¡µå ÆÇÁ¤/µ¥¹ÌÁö/°ÔÀÌÁö/°æÁ÷/³Ë¹é/³Ë´Ù¿î±îÁö ÀüºÎ Ã³¸®
+    // hitBoxë¡œë¶€í„° ì¶©ëŒ ë³´ê³ ë¥¼ ë°›ì•„ì„œ, ê°€ë“œ íŒì •/ë°ë¯¸ì§€/ê²Œì´ì§€/ê²½ì§/ë„‰ë°±/ë„‰ë‹¤ìš´ê¹Œì§€ ì „ë¶€ ì²˜ë¦¬
     public void HandleHitboxCollision(hitBox hb, int victimIndex, int attackerIndex, float attackerX)
     {
         if (hb == null) return;
         if (!IsValidIndex(victimIndex)) return;
 
-        // 1) Guard ÆÇÁ¤
+        // 1) Guard íŒì •
         if (IsVictimGuarding(victimIndex))
         {
-            // ===== °¡µå µ¥¹ÌÁö(½ºÄÉÀÏ) =====
+            // ===== ê°€ë“œ ë°ë¯¸ì§€(ìŠ¤ì¼€ì¼) =====
             int guardedDamage = Mathf.RoundToInt(hb.Damage * hb.Guard_Damage_Scale);
             if (guardedDamage < 1) guardedDamage = 1;
 
             SetHp(victimIndex, GetHp(victimIndex) - guardedDamage);
 
-            // ===== °¡µå °æÁ÷(µ¥¹ÌÁö ±â¹İ) =====
+            // ===== ê°€ë“œ ê²½ì§(ë°ë¯¸ì§€ ê¸°ë°˜) =====
             int appliedGuardStiffness = Mathf.RoundToInt(hb.Damage * hb.Guard_Stiff_Scale);
             if (appliedGuardStiffness < 1) appliedGuardStiffness = 1;
 
-            // UltimateGauge: ÇÇ°İ, È¤Àº °ø°İ ÀûÁß ½Ã Áõ°¡(ÃÖ´ë 100)
-            AddUltimateGauge(victimIndex, 20);//¸Â´Â°Å
-            if (attackerIndex >= 0) AddUltimateGauge(attackerIndex, 30);//¶§¸®´Â°Å
+            // UltimateGauge: í”¼ê²©, í˜¹ì€ ê³µê²© ì ì¤‘ ì‹œ ì¦ê°€(ìµœëŒ€ 100)
+            AddUltimateGauge(victimIndex, 20);//ë§ëŠ”ê±°
+            if (attackerIndex >= 0) AddUltimateGauge(attackerIndex, 30);//ë•Œë¦¬ëŠ”ê±°
 
-            // ===== °¡µå °æÁ÷ ¿äÃ» =====
+            // ===== ê°€ë“œ ê²½ì§ ìš”ì²­ =====
             RequestGuardStiffness(victimIndex, appliedGuardStiffness);
 
-            Debug.Log($"[GUARD] µ¥¹ÌÁö {guardedDamage}, °¡µå°æÁ÷ {appliedGuardStiffness}");
+            Debug.Log($"[GUARD] ë°ë¯¸ì§€ {guardedDamage}, ê°€ë“œê²½ì§ {appliedGuardStiffness}");
             return;
         }
 
-        // 2) ÀÏ¹İ ÇÇ°İ Ã³¸®
+        // 2) ì¼ë°˜ í”¼ê²© ì²˜ë¦¬
         int appliedStiffness = Mathf.RoundToInt(hb.Damage * hb.stiffnessScaleFromDamage);
         float appliedKnockBack = hb.Damage * hb.knockbackScaleFromDamage;
 
         if (appliedStiffness < 1) appliedStiffness = 1;
 
         SetHp(victimIndex, GetHp(victimIndex) - hb.Damage);
-        Debug.Log($"Ã¼·ÂÀº {GetHp(victimIndex)}");
-        Debug.Log($"{victimIndex} + °¡  + {hb.Damage} + ÀÇ µ¥¹ÌÁö¸¦ ÀÔ¾ú½À´Ï´Ù");
+        Debug.Log($"ì²´ë ¥ì€ {GetHp(victimIndex)}");
+        Debug.Log($"{victimIndex} + ê°€  + {hb.Damage} + ì˜ ë°ë¯¸ì§€ë¥¼ ì…ì—ˆìŠµë‹ˆë‹¤");
 
-        // UltimateGauge: ÇÇ°İ, È¤Àº °ø°İ ÀûÁß ½Ã Áõ°¡(ÃÖ´ë 100)
-        AddUltimateGauge(victimIndex, 20);//¸Â´Â°Å
-        if (attackerIndex >= 0) AddUltimateGauge(attackerIndex, 30);//¶§¸®´Â°Å
+        // UltimateGauge: í”¼ê²©, í˜¹ì€ ê³µê²© ì ì¤‘ ì‹œ ì¦ê°€(ìµœëŒ€ 100)
+        AddUltimateGauge(victimIndex, 20);//ë§ëŠ”ê±°
+        if (attackerIndex >= 0) AddUltimateGauge(attackerIndex, 30);//ë•Œë¦¬ëŠ”ê±°
 
-        // ÇÇ°İ ¿¬Ãâ ¿äÃ»(Á¶ÀÛºÒ°¡ ÅëÁ¦´Â PlayerManager°¡ Àü´ã)
-        // ³Ë´Ù¿î ½ºÄÉÀÏµµ hitBox¿¡¼­ °¡Á®¿Í¼­ Àü´Ş
+        // í”¼ê²© ì—°ì¶œ ìš”ì²­(ì¡°ì‘ë¶ˆê°€ í†µì œëŠ” PlayerManagerê°€ ì „ë‹´)
+        // ë„‰ë‹¤ìš´ ìŠ¤ì¼€ì¼ë„ hitBoxì—ì„œ ê°€ì ¸ì™€ì„œ ì „ë‹¬
         RequestHit(
             victimIndex,
             appliedStiffness,
@@ -977,13 +997,13 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
 
     #region Hit / KnockDown Helpers
 
-    // ===== Helpers =====ÂüÁ¶ 0°³¶ó ÀÏ´Ü Áö¿öµÒ..
+    // ===== Helpers =====ì°¸ì¡° 0ê°œë¼ ì¼ë‹¨ ì§€ì›Œë‘ ..
     /*private float FramesToSeconds(int frames)
     {
         if (frames <= 0) return 0f;
 
-        // FixedUpdate ±âÁØÀ¸·Î ±â´Ù·È´ø °Í°ú ÃÖ´ëÇÑ ºñ½ÁÇÏ°Ô ¸ÂÃã
-        // Time.fixedDeltaTimeÀ» »ç¿ëÇØ¼­ "ÇÁ·¹ÀÓ ¼ö"¸¦ ½Ã°£À¸·Î È¯»ê
+        // FixedUpdate ê¸°ì¤€ìœ¼ë¡œ ê¸°ë‹¤ë ¸ë˜ ê²ƒê³¼ ìµœëŒ€í•œ ë¹„ìŠ·í•˜ê²Œ ë§ì¶¤
+        // Time.fixedDeltaTimeì„ ì‚¬ìš©í•´ì„œ "í”„ë ˆì„ ìˆ˜"ë¥¼ ì‹œê°„ìœ¼ë¡œ í™˜ì‚°
         return frames * Time.fixedDeltaTime;
     }*/
 
@@ -998,7 +1018,7 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
         }
     }
 
-    // ³Ë´Ù¿î Æ÷¹°¼±
+    // ë„‰ë‹¤ìš´ í¬ë¬¼ì„ 
     private void ApplyKnockDownLaunch(ref PlayerStruct p, float knockBack, float attackerFacingDir, float knockDownXscale, float knockDownYscale)
     {
         if (p.rb == null) return;
@@ -1017,7 +1037,7 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
     }
 
 
-    // attackerX(È÷Æ®¹Ú½º/°ø°İÀÚ ±ÙÃ³ X)¸¦ ÀÌ¿ëÇØ¼­ "°ø°İÀÚ ÇÃ·¹ÀÌ¾î"¸¦ Ã£°í ¹æÇâÀ» ¹İÈ¯
+    // attackerX(íˆíŠ¸ë°•ìŠ¤/ê³µê²©ì ê·¼ì²˜ X)ë¥¼ ì´ìš©í•´ì„œ "ê³µê²©ì í”Œë ˆì´ì–´"ë¥¼ ì°¾ê³  ë°©í–¥ì„ ë°˜í™˜
     private float GetAttackerFacingDir(int victimIndex, float attackerX)
     {
         int attackerIndex = -1;
@@ -1038,7 +1058,7 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
             }
         }
 
-        // fallback: ¸ø Ã£À¸¸é ±âº» +1
+        // fallback: ëª» ì°¾ìœ¼ë©´ ê¸°ë³¸ +1
         if (attackerIndex < 0) return 1f;
 
         Transform atkT = players[attackerIndex].transform;
@@ -1049,7 +1069,7 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
         return dir;
     }
 
-    private void ApplyHitSlip(ref PlayerStruct p, float hitSlip, float attackerFacingDir)//È÷Æ® ³Ë¹é Àû¿ë
+    private void ApplyHitSlip(ref PlayerStruct p, float hitSlip, float attackerFacingDir)//íˆíŠ¸ ë„‰ë°± ì ìš©
     {
         if (p.rb == null) return;
         if (hitSlip <= 0f) return;
@@ -1057,7 +1077,7 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
         float dir = Mathf.Sign(attackerFacingDir);
         if (dir == 0f) dir = 1f;
 
-        // ±âÁ¸ x ¼Óµµ´Â µ¤¾î¾²°í, y´Â À¯Áö (¿øÇÏ¸é yµµ °°ÀÌ Á¶Á¤ °¡´É)
+        // ê¸°ì¡´ x ì†ë„ëŠ” ë®ì–´ì“°ê³ , yëŠ” ìœ ì§€ (ì›í•˜ë©´ yë„ ê°™ì´ ì¡°ì • ê°€ëŠ¥)
         Vector2 v = p.rb.linearVelocity;
         v.x = dir * hitSlip;
         p.rb.linearVelocity = v;
@@ -1115,7 +1135,7 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
     #endregion
 
     #region Guard
-    public bool IsVictimGuarding(int playerIndex)//°¡µåÁßÀÎÁö ¸¦ ÇÃ·¹ÀÌ¾îÇÑÅ× µ¹·ÁÁÜ
+    public bool IsVictimGuarding(int playerIndex)//ê°€ë“œì¤‘ì¸ì§€ ë¥¼ í”Œë ˆì´ì–´í•œí…Œ ëŒë ¤ì¤Œ
     {
         Animator anim = GetAnimatorByIndex(playerIndex);
         if (anim == null) return false;
@@ -1126,7 +1146,7 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
             || s.IsName("Crouch_Guard")
             || s.IsName("GuardDash");
     }
-    // °¡µå °æÁ÷ ¿äÃ»
+    // ê°€ë“œ ê²½ì§ ìš”ì²­
     public void RequestGuardStiffness(int victimIndex, int guardStiffness)
     {
         if (!IsValidIndex(victimIndex)) return;
@@ -1140,10 +1160,10 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
     {
         PlayerStruct p = players[victimIndex];
 
-        // ===== Á¶ÀÛ ºÒ°¡ ½ÃÀÛ =====
+        // ===== ì¡°ì‘ ë¶ˆê°€ ì‹œì‘ =====
         p.isControlAble = false;
 
-        // Guard »óÅÂ À¯Áö (Hit ¾Ö´Ï·Î ¾È ¹Ù²Ş)
+        // Guard ìƒíƒœ ìœ ì§€ (Hit ì• ë‹ˆë¡œ ì•ˆ ë°”ê¿ˆ)
         if (p.animator != null)
         {
             p.animator.SetBool("GoIdle", false);
@@ -1151,16 +1171,16 @@ public class PlayerManager : MonoBehaviour//ÇÃ·¹ÀÌ¾î ÀÌµ¿ ¹× ¾Ö´Ï¸ŞÀÌ¼Ç Àü¹İ
 
         players[victimIndex] = p;
 
-        // ===== °¡µå °æÁ÷ ½Ã°£ (ÇÁ·¹ÀÓ ±âÁØ) =====
+        // ===== ê°€ë“œ ê²½ì§ ì‹œê°„ (í”„ë ˆì„ ê¸°ì¤€) =====
         for (int i = 0; i < guardStiffness; i++)
             yield return new WaitForFixedUpdate();
 
-        // ===== Á¶ÀÛ °¡´É º¹±Í =====
+        // ===== ì¡°ì‘ ê°€ëŠ¥ ë³µê·€ =====
         p = players[victimIndex];
         p.isControlAble = true;
         players[victimIndex] = p;
 
-        // GoIdle º¹±Í´Â ±âÁ¸ Hit / KnockDown°ú µ¿ÀÏÇÏ°Ô InputManager¿¡ À§ÀÓ
+        // GoIdle ë³µê·€ëŠ” ê¸°ì¡´ Hit / KnockDownê³¼ ë™ì¼í•˜ê²Œ InputManagerì— ìœ„ì„
         if (p.transform != null)
         {
             InputManager im = p.transform.GetComponent<InputManager>();
