@@ -20,8 +20,8 @@ public class CircularDeque<T>
 
     public void AddData(T item)
     {
-        if (is_full()) throw new InvalidOperationException("Deque is full");
- 
+        if (is_full()) DeleteFront();
+
         rear = (rear + 1) % range;
         array[rear] = item;
 

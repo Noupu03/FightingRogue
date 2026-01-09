@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Skill_DiveKick
   m_EditorClassIdentifier: Assembly-CSharp::Skill
   skillName: Skill_DiveKick
-  lastAnime: OnAir
+  lastAnime: []
   command:
   - keyData: 18
     timeData: 0

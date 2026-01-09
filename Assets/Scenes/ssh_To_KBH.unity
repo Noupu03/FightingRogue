@@ -1153,6 +1153,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 2c934da7eee177a47922cc75448bb280, type: 2}
   - {fileID: 11400000, guid: ed0263c0a0b94dd48847ac9d04e2e95c, type: 2}
   - {fileID: 11400000, guid: 0d3aef5778bc2a2439bb0d96bb928bd8, type: 2}
+  - {fileID: 11400000, guid: 3db86f72da6eb4d42bc2198757075bcf, type: 2}
   moveSpeed: 10
   jumpStartForce: 20
   jumpHoldForce: 35
