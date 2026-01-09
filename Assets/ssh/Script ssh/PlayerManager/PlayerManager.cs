@@ -12,6 +12,10 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
     [SerializeField] private Vector3 p1SpawnPos = new Vector3(-5f, 0f, 0f);
     [SerializeField] private Vector3 p2SpawnPos = new Vector3(5f, 0f, 0f);
 
+    [Header("넉다운 스케일")]
+    [SerializeField] private float KnockDownYscale = 0.5f;
+    [SerializeField] private float KnockDownXscale = 1f;
+
     //Kubonhun
     //p1/p2
     //private PlayerStruct p1;
@@ -945,8 +949,8 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
 
         // "날아가는 높이"는 y 초기속도 비례로 간단히 구현
         // "거리"는 x 초기속도 비례로 구현
-        float vx = dir * knockBack;
-        float vy = knockBack * 0.5f;
+        float vx = dir * knockBack*KnockDownXscale;
+        float vy = knockBack * KnockDownYscale;
 
         // 기존 속도 리셋 후 발사(원하면 y 유지로 바꿔도 됨)
         p.rb.linearVelocity = Vector2.zero;

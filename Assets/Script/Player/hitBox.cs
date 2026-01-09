@@ -15,9 +15,10 @@ public class hitBox : MonoBehaviour
     //송성현 수정함 : 넉다운 스킬인지 아닌지 bool값(애니메이션에 다 넣어야됨.)
     public bool isKnockDownSkill = false; // true면 조건2로 처리(히트스턴 후 넉다운)
 
-    [Header("Damage 기반 스케일(0~1)")]
-    [Range(0f, 2f)] private float stiffnessScaleFromDamage = 0.3f; // Damage의 몇 %를 히트스턴으로 쓸지
-    [Range(0f, 2f)] private float knockbackScaleFromDamage = 0.3f; // Damage의 몇 %를 넉백으로 쓸지
+    [Header("Damage의 몇 배를 경직으로 쓸지")]
+    [SerializeField] [Range(0f, 2f)] private float stiffnessScaleFromDamage = 0.3f; // Damage의 몇 %를 히트스턴으로 쓸지
+    [Header("Damage의 몇 배를 넉백으로 쓸지")]
+    [SerializeField] [Range(0f, 2f)] private float knockbackScaleFromDamage = 0.3f; // Damage의 몇 %를 넉백으로 쓸지
 
     // ===== Guard 규칙 =====
     private const float Guard_Damage_Scale = 0.1f;      // 받는 데미지 감소
