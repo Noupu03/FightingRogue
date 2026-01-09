@@ -13,8 +13,10 @@ MonoBehaviour:
   m_Name: Throw_Try
   m_EditorClassIdentifier: Assembly-CSharp::Skill
   skillName: Throw_Try
-  lastAnime: Idle
+  lastAnime:
+  - Idle
   command:
   - keyData: 144
     timeData: 1
   anim: {fileID: 7400000, guid: e2b3235a04350e54d8d6d115247e83c5, type: 2}
+  skillCost: 0
