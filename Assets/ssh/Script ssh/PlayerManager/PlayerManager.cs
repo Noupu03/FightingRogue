@@ -12,22 +12,24 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
     [SerializeField] private Vector3 p1SpawnPos = new Vector3(-5f, 0f, 0f);
     [SerializeField] private Vector3 p2SpawnPos = new Vector3(5f, 0f, 0f);
 
+    //Kubonhun
     //p1/p2
-    private PlayerStruct p1;
-    private PlayerStruct p2;
+    //private PlayerStruct p1;
+    //private PlayerStruct p2;
 
     private bool shopLocked = false;
 
     // 동적 관리 리스트
     private List<PlayerStruct> players = new List<PlayerStruct>();
 
-    InputManager p1inputManager;
-    InputManager p2inputManager;
+    ////Kubonhun
+    //InputManager p1inputManager;
+    //InputManager p2inputManager;
 
     //kubonhun added
     [SerializeField] public Skill[] DefaultSkills;
 
-    private Animator animator;
+    //private Animator animator;
 
 
     // ===== 이동 / 점프 파라미터 =====
@@ -48,16 +50,17 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
     void Awake()
     {
         // 생성
-        p1 = CreatePlayer(p1SpawnPos, 0, "P1");
-        p2 = CreatePlayer(p2SpawnPos, 1, "P2");
+        //p1 = CreatePlayer(p1SpawnPos, 0, "P1");
+        //p2 = CreatePlayer(p2SpawnPos, 1, "P2");
 
         // 리스트로 통합 관리
         players.Clear();
-        players.Add(p1);
-        players.Add(p2);
+        players.Add(CreatePlayer(p1SpawnPos, 0, "P1"));
+        players.Add(CreatePlayer(p2SpawnPos, 1, "P2"));
 
         // p1/p2가 외부에서 필요하면 여기서 동기화된 값으로 유지
-        SyncBackToP1P2();
+        //Delete Kunbonhun
+        //SyncBackToP1P2();
     }
 
     void Update()
@@ -74,7 +77,8 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         }
 
         // p1/p2 필드도 최신 상태로 유지
-        SyncBackToP1P2();
+        //Delete Kunbonhun
+        //SyncBackToP1P2();
 
         // ===== 디버그(테스트용): P1 / P2 스킬 리스트 상태 =====
 
@@ -95,11 +99,12 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
 
     #region Player Creation / Index / Sync
 
-    private void SyncBackToP1P2()//플레이어 할당
-    {
-        if (players.Count > 0) p1 = players[0];
-        if (players.Count > 1) p2 = players[1];
-    }
+    //Delete Kunbonhun
+    //private void SyncBackToP1P2()//플레이어 할당
+    //{
+    //    if (players.Count > 0) p1 = players[0];
+    //    if (players.Count > 1) p2 = players[1];
+    //}
 
     public bool IsValidIndex(int index)//인덱스 맞는지
     {
@@ -402,7 +407,8 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         players[index] = p;
 
         // p1/p2도 최신화
-        SyncBackToP1P2();
+        //Delete Kunbonhun
+        //SyncBackToP1P2();
     }
 
     public float GetHp(int playerIndex)//HP값 Get
@@ -419,7 +425,8 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         p.Hp = hp;
         players[playerIndex] = p;
 
-        SyncBackToP1P2();
+        //Delete Kunbonhun
+        //SyncBackToP1P2();
     }
 
     public int GetCost(int playerIndex)//코스트 값 get
@@ -437,7 +444,8 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         p.cost += amount;
         players[playerIndex] = p;
 
-        SyncBackToP1P2();
+        //Delete Kunbonhun
+        //SyncBackToP1P2();
     }
 
     public bool TrySpendCost(int playerIndex, int amount)//코스트 소비
@@ -451,7 +459,8 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         p.cost -= amount;
         players[playerIndex] = p;
 
-        SyncBackToP1P2();
+        //Delete Kunbonhun
+        //SyncBackToP1P2();
         return true;
     }
 
@@ -499,7 +508,8 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
 
         players[playerIndex] = p;
 
-        SyncBackToP1P2();
+        //Delete Kunbonhun
+        //SyncBackToP1P2();
         return true;
     }
 
@@ -533,7 +543,8 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
             ResetOne(ref p, spawnPos, hpMax);
             players[i] = p;
         }
-        SyncBackToP1P2();
+        //Delete Kunbonhun
+        //SyncBackToP1P2();
     }
 
     private void ResetOne(ref PlayerStruct p, Vector3 spawnPos, float hpMax)//새라운드시 초기화할것들
@@ -614,7 +625,8 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
                 }
                 players[i] = p;
             }
-            SyncBackToP1P2();
+            //Delete Kunbonhun
+            //SyncBackToP1P2();
         }
     }
 
@@ -661,7 +673,8 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
 
         // 즉시 저장
         players[playerIndex] = p;
-        SyncBackToP1P2();
+        //Delete Kunbonhun
+        //SyncBackToP1P2();
 
         // ===== 넉다운 조건 판단 =====
         bool knockDownByCombo = (p.comboHitCount > COMBO_KNOCKDOWN_THRESHOLD);
@@ -720,7 +733,8 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         ApplyHitSlip(ref p, hitSlip, attackerFacingDir);
 
         players[playerIndex] = p;
-        SyncBackToP1P2();
+        //Delete Kunbonhun
+        //SyncBackToP1P2();
 
         // 피격 경직 시간 대기(프레임 기준)
         for (int i = 0; i < hitStiffness; i++)
@@ -734,7 +748,8 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         p.isControlAble = true;
 
         players[playerIndex] = p;
-        SyncBackToP1P2();
+        //Delete Kunbonhun
+        //SyncBackToP1P2();
 
         // GoIdle 복귀는 InputManager에 맡김(EnableControl -> GoIdle 코루틴)
         if (p.transform != null)
@@ -766,7 +781,8 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         SetHurtBoxesEnabled(ref p, false);
 
         players[playerIndex] = p;
-        SyncBackToP1P2();
+        //Delete Kunbonhun
+        //SyncBackToP1P2();
 
         // 1) 피격 직후 Hit 출력
         if (p.animator != null)
@@ -789,7 +805,8 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         ApplyKnockDownLaunch(ref p, knockBack, attackerFacingDir);
 
         players[playerIndex] = p;
-        SyncBackToP1P2();
+        //Delete Kunbonhun
+        //SyncBackToP1P2();
 
         // 3) 공중 상태에서는 KnockDown_MidAir 재생
         while (true)
@@ -811,7 +828,8 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
             }
 
             players[playerIndex] = p;
-            SyncBackToP1P2();
+            //Delete Kunbonhun
+            //SyncBackToP1P2();
 
             yield return new WaitForFixedUpdate();
         }
@@ -822,7 +840,9 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
             p.animator.CrossFade(CLIP_KD_FLOOR, 0.05f);
 
         players[playerIndex] = p;
-        SyncBackToP1P2();
+
+        //Delete Kunbonhun
+        //SyncBackToP1P2();
 
         // OnFloor 클립 재생 후 WakeUp 전환
         // 애니 길이를 정확히 쓰려면 클립 길이를 읽어야 하지만, 일단 0.6초 기본값으로 둠(원하면 조정)
@@ -833,7 +853,8 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
             p.animator.CrossFade(CLIP_WAKEUP, 0f);
 
         players[playerIndex] = p;
-        SyncBackToP1P2();
+        //Delete Kunbonhun
+        //SyncBackToP1P2();
 
         // WakeUp 애니메이션 클립 길이만큼 대기
         float wakeUpLength = GetAnimationClipLength(p.animator, CLIP_WAKEUP);
@@ -859,7 +880,8 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         p.isControlAble = true;
 
         players[playerIndex] = p;
-        SyncBackToP1P2();
+        //Delete Kunbonhun
+        //SyncBackToP1P2();
 
         // GoIdle 복귀는 InputManager에 맡김
         if (p.transform != null)
@@ -1003,7 +1025,8 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         p.UltimateGauge = Mathf.Clamp(value, 0, 100);
         players[playerIndex] = p;
 
-        SyncBackToP1P2();
+        //Delete Kunbonhun
+        //SyncBackToP1P2();
     }
 
     public void AddUltimateGauge(int playerIndex, int amount)//UltimateGauge add
@@ -1015,7 +1038,8 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         p.UltimateGauge = Mathf.Clamp(p.UltimateGauge + amount, 0, 100);
         players[playerIndex] = p;
 
-        SyncBackToP1P2();
+        //Delete Kunbonhun
+        //SyncBackToP1P2();
     }
 
     #endregion
