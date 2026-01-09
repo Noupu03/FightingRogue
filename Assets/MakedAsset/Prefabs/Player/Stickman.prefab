@@ -99,6 +99,10 @@ MonoBehaviour:
   isKnockDownSkill: 0
   stiffnessScaleFromDamage: 0.3
   knockbackScaleFromDamage: 0.3
+  Guard_Damage_Scale: 0.1
+  Guard_Stiff_Scale: 0.6
+  KnockDownYscale: 0.5
+  KnockDownXscale: 1
 --- !u!1 &205543672094897790
 GameObject:
   m_ObjectHideFlags: 0

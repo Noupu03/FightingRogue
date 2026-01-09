@@ -663,7 +663,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
     private const float KD_HIT_SHOW_TIME = 1f; // "피격(Hit) 출력(1f) 후 즉시 KnockDown"
 
     // 넉다운 공격(forceKnockDownSkill=true)일 때는 "기존스킬처럼 hit(경직) 재생 후 넉다운"
-    public void RequestHit(int playerIndex, int hitStiffness, float hitSlip, float attackerX, bool forceKnockDownSkill)
+    public void RequestHit(int playerIndex, int hitStiffness, float hitSlip, float attackerX, bool forceKnockDownSkill, float knockDownXscale, float knockDownYscale)
     {
         if (!IsValidIndex(playerIndex)) return;
 
@@ -715,8 +715,9 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
 
 
             knockDownRoutineByPlayer[playerIndex] = StartCoroutine(
-                KnockDownRoutine(playerIndex, preHitTime, hitSlip, attackerFacingDir)
+            KnockDownRoutine(playerIndex, preHitTime, hitSlip, attackerFacingDir, knockDownXscale, knockDownYscale)
             );
+
 
             return;
         }
@@ -781,7 +782,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
     }
 
     // ===== KnockDown =====
-    private System.Collections.IEnumerator KnockDownRoutine(int playerIndex, float preHitTime, float knockBack, float attackerFacingDir)
+    private System.Collections.IEnumerator KnockDownRoutine(int playerIndex, float preHitTime, float knockBack, float attackerFacingDir, float knockDownXscale, float knockDownYscale)
     {
         PlayerStruct p = players[playerIndex];
 
@@ -814,7 +815,8 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         }
 
         // 포물선 비행 초기속도 적용
-        ApplyKnockDownLaunch(ref p, knockBack, attackerFacingDir);
+        ApplyKnockDownLaunch(ref p, knockBack, attackerFacingDir, knockDownXscale, knockDownYscale);
+
 
         players[playerIndex] = p;
         //Delete Kunbonhun
@@ -912,6 +914,64 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         knockDownRoutineByPlayer[playerIndex] = null;
     }
 
+    // hitBox로부터 충돌 보고를 받아서, 가드 판정/데미지/게이지/경직/넉백/넉다운까지 전부 처리
+    public void HandleHitboxCollision(hitBox hb, int victimIndex, int attackerIndex, float attackerX)
+    {
+        if (hb == null) return;
+        if (!IsValidIndex(victimIndex)) return;
+
+        // 1) Guard 판정
+        if (IsVictimGuarding(victimIndex))
+        {
+            // ===== 가드 데미지(스케일) =====
+            int guardedDamage = Mathf.RoundToInt(hb.Damage * hb.Guard_Damage_Scale);
+            if (guardedDamage < 1) guardedDamage = 1;
+
+            SetHp(victimIndex, GetHp(victimIndex) - guardedDamage);
+
+            // ===== 가드 경직(데미지 기반) =====
+            int appliedGuardStiffness = Mathf.RoundToInt(hb.Damage * hb.Guard_Stiff_Scale);
+            if (appliedGuardStiffness < 1) appliedGuardStiffness = 1;
+
+            // UltimateGauge: 피격, 혹은 공격 적중 시 증가(최대 100)
+            AddUltimateGauge(victimIndex, 20);//맞는거
+            if (attackerIndex >= 0) AddUltimateGauge(attackerIndex, 30);//때리는거
+
+            // ===== 가드 경직 요청 =====
+            RequestGuardStiffness(victimIndex, appliedGuardStiffness);
+
+            Debug.Log($"[GUARD] 데미지 {guardedDamage}, 가드경직 {appliedGuardStiffness}");
+            return;
+        }
+
+        // 2) 일반 피격 처리
+        int appliedStiffness = Mathf.RoundToInt(hb.Damage * hb.stiffnessScaleFromDamage);
+        float appliedKnockBack = hb.Damage * hb.knockbackScaleFromDamage;
+
+        if (appliedStiffness < 1) appliedStiffness = 1;
+
+        SetHp(victimIndex, GetHp(victimIndex) - hb.Damage);
+        Debug.Log($"체력은 {GetHp(victimIndex)}");
+        Debug.Log($"{victimIndex} + 가  + {hb.Damage} + 의 데미지를 입었습니다");
+
+        // UltimateGauge: 피격, 혹은 공격 적중 시 증가(최대 100)
+        AddUltimateGauge(victimIndex, 20);//맞는거
+        if (attackerIndex >= 0) AddUltimateGauge(attackerIndex, 30);//때리는거
+
+        // 피격 연출 요청(조작불가 통제는 PlayerManager가 전담)
+        // 넉다운 스케일도 hitBox에서 가져와서 전달
+        RequestHit(
+            victimIndex,
+            appliedStiffness,
+            appliedKnockBack,
+            attackerX,
+            hb.isKnockDownSkill,
+            hb.KnockDownXscale,
+            hb.KnockDownYscale
+        );
+    }
+
+
     #endregion
 
 
@@ -938,8 +998,8 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         }
     }
 
-    // 넉다운 포물선: 높이 = knockBack * 0.5, 거리 = knockBack
-    private void ApplyKnockDownLaunch(ref PlayerStruct p, float knockBack, float attackerFacingDir)
+    // 넉다운 포물선
+    private void ApplyKnockDownLaunch(ref PlayerStruct p, float knockBack, float attackerFacingDir, float knockDownXscale, float knockDownYscale)
     {
         if (p.rb == null) return;
         if (knockBack <= 0f) return;
@@ -947,17 +1007,15 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         float dir = Mathf.Sign(attackerFacingDir);
         if (dir == 0f) dir = 1f;
 
-        // "날아가는 높이"는 y 초기속도 비례로 간단히 구현
-        // "거리"는 x 초기속도 비례로 구현
-        float vx = dir * knockBack*KnockDownXscale;
-        float vy = knockBack * KnockDownYscale;
+        float vx = dir * knockBack * knockDownXscale;
+        float vy = knockBack * knockDownYscale;
 
-        // 기존 속도 리셋 후 발사(원하면 y 유지로 바꿔도 됨)
         p.rb.linearVelocity = Vector2.zero;
         p.rb.angularVelocity = 0f;
 
         p.rb.linearVelocity = new Vector2(vx, vy);
     }
+
 
     // attackerX(히트박스/공격자 근처 X)를 이용해서 "공격자 플레이어"를 찾고 방향을 반환
     private float GetAttackerFacingDir(int victimIndex, float attackerX)
