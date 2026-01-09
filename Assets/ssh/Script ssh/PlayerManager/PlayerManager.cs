@@ -634,7 +634,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         // 조작 불가
         p.isControlAble = false;
 
-        // Hit 애니메이션 강제 재생(상태전이 X)
+        // Hit 애니메이션 강제 재생
         if (p.animator != null)
         {
             p.animator.SetBool("GoIdle", false);
