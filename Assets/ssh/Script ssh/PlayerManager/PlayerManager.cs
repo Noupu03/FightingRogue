@@ -578,7 +578,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
     #endregion
 
 
-    #region Player Lookup / ActionMap
+    #region Player Lookup / ActionMap/Animator Lookup
 
     //kubonhun Added
     public PlayerStruct? GetPlayerStruct(string PlayerName)
@@ -594,6 +594,14 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
     public InputActionMap GetPlayerActionmap(string name)
     {
         return playerInput.actions.FindActionMap(name);
+    }
+    // ===== Animator Lookup =====
+    private Animator GetAnimatorByIndex(int playerIndex)
+    {
+        if (!IsValidIndex(playerIndex)) return null;
+
+        // struct 복사본이지만 animator는 참조 타입이라 "읽기" 용도면 OK
+        return players[playerIndex].animator;
     }
 
     #endregion
@@ -1042,5 +1050,68 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
         //SyncBackToP1P2();
     }
 
+    #endregion
+
+    #region Guard
+    public bool IsVictimGuarding(int playerIndex)//가드중인지 를 플레이어한테 돌려줌
+    {
+        Animator anim = GetAnimatorByIndex(playerIndex);
+        if (anim == null) return false;
+
+        AnimatorStateInfo s = anim.GetCurrentAnimatorStateInfo(0);
+
+        return s.IsName("Guard")
+            || s.IsName("Crouch_Guard")
+            || s.IsName("GuardDash");
+    }
+    // 가드 경직 요청
+    public void RequestGuardStiffness(int victimIndex, int guardStiffness)
+    {
+        if (!IsValidIndex(victimIndex)) return;
+        if (guardStiffness < 1) guardStiffness = 1;
+
+        StartCoroutine(Co_GuardStun(victimIndex, guardStiffness));
+    }
+
+
+    private System.Collections.IEnumerator Co_GuardStun(int victimIndex, int guardStiffness)
+    {
+        PlayerStruct p = players[victimIndex];
+
+        // ===== 조작 불가 시작 =====
+        p.isControlAble = false;
+
+        // Guard 상태 유지 (Hit 애니로 안 바꿈)
+        if (p.animator != null)
+        {
+            p.animator.SetBool("GoIdle", false);
+        }
+
+        players[victimIndex] = p;
+
+        // ===== 가드 경직 시간 (프레임 기준) =====
+        for (int i = 0; i < guardStiffness; i++)
+            yield return new WaitForFixedUpdate();
+
+        // ===== 조작 가능 복귀 =====
+        p = players[victimIndex];
+        p.isControlAble = true;
+        players[victimIndex] = p;
+
+        // GoIdle 복귀는 기존 Hit / KnockDown과 동일하게 InputManager에 위임
+        if (p.transform != null)
+        {
+            InputManager im = p.transform.GetComponent<InputManager>();
+            if (im != null)
+            {
+                im.EnableControl();
+            }
+            else
+            {
+                if (p.animator != null)
+                    p.animator.SetBool("GoIdle", true);
+            }
+        }
+    }
     #endregion
 }
