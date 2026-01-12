@@ -68,7 +68,7 @@ public class InputManager : MonoBehaviour
         timingContol++;//딜레이 프레임
 
         //커맨드 보낼 수 있는 상태인지 아닌 상태인지 검사
-        if (/*animator.GetBool("GoIdle") == false &*/ (((bufferkeys.TryGetRear().keyData & (InputState.weekAttack | InputState.StrongAttack | InputState.Shield | InputState.Ultimate)) != 0) | actionDelay != 0))
+        if (/*animator.GetBool("NowAttack") == false &*/ (((bufferkeys.TryGetRear().keyData & (InputState.weekAttack | InputState.StrongAttack | InputState.Shield | InputState.Ultimate)) != 0) | actionDelay != 0))
         {
             actionDelay++;
             if (actionDelay >= 3)//3프레임 대기
@@ -126,15 +126,15 @@ public class InputManager : MonoBehaviour
     //animation clip 시작할 때 호출
     public void DisableControl()
     {
-        animator.SetBool("GoIdle", true);
+        animator.SetBool("NowAttack", true);
     }
 
 
     //animation clip 끝났을 때 호출
     public void EnableControl()
     {
-        animator.SetTrigger("GoIdle2");
-        StartCoroutine(GoIdle());
+        animator.SetTrigger("AttackEnded");
+        StartCoroutine(NowAttack());
     }
     public void ActionSkill()
     {
@@ -213,10 +213,10 @@ public class InputManager : MonoBehaviour
             }
         }
     }
-    IEnumerator GoIdle()//공격 끝날때
+    IEnumerator NowAttack()//공격 끝날때
     {
         yield return new WaitForFixedUpdate();
-        animator.SetBool("GoIdle", false);
+        animator.SetBool("NowAttack", false);
     }
 
     public void SetInputLock(bool locked)//송성현:상점락
