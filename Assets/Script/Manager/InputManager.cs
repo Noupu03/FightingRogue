@@ -129,6 +129,7 @@ public class InputManager : MonoBehaviour
         animator.SetBool("GoIdle", false);
     }
 
+
     //animation clip 끝났을 때 호출
     public void EnableControl()
     {

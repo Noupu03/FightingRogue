@@ -224,7 +224,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
     void UpdatePlayer(ref PlayerStruct p)//플러이어 갱신.(Update)
     {
         float xInput = 0f;
-        if (p.animator.GetBool("GoIdle") | !(p.animator.GetBool("IsGrounded")))//공격중 정지용, 점프 중에는 정지 해제
+        if ((p.animator.GetBool("GoIdle")) | !(p.animator.GetBool("IsGrounded")))//공격중 정지용, 점프 중에는 정지 해제
         {
             // IsControl(현재 구조에서 조작 가능 여부 애니 파라미터)
             p.animator.SetBool("IsControl", p.isControlAble);
@@ -317,7 +317,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
         // 앉은 상태에서 "바라보는 방향"은 바뀌어야 함
         // 이동은 막았더라도 입력(xInput)이 있으면 플립은 수행
         //공격중 플립을 막기 위해 루프에서 뺴둠
-        if (p.animator.GetBool("IsGrounded") && (p.animator.GetBool("GoIdle")))//플립(땅일때, 공격중일때)
+        if (p.animator.GetBool("IsGrounded") && ((p.animator.GetBool("GoIdle"))))//플립(땅일때, 공격중일때)
         {
             if (xInput < -0.01f)
             {
@@ -738,7 +738,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
         // Hit 애니메이션 강제 재생
         if (p.animator != null)
         {
-            p.animator.SetBool("GoIdle", false);
+            p.animator.SetBool("GoIdle", true);
             p.animator.CrossFade(CLIP_HIT, 0f);
         }
 
@@ -774,7 +774,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
             }
             else
             {
-                if (p.animator != null) p.animator.SetBool("GoIdle", true);
+                if (p.animator != null) p.animator.SetBool("GoIdle", false);
             }
         }
 
@@ -806,7 +806,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
         // 1) 피격 직후 Hit 출력
         if (p.animator != null)
         {
-            p.animator.SetBool("GoIdle", false);
+            p.animator.SetBool("GoIdle", true);
             p.animator.CrossFade(CLIP_HIT, 0f);
         }
 
@@ -927,7 +927,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
             }
             else
             {
-                if (p.animator != null) p.animator.SetBool("GoIdle", true);
+                if (p.animator != null) p.animator.SetBool("GoIdle", false);
             }
         }
 
@@ -1166,7 +1166,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
         // Guard 상태 유지 (Hit 애니로 안 바꿈)
         if (p.animator != null)
         {
-            p.animator.SetBool("GoIdle", false);
+            p.animator.SetBool("GoIdle", true);
         }
 
         players[victimIndex] = p;
@@ -1191,7 +1191,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
             else
             {
                 if (p.animator != null)
-                    p.animator.SetBool("GoIdle", true);
+                    p.animator.SetBool("GoIdle", false);
             }
         }
     }
