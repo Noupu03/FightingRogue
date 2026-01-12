@@ -126,7 +126,7 @@ public class InputManager : MonoBehaviour
     //animation clip 시작할 때 호출
     public void DisableControl()
     {
-        animator.SetBool("GoIdle", false);
+        animator.SetBool("GoIdle", true);
     }
 
 
@@ -216,7 +216,7 @@ public class InputManager : MonoBehaviour
     IEnumerator GoIdle()//공격 끝날때
     {
         yield return new WaitForFixedUpdate();
-        animator.SetBool("GoIdle", true);
+        animator.SetBool("GoIdle", false);
     }
 
     public void SetInputLock(bool locked)//송성현:상점락
