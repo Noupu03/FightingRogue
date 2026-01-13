@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 4230216069852169179}
   - component: {fileID: 1301124052506567237}
   - component: {fileID: 75948745681123290}
-  m_Layer: 0
+  m_Layer: 10
   m_Name: VFX_Circle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4840,7 +4840,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 6a6afa780e3cbcd4a80f470a0fc10b79, type: 2}
+  - {fileID: 2100000, guid: 945be8c0dd17e874f8495fea8ec520aa, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
