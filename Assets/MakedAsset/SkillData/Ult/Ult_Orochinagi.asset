@@ -18,16 +18,16 @@ MonoBehaviour:
   - Run
   command:
   - keyData: 4
-    timeData: 5
+    timeData: 3
   - keyData: 6
-    timeData: 5
+    timeData: 3
   - keyData: 2
-    timeData: 5
+    timeData: 3
   - keyData: 10
-    timeData: 5
+    timeData: 3
   - keyData: 8
-    timeData: 5
+    timeData: 3
   - keyData: 256
-    timeData: 10
+    timeData: 7
   anim: {fileID: 7400000, guid: b8a96f8f1fdd8c04a9f96090d4eeee72, type: 2}
   skillCost: 50
