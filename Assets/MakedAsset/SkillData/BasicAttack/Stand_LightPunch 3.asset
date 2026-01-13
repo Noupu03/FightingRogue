@@ -16,7 +16,7 @@ MonoBehaviour:
   lastAnime:
   - Stand_LightPunch 2
   command:
-  - keyData: 16
+  - keyData: 128
     timeData: 1
   anim: {fileID: 7400000, guid: a039b97a1798b2542b0c882e782faa11, type: 2}
   skillCost: 0

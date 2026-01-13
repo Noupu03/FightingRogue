@@ -10,12 +10,24 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 164bb46b93c57064daa61fb0df744343, type: 3}
-  m_Name: Skill_DiveKick2
+  m_Name: Skill_Orochinagi
   m_EditorClassIdentifier: Assembly-CSharp::Skill
-  skillName: Skill_DiveKick2
-  lastAnime: OnAir
+  skillName: Skill_Orochinagi
+  lastAnime:
+  - Idle
+  - Run
   command:
-  - keyData: 18
-    timeData: 0
-  anim: {fileID: 7400000, guid: c84103dea125b9c4daa0127d1a7d8a54, type: 2}
-  skillCost: 3
+  - keyData: 4
+    timeData: 5
+  - keyData: 6
+    timeData: 5
+  - keyData: 2
+    timeData: 5
+  - keyData: 10
+    timeData: 5
+  - keyData: 8
+    timeData: 5
+  - keyData: 256
+    timeData: 10
+  anim: {fileID: 7400000, guid: b8a96f8f1fdd8c04a9f96090d4eeee72, type: 2}
+  skillCost: 50
