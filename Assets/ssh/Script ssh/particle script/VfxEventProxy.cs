@@ -1,6 +1,4 @@
-// ==============================
-// VfxEventProxy.cs
-// ==============================
+// VfxEventProxy.cs////스틱맨 프리팹에 들어갈 코드. 매개변수 int 값 패킹으로 변환함.
 using UnityEngine;
 
 public class VfxEventProxy : MonoBehaviour
@@ -10,10 +8,10 @@ public class VfxEventProxy : MonoBehaviour
     private void Awake()
     {
         if (particleManager == null)
-            particleManager = FindAnyObjectByType<ParticleManager>();
+            particleManager = FindAnyObjectByType<ParticleManager>();//파티클 매니저 찾고
     }
 
-    // 추천: 1개의 int에 vfxId/socket/policy를 패킹해서 전달
+    // 1개의 int에 vfxId/socket/policy를 패킹해서 전달
     // packed = vfxId | (socket << 8) | (policy << 16)
     public void VFX_StartOnSocket_Packed(int packed)
     {
@@ -25,7 +23,7 @@ public class VfxEventProxy : MonoBehaviour
         particleManager.PlayOnSocket(gameObject.name, vfxId, socket, Vector3.zero, Quaternion.identity);
     }
 
-    public void VFX_StopOnSocket_Packed(int packed)
+    public void VFX_StopOnSocket_Packed(int packed)//패킹된 vfx 멈추기
     {
         if (particleManager == null) return;
 
@@ -42,7 +40,7 @@ public class VfxEventProxy : MonoBehaviour
         particleManager.SpawnProjectileFromSocket(gameObject.name, vfxId, transform, socket);
     }
 
-    private void Unpack(int packed, out ParticleManager.VfxId vfxId, out ParticleManager.VfxSocket socket, out ParticleManager.VfxStopPolicy policy)
+    private void Unpack(int packed, out ParticleManager.VfxId vfxId, out ParticleManager.VfxSocket socket, out ParticleManager.VfxStopPolicy policy)//int값 unpack 해서 받아오기
     {
         int id = (packed) & 0xFF;
         int so = (packed >> 8) & 0xFF;

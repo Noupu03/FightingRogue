@@ -1,6 +1,4 @@
-// ==============================
-// ParticleAutoDestroy.cs -> 각 파티클마다 넣어야함
-// ==============================
+// ParticleAutoDestroy.cs -> 각 파티클마다 넣어야함. 파티클 자동 제거
 using System.Collections;
 using UnityEngine;
 
@@ -35,7 +33,7 @@ public class ParticleAutoDestroy : MonoBehaviour
             if (systems[i] == null)
                 continue;
 
-            systems[i].Stop(true, ParticleSystemStopBehavior.StopEmitting);
+            systems[i].Stop(true, ParticleSystemStopBehavior.StopEmitting);//정림이가 말한 StopEmitting
         }
 
         // 2) 전부 죽을 때까지 감시
