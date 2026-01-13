@@ -130,6 +130,32 @@ AnimatorState:
   m_MirrorParameter: 
   m_CycleOffsetParameter: 
   m_TimeParameter: 
+--- !u!1102 &-5720559373957058603
+AnimatorState:
+  serializedVersion: 6
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Skill_Shoryuken
+  m_Speed: 1
+  m_CycleOffset: 0
+  m_Transitions: []
+  m_StateMachineBehaviours: []
+  m_Position: {x: 50, y: 50, z: 0}
+  m_IKOnFeet: 0
+  m_WriteDefaultValues: 1
+  m_Mirror: 0
+  m_SpeedParameterActive: 0
+  m_MirrorParameterActive: 0
+  m_CycleOffsetParameterActive: 0
+  m_TimeParameterActive: 0
+  m_Motion: {fileID: 7400000, guid: 9f5d94811ae3c7f46bac6b48961ca3fd, type: 2}
+  m_Tag: 
+  m_SpeedParameter: 
+  m_MirrorParameter: 
+  m_CycleOffsetParameter: 
+  m_TimeParameter: 
 --- !u!1102 &-5212750912574527097
 AnimatorState:
   serializedVersion: 6
@@ -251,6 +277,9 @@ AnimatorStateMachine:
     m_Position: {x: 0, y: 750, z: 0}
   - serializedVersion: 1
     m_State: {fileID: 3611841848942600104}
+    m_Position: {x: 1120, y: 500, z: 0}
+  - serializedVersion: 1
+    m_State: {fileID: -5720559373957058603}
     m_Position: {x: 900, y: 600, z: 0}
   m_ChildStateMachines: []
   m_AnyStateTransitions:
@@ -950,7 +979,7 @@ AnimatorState:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Skill_Orochinagi
+  m_Name: Ult_Orochinagi
   m_Speed: 1
   m_CycleOffset: 0
   m_Transitions: []

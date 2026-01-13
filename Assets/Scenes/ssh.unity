@@ -1292,13 +1292,14 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 0c8cd601e5464c441824e3664a73dd56, type: 2}
   - {fileID: 11400000, guid: 85422a60d21225947b76c17d382aba81, type: 2}
   - {fileID: 11400000, guid: b8cf4c3ed78e6e74fb6f6db2b7bc2752, type: 2}
+  - {fileID: 11400000, guid: 1323a4b1664ef2348ab31150b80bd9d0, type: 2}
   moveSpeed: 10
   jumpStartForce: 20
   jumpHoldForce: 35
   maxRiseSpeed: 60
   riseDamping: 20
   maxJumpHoldTime: 2
-  fastFallForce: 30
+  fastFallForce: 0
 --- !u!114 &666414109
 MonoBehaviour:
   m_ObjectHideFlags: 0

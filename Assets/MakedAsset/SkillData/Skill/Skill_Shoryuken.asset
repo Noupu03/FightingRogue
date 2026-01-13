@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 164bb46b93c57064daa61fb0df744343, type: 3}
+  m_Name: Skill_Shoryuken
+  m_EditorClassIdentifier: Assembly-CSharp::Skill
+  skillName: Skill_Shoryuken
+  lastAnime:
+  - Idle
+  - Run
+  - Crouch
+  command:
+  - keyData: 8
+    timeData: 5
+  - keyData: 2
+    timeData: 5
+  - keyData: 10
+    timeData: 5
+  - keyData: 128
+    timeData: 10
+  anim: {fileID: 7400000, guid: 9f5d94811ae3c7f46bac6b48961ca3fd, type: 2}
+  skillCost: 0

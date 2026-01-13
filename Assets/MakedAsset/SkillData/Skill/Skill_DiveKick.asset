@@ -16,7 +16,9 @@ MonoBehaviour:
   lastAnime:
   - OnAir
   command:
-  - keyData: 18
-    timeData: 1
+  - keyData: 2
+    timeData: 5
+  - keyData: 16
+    timeData: 10
   anim: {fileID: 7400000, guid: c84103dea125b9c4daa0127d1a7d8a54, type: 2}
   skillCost: 3
