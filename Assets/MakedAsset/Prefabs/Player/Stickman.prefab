@@ -17,7 +17,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &4093419246594724519
 Transform:
   m_ObjectHideFlags: 0
@@ -40,7 +40,7 @@ BoxCollider2D:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 177906607271172483}
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Density: 1
   m_Material: {fileID: 0}
@@ -473,8 +473,8 @@ LineRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 11
   m_Positions:
-  - {x: 1.53, y: -0.68, z: 0}
-  - {x: 1.7399998, y: 0.00999999, z: 0}
+  - {x: 0, y: -0.65, z: 0}
+  - {x: 0, y: 0, z: 0}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 0.175
@@ -948,9 +948,9 @@ LineRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 12
   m_Positions:
-  - {x: 1.5293971, y: -0.6899981, z: 0}
-  - {x: 1.4683894, y: -1.2087379, z: 0}
-  - {x: 1.0463752, y: -1.4768871, z: 0}
+  - {x: 0.006935348, y: -0.63816357, z: 0}
+  - {x: -0.24119037, y: -1.059767, z: 0}
+  - {x: -0.45546672, y: -1.5115254, z: 0}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 0.175
@@ -1411,9 +1411,9 @@ LineRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 12
   m_Positions:
-  - {x: 1.6646463, y: 0.04332175, z: 0}
-  - {x: 1.1925099, y: 0.291072, z: 0}
-  - {x: 1.0374724, y: 0.76642805, z: 0}
+  - {x: 0, y: 0, z: 0}
+  - {x: 0.5, y: 0, z: 0}
+  - {x: 1, y: 0, z: 0}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 0.175
@@ -1554,9 +1554,9 @@ LineRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 12
   m_Positions:
-  - {x: 1.5424415, y: -0.69327736, z: 0}
-  - {x: 1.9058721, y: -1.0841656, z: 0}
-  - {x: 2.22465, y: -1.4693677, z: 0}
+  - {x: -0.006935348, y: -0.63816357, z: 0}
+  - {x: 0.24119037, y: -1.059767, z: 0}
+  - {x: 0.45546672, y: -1.5115254, z: 0}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 0.175
@@ -2262,9 +2262,9 @@ LineRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 12
   m_Positions:
-  - {x: 1.7547451, y: -0.044859894, z: 0}
-  - {x: 1.8915943, y: -0.5307274, z: 0}
-  - {x: 2.3516889, y: -0.72646433, z: 0}
+  - {x: 0, y: 0, z: 0}
+  - {x: -0.5, y: 0, z: 0}
+  - {x: -1, y: 0, z: 0}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 0.175

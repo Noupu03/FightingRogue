@@ -98,7 +98,7 @@ public class hitBox : MonoBehaviour
     {
         float hitStopTime = Damage / 300;
         hitStopTime = Mathf.Max(hitStopTime, 0.1f); // 최소 데미지 1 보장
-        Time.timeScale = 0.0f;
+        Time.timeScale = 0.1f;
         yield return new WaitForSecondsRealtime(hitStopTime);
         Time.timeScale = 1.0f;
     }
