@@ -1,3 +1,5 @@
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class hitBox : MonoBehaviour
@@ -14,6 +16,10 @@ public class hitBox : MonoBehaviour
 
     //송성현 수정함 : 넉다운 스킬인지 아닌지 bool값(애니메이션에 다 넣어야됨.)
     public bool isKnockDownSkill = false; // true면 조건2로 처리(히트스턴 후 넉다운)
+
+    private Coroutine shakeCoroutine;
+
+    Vector3 originalPos = new Vector3(0,0,-10);//카메라 좌표
 
     // ===== 여기부터: 요청한 6가지 스케일 변수를 hitbox에 public으로 저장 =====
 
@@ -33,6 +39,13 @@ public class hitBox : MonoBehaviour
     [Header("넉다운 스케일")]
     [SerializeField] public float KnockDownYscale = 0.5f;
     [SerializeField] public float KnockDownXscale = 1f;
+
+    // ===== HitSpark 스팸 방지(너무 짧은 시간 중복 방지) =====
+    [Header("HitSpark 최소 간격(초)")]
+    [SerializeField] private float hitSparkMinInterval = 0.02f;
+
+    // attacker-victim 쌍별로 마지막 스폰 시간을 기록(겹침 상태에서 같은 프레임 중복 방지)
+    private static readonly Dictionary<int, float> lastSparkTimeByPair = new Dictionary<int, float>();
 
     void OnEnable()
     {
@@ -60,9 +73,18 @@ public class hitBox : MonoBehaviour
         // 같은 플레이어를 때리는 경우(자기 히트박스 충돌 등) 방지
         if (attackerIndex == victimIndex) return;
 
+        // ===== HitSpark: 충돌 위치에 1회성 이펙트 재생 =====
+        TrySpawnHitSpark(attackerIndex, victimIndex, other);
+
         // 나머지 로직은 전부 PlayerManager로 위임
         playerManager.HandleHitboxCollision(this, victimIndex, attackerIndex, transform.position.x);
+
+        StartCoroutine(HitStop());
+        //float shakemagnitude = Mathf.Max(1f,Damage);
+        //StartShake(1, 1, 1);
     }
+
+
 
     // ===== Player Index Helper =====
     private int GetPlayerIndexByName(string playerName)
@@ -71,4 +93,91 @@ public class hitBox : MonoBehaviour
         if (playerName == "P2") return 1;
         return -1;
     }
+
+    IEnumerator HitStop()
+    {
+        float hitStopTime = Damage / 300;
+        hitStopTime = Mathf.Max(hitStopTime, 0.1f); // 최소 데미지 1 보장
+        Time.timeScale = 0.0f;
+        yield return new WaitForSecondsRealtime(hitStopTime);
+        Time.timeScale = 1.0f;
+    }
+
+
+
+    public void StartShake(float duration, float magnitude, float smoothTime = 0.05f)
+    {
+        // 이미 흔들리고 있다면 중지하고 새로 시작 (중첩 방지)
+        if (shakeCoroutine != null)
+        {
+            StopCoroutine(shakeCoroutine);
+        }
+        shakeCoroutine = StartCoroutine(Shake(duration, magnitude, smoothTime));
+    }
+
+    private IEnumerator Shake(float duration, float magnitude, float smoothTime)
+    {
+        float elapsed = 0.0f;
+        Vector3 currentVelocity = Vector3.zero; // SmoothDamp용 속도 초기화
+
+        while (elapsed < duration)
+        {
+            // 1. 매 프레임 새로운 무작위 목표 지점 설정
+            Vector3 targetPos = originalPos + Random.insideUnitSphere * magnitude;
+
+            // 2. SmoothDamp로 부드럽게 이동
+            transform.localPosition = Vector3.SmoothDamp(transform.localPosition, targetPos, ref currentVelocity, smoothTime);
+
+            elapsed += Time.deltaTime;
+            yield return null; // 다음 프레임까지 대기
+        }
+
+        // 3. 흔들림 종료 후 원래 위치로 부드럽게 복귀
+        float recoveryElapsed = 0f;
+        float recoveryDuration = 0.1f; // 복귀에 걸리는 시간
+
+        while (recoveryElapsed < recoveryDuration)
+        {
+            transform.localPosition = Vector3.SmoothDamp(transform.localPosition, originalPos, ref currentVelocity, smoothTime);
+            recoveryElapsed += Time.deltaTime;
+            yield return null;
+        }
+
+        transform.localPosition = originalPos;
+        shakeCoroutine = null;
+    }
+
+    private void TrySpawnHitSpark(int attackerIndex, int victimIndex, Collider2D hurtCollider)//이거 하나만 일단 여기에 넣어둠..
+    {
+        ParticleManager particleManager = FindAnyObjectByType<ParticleManager>();
+        if (particleManager == null) return;
+
+        if (boxCollider == null) boxCollider = GetComponent<BoxCollider2D>();
+        if (boxCollider == null) return;
+        if (hurtCollider == null) return;
+
+        // attacker-victim 쌍 키 생성(0~1 두명만이라면 간단히 2비트로도 충분)
+        int pairKey = (attackerIndex << 8) | (victimIndex & 0xFF);
+
+        float now = Time.time;
+        if (lastSparkTimeByPair.TryGetValue(pairKey, out float lastTime))
+        {
+            if (now - lastTime < hitSparkMinInterval)
+                return;
+        }
+
+        lastSparkTimeByPair[pairKey] = now;
+
+        string attackerWho = (attackerIndex == 0) ? "P1" : "P2";
+
+        // 공격 콜라이더(boxCollider)와 피격 콜라이더(hurtCollider)의 근접점으로 스폰
+        particleManager.PlayAtCollision(
+            attackerWho,
+            ParticleManager.VfxId.HitSpark,
+            boxCollider,
+            hurtCollider,
+            0f
+        );
+    }
 }
+
