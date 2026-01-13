@@ -4905,6 +4905,7 @@ GameObject:
   - component: {fileID: 3045345189243144900}
   - component: {fileID: 8167907178385233352}
   - component: {fileID: 1520481532375639016}
+  - component: {fileID: 3617647125296953510}
   m_Layer: 10
   m_Name: VFX_Impact
   m_TagString: Untagged
@@ -9792,6 +9793,19 @@ ParticleSystemRenderer:
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
   m_MaskInteraction: 0
+--- !u!114 &3617647125296953510
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4969532434816450903}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa19d98e75d084b49ae2aee2f6d35bfd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ParticleAutoDestroy
+  autoDestroyWhenFinished: 1
 --- !u!1 &6357581695425107963
 GameObject:
   m_ObjectHideFlags: 0

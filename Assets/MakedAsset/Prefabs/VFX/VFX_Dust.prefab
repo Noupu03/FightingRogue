@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 8126428840102079244}
   - component: {fileID: 4339518881827685345}
   - component: {fileID: 2418329516458008727}
-  - component: {fileID: 7122886654315125733}
+  - component: {fileID: 349125426005479524}
   m_Layer: 10
   m_Name: VFX_Dust
   m_TagString: Untagged
@@ -4895,7 +4895,7 @@ ParticleSystemRenderer:
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
   m_MaskInteraction: 0
---- !u!114 &7122886654315125733
+--- !u!114 &349125426005479524
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -4904,7 +4904,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 709595390699826975}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 068a478bcc3f3ef498edf95aafdf0f86, type: 3}
+  m_Script: {fileID: 11500000, guid: aa19d98e75d084b49ae2aee2f6d35bfd, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::VfxEventProxy
-  particleManager: {fileID: 0}
+  m_EditorClassIdentifier: Assembly-CSharp::ParticleAutoDestroy
+  autoDestroyWhenFinished: 1

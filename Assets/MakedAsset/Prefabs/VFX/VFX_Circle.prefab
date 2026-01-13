@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 4230216069852169179}
   - component: {fileID: 1301124052506567237}
   - component: {fileID: 75948745681123290}
+  - component: {fileID: 5114577404786736741}
   m_Layer: 10
   m_Name: VFX_Circle
   m_TagString: Untagged
@@ -4894,3 +4895,16 @@ ParticleSystemRenderer:
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
   m_MaskInteraction: 0
+--- !u!114 &5114577404786736741
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1300095624725799379}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa19d98e75d084b49ae2aee2f6d35bfd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ParticleAutoDestroy
+  autoDestroyWhenFinished: 1

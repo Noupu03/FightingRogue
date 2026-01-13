@@ -4906,6 +4906,7 @@ GameObject:
   - component: {fileID: 4691951953743984368}
   - component: {fileID: 7554052760069537819}
   - component: {fileID: 8827052638867029906}
+  - component: {fileID: 6963615638791549175}
   m_Layer: 10
   m_Name: VFX_Grab
   m_TagString: Untagged
@@ -9790,3 +9791,16 @@ ParticleSystemRenderer:
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
   m_MaskInteraction: 0
+--- !u!114 &6963615638791549175
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4979269654542655846}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa19d98e75d084b49ae2aee2f6d35bfd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ParticleAutoDestroy
+  autoDestroyWhenFinished: 1

@@ -685,15 +685,16 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 		// NowAttack 복귀는 InputManager에 맡김(EnableControl -> NowAttack 코루틴)
 		if (p.transform != null)
 		{
-			InputManager im = p.transform.GetComponent<InputManager>();
-			if (im != null)
-			{
-				im.EnableControl();
-			}
-			else
-			{
-				if (p.animator != null) p.animator.SetBool("NowAttack", true);
-			}
+			if (p.animator != null) p.animator.SetTrigger("AttackEnded");
+			/*InputManager im = p.transform.GetComponent<InputManager>();
+            if (im != null)
+            {
+                im.EnableControl();
+            }
+            else
+            {
+                if (p.animator != null) p.animator.SetBool("NowAttack", true);
+            }*/
 		}
 
 		hitRoutineByPlayer[playerIndex] = null;
