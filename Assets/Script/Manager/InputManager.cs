@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+#nullable enable
+
 public class InputManager : MonoBehaviour
 {
     public PlayerStruct playerData;//플레이어 데이터
@@ -18,6 +20,10 @@ public class InputManager : MonoBehaviour
     private Animator animator;//애님 데이터
 
     private bool inputLocked = false; //송성현 : 상점 등에서 입력/스킬 잠금
+
+
+    private Skill? isNextSkill; //모션 버퍼
+    private int MoveTagHash = Animator.StringToHash("Move");
 
     private void Start()
     {
@@ -78,9 +84,25 @@ public class InputManager : MonoBehaviour
                 ActionSkill();
             }
         }
+        AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(0);
+        if ((stateInfo.tagHash != MoveTagHash) && (stateInfo.normalizedTime>=1.0f))
+        {
+            if (isNextSkill != null)
+            {
+                Debug.Log($"도시테!!!!!!!!!!!{isNextSkill.skillName}");
+                animator.Play(isNextSkill.skillName);
+                isNextSkill = null;
+            }
+            else
+            {
+                Debug.Log("!!!!!!!!!!!테시도");
+                animator.SetBool("NowAttack", false);
+                animator.SetTrigger("AttackEnded");
+            }
+
+        }
     }
 
-    //입력 감지 해제 합칠 수 있을수도?
     //입력 감지시 호출
     private void performInvoked(InputAction.CallbackContext context)
     {
@@ -103,7 +125,7 @@ public class InputManager : MonoBehaviour
         {
             nowState &= ~data;
         }
-        if (((animator.GetCurrentAnimatorStateInfo(0).IsName("Guard")) | (animator.GetCurrentAnimatorStateInfo(0).IsName("Crouch Guard")) & ((nowState & InputState.Shield)==0)))
+        if (((animator.GetCurrentAnimatorStateInfo(0).IsName("Guard")) | (animator.GetCurrentAnimatorStateInfo(0).IsName("Crouch Guard")) & ((nowState & InputState.Shield) == 0)))
         {
             EnableControl();
         }
@@ -133,9 +155,10 @@ public class InputManager : MonoBehaviour
     //animation clip 끝났을 때 호출
     public void EnableControl()
     {
-        animator.SetTrigger("AttackEnded");
-        StartCoroutine(NowAttack());
     }
+
+
+
     public void ActionSkill()
     {
         List<InputKey> bufferData = bufferkeys.ToList();
@@ -143,7 +166,7 @@ public class InputManager : MonoBehaviour
         Debug.Log(playerData);
 
         int direction = 0;
-  
+
         //모든 스킬들 탐색
         foreach (Skill Skill in playerData.unlockedSkills)
         {
@@ -166,7 +189,7 @@ public class InputManager : MonoBehaviour
                         {
                             case 0: //방향 기준 없으면 그대로 있으면 바꾸기
 
-                                if((bufferData[j].keyData&InputState.Right)!=0)
+                                if ((bufferData[j].keyData & InputState.Right) != 0)
                                 {
                                     direction = 1;
                                     goto case 1;
@@ -176,16 +199,16 @@ public class InputManager : MonoBehaviour
                                     direction = 2;
                                     goto case 2;
                                 }
-                                Debug.Log("NullDirect");
+                                //Debug.Log("NullDirect");
                                 break;
                             case 1: //우측 기준이면 가만히
-                                Debug.Log("RightDirect");
+                                //Debug.Log("RightDirect");
                                 break;
                             case 2:
-                                changeState = changeState & ~(InputState.Right| InputState.Left);
+                                changeState = changeState & ~(InputState.Right | InputState.Left);
                                 changeState = (bufferData[j].keyData & InputState.Right) != 0 ? changeState | InputState.Left : changeState;
                                 changeState = (bufferData[j].keyData & InputState.Left) != 0 ? changeState | InputState.Right : changeState;
-                                Debug.Log("LeftDirect");
+                                //Debug.Log("LeftDirect");
                                 break;
 
 
@@ -203,20 +226,23 @@ public class InputManager : MonoBehaviour
                     }
                     if (found)
                     {
-                        //나중에 트리거로 발동시키기 의도
-                        Debug.Log("ActionSkill");
-                        animator.CrossFade(Skill.skillName, 0.1f);
-                        Debug.Log($"스킬이름{Skill.skillName}");
+                        if (animator.GetCurrentAnimatorStateInfo(0).tagHash == MoveTagHash)
+                        {
+                            animator.CrossFade(Skill.skillName, 0.1f);
+                        }
+                        else
+                        {
+                            if (isNextSkill == null)
+                            {
+                                isNextSkill = Skill;
+                                Debug.Log($"isNextSkill에 {Skill.name}을 저장했습니다.");
+                            }
+                        }
                         return;
                     }
                 }
             }
         }
-    }
-    IEnumerator NowAttack()//공격 끝날때
-    {
-        yield return new WaitForFixedUpdate();
-        animator.SetBool("NowAttack", false);
     }
 
     public void SetInputLock(bool locked)//송성현:상점락
