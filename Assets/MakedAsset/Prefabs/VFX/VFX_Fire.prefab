@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 2185718977562669052}
   - component: {fileID: 1787525015171342614}
   - component: {fileID: 5766090850671520599}
+  - component: {fileID: 8941182702974977868}
   m_Layer: 0
   m_Name: VFX_Fire
   m_TagString: Untagged
@@ -4959,6 +4960,18 @@ TrailRenderer:
   m_Autodestruct: 0
   m_Emitting: 1
   m_ApplyActiveColorSpace: 1
+--- !u!114 &8941182702974977868
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 423094702422873081}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa19d98e75d084b49ae2aee2f6d35bfd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ParticleAutoDestroy
 --- !u!1 &7193844907220579421
 GameObject:
   m_ObjectHideFlags: 0

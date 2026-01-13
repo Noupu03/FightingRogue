@@ -1712,6 +1712,7 @@ GameObject:
   - component: {fileID: 1110132406221692152}
   - component: {fileID: 7446693206079532397}
   - component: {fileID: 6752291636802734947}
+  - component: {fileID: 6352455545508451465}
   m_Layer: 0
   m_Name: Stickman
   m_TagString: Untagged
@@ -2100,6 +2101,19 @@ MonoBehaviour:
   nowState: 0
   timingContol: 0
   actionDelay: 0
+--- !u!114 &6352455545508451465
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7122583484222597031}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 068a478bcc3f3ef498edf95aafdf0f86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VfxEventProxy
+  particleManager: {fileID: 0}
 --- !u!1 &7676273193721547542
 GameObject:
   m_ObjectHideFlags: 0

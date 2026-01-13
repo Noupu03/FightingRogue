@@ -1411,6 +1411,7 @@ GameObject:
   m_Component:
   - component: {fileID: 718360186}
   - component: {fileID: 718360185}
+  - component: {fileID: 718360187}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -1459,6 +1460,50 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &718360187
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 718360184}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 095351a1558826e499e68b992aae16ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ParticleManager
+  VFXData:
+  - key: None
+    prefab: {fileID: 0}
+    isLoop: 0
+  - key: Burst
+    prefab: {fileID: 477071781210785037, guid: c8eef4b7296e39b49bb84052cf51aea5, type: 3}
+    isLoop: 0
+  - key: Cricle
+    prefab: {fileID: 1300095624725799379, guid: 71c8e84c78543ab428064acb9a71ed1c, type: 3}
+    isLoop: 0
+  - key: Dust
+    prefab: {fileID: 709595390699826975, guid: 6a67b1a4b6d13fa418efc9c64f59e1ff, type: 3}
+    isLoop: 0
+  - key: Electric
+    prefab: {fileID: 6069168730016256497, guid: 5ab4475336d764f4d8cc94b82f6279e6, type: 3}
+    isLoop: 0
+  - key: Fire
+    prefab: {fileID: 423094702422873081, guid: 944349ad8919a474eadb17e9d00b47ae, type: 3}
+    isLoop: 0
+  - key: Grab
+    prefab: {fileID: 4979269654542655846, guid: b97527955fbc7aa41913e7cefa8985e4, type: 3}
+    isLoop: 0
+  - key: Guard
+    prefab: {fileID: 7321450818882161908, guid: ee6a29371d9af9843b223ff9cecd0e40, type: 3}
+    isLoop: 0
+  - key: Hadouken
+    prefab: {fileID: 8859051016582553573, guid: 7c9ef6f8909258447a6d4a73ca856883, type: 3}
+    isLoop: 0
+  - key: HitSpark
+    prefab: {fileID: 5487624821711001811, guid: fedef6f4aa017224bbbbdd9ba1f4f974, type: 3}
+    isLoop: 0
+  PlayerPosition: []
 --- !u!1 &730179272
 GameObject:
   m_ObjectHideFlags: 0
