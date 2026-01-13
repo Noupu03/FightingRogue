@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 5758418449434475423}
   - component: {fileID: 8169842065712129837}
   - component: {fileID: 3043817717954806477}
-  m_Layer: 0
+  m_Layer: 10
   m_Name: VFX_HitSpark
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4907,7 +4907,7 @@ GameObject:
   - component: {fileID: 6992926739570389825}
   - component: {fileID: 616200569366773566}
   - component: {fileID: 1199446607917794683}
-  m_Layer: 0
+  m_Layer: 10
   m_Name: VFX_HitSparkParticle
   m_TagString: Untagged
   m_Icon: {fileID: 0}

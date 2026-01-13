@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 4570778699734237995}
   - component: {fileID: 6422456745034559960}
   - component: {fileID: 6359778291866021875}
-  m_Layer: 0
+  m_Layer: 10
   m_Name: VFX_GrabParticle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4906,7 +4906,7 @@ GameObject:
   - component: {fileID: 4691951953743984368}
   - component: {fileID: 7554052760069537819}
   - component: {fileID: 8827052638867029906}
-  m_Layer: 0
+  m_Layer: 10
   m_Name: VFX_Grab
   m_TagString: Untagged
   m_Icon: {fileID: 0}

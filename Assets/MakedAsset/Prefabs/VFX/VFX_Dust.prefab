@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 8126428840102079244}
   - component: {fileID: 4339518881827685345}
   - component: {fileID: 2418329516458008727}
-  m_Layer: 0
+  m_Layer: 10
   m_Name: VFX_Dust
   m_TagString: Untagged
   m_Icon: {fileID: 0}

@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 1013545321455538381}
   - component: {fileID: 761983634565870988}
   - component: {fileID: 2187915256288324075}
-  m_Layer: 0
+  m_Layer: 10
   m_Name: VFX_HadoukenParticle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4849,7 +4849,7 @@ GameObject:
   - component: {fileID: 4704330372885060736}
   - component: {fileID: 6230340143513509139}
   - component: {fileID: 3769610309766183383}
-  m_Layer: 0
+  m_Layer: 10
   m_Name: VFX_Hadouken
   m_TagString: Untagged
   m_Icon: {fileID: 0}

@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 8459807363386995875}
   - component: {fileID: 7761713516853494727}
   - component: {fileID: 3702338497855057052}
-  m_Layer: 0
+  m_Layer: 10
   m_Name: VFX_Burst
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4908,7 +4908,7 @@ GameObject:
   - component: {fileID: 6415800743211275513}
   - component: {fileID: 8219075297849775189}
   - component: {fileID: 4835952913500404043}
-  m_Layer: 0
+  m_Layer: 10
   m_Name: VFX_BurstPulse
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9918,7 +9918,7 @@ GameObject:
   - component: {fileID: 3894086155751410577}
   - component: {fileID: 1066401088780275298}
   - component: {fileID: 444535850493514903}
-  m_Layer: 0
+  m_Layer: 10
   m_Name: VFX_BurstParticle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
