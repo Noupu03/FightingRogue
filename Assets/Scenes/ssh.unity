@@ -1485,7 +1485,7 @@ MonoBehaviour:
     isLoop: 0
   - key: Dust
     prefab: {fileID: 709595390699826975, guid: 6a67b1a4b6d13fa418efc9c64f59e1ff, type: 3}
-    isLoop: 0
+    isLoop: 1
   - key: Electric
     prefab: {fileID: 6069168730016256497, guid: 5ab4475336d764f4d8cc94b82f6279e6, type: 3}
     isLoop: 0

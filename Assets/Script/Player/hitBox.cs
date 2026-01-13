@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 public class hitBox : MonoBehaviour
 {
@@ -34,6 +35,13 @@ public class hitBox : MonoBehaviour
     [SerializeField] public float KnockDownYscale = 0.5f;
     [SerializeField] public float KnockDownXscale = 1f;
 
+    // ===== HitSpark 스팸 방지(너무 짧은 시간 중복 방지) =====
+    [Header("HitSpark 최소 간격(초)")]
+    [SerializeField] private float hitSparkMinInterval = 0.02f;
+
+    // attacker-victim 쌍별로 마지막 스폰 시간을 기록(겹침 상태에서 같은 프레임 중복 방지)
+    private static readonly Dictionary<int, float> lastSparkTimeByPair = new Dictionary<int, float>();
+
     void OnEnable()
     {
         boxCollider = GetComponent<BoxCollider2D>();
@@ -60,8 +68,44 @@ public class hitBox : MonoBehaviour
         // 같은 플레이어를 때리는 경우(자기 히트박스 충돌 등) 방지
         if (attackerIndex == victimIndex) return;
 
+        // ===== HitSpark: 충돌 위치에 1회성 이펙트 재생 =====
+        TrySpawnHitSpark(attackerIndex, victimIndex, other);
+
         // 나머지 로직은 전부 PlayerManager로 위임
         playerManager.HandleHitboxCollision(this, victimIndex, attackerIndex, transform.position.x);
+    }
+
+    private void TrySpawnHitSpark(int attackerIndex, int victimIndex, Collider2D hurtCollider)//이거 하나만 일단 여기에 넣어둠..
+    {
+        ParticleManager particleManager = FindAnyObjectByType<ParticleManager>();
+        if (particleManager == null) return;
+
+        if (boxCollider == null) boxCollider = GetComponent<BoxCollider2D>();
+        if (boxCollider == null) return;
+        if (hurtCollider == null) return;
+
+        // attacker-victim 쌍 키 생성(0~1 두명만이라면 간단히 2비트로도 충분)
+        int pairKey = (attackerIndex << 8) | (victimIndex & 0xFF);
+
+        float now = Time.time;
+        if (lastSparkTimeByPair.TryGetValue(pairKey, out float lastTime))
+        {
+            if (now - lastTime < hitSparkMinInterval)
+                return;
+        }
+
+        lastSparkTimeByPair[pairKey] = now;
+
+        string attackerWho = (attackerIndex == 0) ? "P1" : "P2";
+
+        // 공격 콜라이더(boxCollider)와 피격 콜라이더(hurtCollider)의 근접점으로 스폰
+        particleManager.PlayAtCollision(
+            attackerWho,
+            ParticleManager.VfxId.HitSpark,
+            boxCollider,
+            hurtCollider,
+            0f
+        );
     }
 
     // ===== Player Index Helper =====
@@ -72,3 +116,4 @@ public class hitBox : MonoBehaviour
         return -1;
     }
 }
+
