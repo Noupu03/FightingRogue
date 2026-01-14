@@ -1299,7 +1299,7 @@ MonoBehaviour:
   maxRiseSpeed: 60
   riseDamping: 20
   maxJumpHoldTime: 2
-  fastFallForce: 0
+  fastFallForce: 35
 --- !u!114 &666414109
 MonoBehaviour:
   m_ObjectHideFlags: 0
