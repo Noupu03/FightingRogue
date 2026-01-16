@@ -28,7 +28,9 @@ public class ParticleManager : MonoBehaviour
         Guard = 7,
         Hadouken = 8,
         HitSpark = 9,
-        Impact=10,
+        FireOra = 10,
+        DarkTrail = 11,
+        Impact=12,
     }
 
     public enum VfxSocket//스틱맨 자식 부위에 쓸 소켓 ID

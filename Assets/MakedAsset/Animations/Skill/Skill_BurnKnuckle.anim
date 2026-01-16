@@ -13447,17 +13447,17 @@ AnimationClip:
     floatParameter: 0
     intParameter: 780
     messageOptions: 0
+  - time: 0.36666667
+    functionName: VFX_StopOnSocket_Packed
+    data: 
+    objectReferenceParameter: {fileID: 0}
+    floatParameter: 0
+    intParameter: 780
+    messageOptions: 0
   - time: 0.75
     functionName: EnableControl
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
-    messageOptions: 0
-  - time: 0.75
-    functionName: VFX_StopOnSocket_Packed
-    data: 
-    objectReferenceParameter: {fileID: 0}
-    floatParameter: 0
-    intParameter: 780
     messageOptions: 0

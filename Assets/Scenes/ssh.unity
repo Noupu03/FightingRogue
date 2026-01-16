@@ -1294,6 +1294,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b8cf4c3ed78e6e74fb6f6db2b7bc2752, type: 2}
   - {fileID: 11400000, guid: 1323a4b1664ef2348ab31150b80bd9d0, type: 2}
   - {fileID: 11400000, guid: 3f0b88d21959bfe4ba7627a90ef0acbe, type: 2}
+  - {fileID: 11400000, guid: d1b22bf46f5b2f246acbd6aa47a93a42, type: 2}
   moveSpeed: 10
   jumpStartForce: 20
   jumpHoldForce: 35
@@ -1507,6 +1508,12 @@ MonoBehaviour:
     isLoop: 0
   - key: HitSpark
     prefab: {fileID: 5487624821711001811, guid: fedef6f4aa017224bbbbdd9ba1f4f974, type: 3}
+    isLoop: 0
+  - key: FireOra
+    prefab: {fileID: 3680862677182627043, guid: 99e5cb9c510c32b438645f78ee85488e, type: 3}
+    isLoop: 0
+  - key: DarkTrail
+    prefab: {fileID: 408549943643183171, guid: 0e81c45c0592c424781b834bf6fe3ae9, type: 3}
     isLoop: 0
   - key: Impact
     prefab: {fileID: 4969532434816450903, guid: 0d8c10befcf0fdb458b5b3f47c8b5cf1, type: 3}
