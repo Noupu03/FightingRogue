@@ -1508,6 +1508,9 @@ MonoBehaviour:
   - key: HitSpark
     prefab: {fileID: 5487624821711001811, guid: fedef6f4aa017224bbbbdd9ba1f4f974, type: 3}
     isLoop: 0
+  - key: Impact
+    prefab: {fileID: 4969532434816450903, guid: 0d8c10befcf0fdb458b5b3f47c8b5cf1, type: 3}
+    isLoop: 0
   PlayerPosition: []
 --- !u!1 &730179272
 GameObject:

@@ -28,6 +28,7 @@ public class ParticleManager : MonoBehaviour
         Guard = 7,
         Hadouken = 8,
         HitSpark = 9,
+        Impact=10,
     }
 
     public enum VfxSocket//스틱맨 자식 부위에 쓸 소켓 ID
@@ -190,11 +191,14 @@ public class ParticleManager : MonoBehaviour
         GameObject prefab = FindPrefab(vfxKey);
         if (prefab == null) return; // 없으면 아무것도 안 함
 
-        // 월드 공간에 바로 생성
         GameObject go = Instantiate(prefab, worldPos, worldRot);
+
+        // ===== 방향 적용(플레이어 플립 연동) =====
+        ApplyFacingToVfxInstance(who, go);
 
         // 파티클이 스스로 "다 꺼지면 Destroy"하도록 스크립트 보장
         ParticleAutoDestroy auto = EnsureAutoDestroy(go);
+
 
         // 이 VFX를 나중에 Stop 해야 하는 경우만 추적
         // (히트 스파크 같은 1회성은 굳이 추적 안 함)
@@ -211,12 +215,12 @@ public class ParticleManager : MonoBehaviour
     /// 특정 플레이어의 특정 소켓(본)에 VFX를 붙여서 생성한다.
     /// (Fire, Electric, Grab, 손/발 트레일 등)
     private void PlayOnSocket_Internal(
-        string who,                 // 플레이어 이름(P1, P2)
-        string vfxKey,              // VFX 이름
-        string socketPath,           // "Target/LeftFootTarget" 같은 경로
-        Vector3 localPos,            // 소켓 기준 로컬 위치
-        Quaternion localRot          // 소켓 기준 로컬 회전
-    )
+    string who,                 // 플레이어 이름(P1, P2)
+    string vfxKey,              // VFX 이름
+    string socketPath,           // "Target/LeftFootTarget" 같은 경로
+    Vector3 localPos,            // 소켓 기준 로컬 위치
+    Quaternion localRot          // 소켓 기준 로컬 회전
+)
     {
         // 프리팹 찾기
         GameObject prefab = FindPrefab(vfxKey);
@@ -234,15 +238,19 @@ public class ParticleManager : MonoBehaviour
 
         if (socket == null) return;
 
-        // 소켓의 자식으로 VFX 생성
         GameObject child = Instantiate(prefab, socket);
 
         // 소켓 기준 위치/회전 적용
         child.transform.localPosition = localPos;
         child.transform.localRotation = localRot;
 
+        // ===== 방향 적용(플레이어 플립 연동) =====
+        // 소켓 밑에 붙는 VFX도 동일하게 처리
+        ApplyFacingToVfxInstance(who, child);
+
         // 자동 종료 스크립트 보장
         ParticleAutoDestroy auto = EnsureAutoDestroy(child);
+
 
         // 이 VFX는 "상태형"일 가능성이 높으므로 무조건 추적
         VfxKey key = new VfxKey(who, vfxKey, socketPath ?? "");
@@ -322,6 +330,49 @@ public class ParticleManager : MonoBehaviour
         // 딕셔너리에서 키 제거
         spawned.Remove(key);
     }
+    // ===== 방향 처리(플레이어 플립 연동) =====
+    // 플레이어 루트(localScale.x) 부호를 보고 좌/우 판정
+    private bool IsFacingLeft(string who)
+    {
+        Transform root = FindPlayerRoot(who);
+        if (root == null) return false;
+
+        return root.localScale.x < 0f;
+    }
+
+    // 월드/로컬 스폰된 VFX 인스턴스에 "방향"을 적용
+    // 1) 회전(Y 180) : emitter 방향까지 뒤집기 목적
+    // 2) ParticleSystemRenderer.flip : simulation space 섞여 있어도 렌더만 안전하게 미러링
+    private void ApplyFacingToVfxInstance(string who, GameObject go)
+    {
+        if (go == null) return;
+
+        bool facingLeft = IsFacingLeft(who);
+
+        // (A) 렌더링 뒤집기: 시뮬레이션과 무관, 가장 안전
+        ParticleSystemRenderer[] renderers = go.GetComponentsInChildren<ParticleSystemRenderer>(true);
+        for (int i = 0; i < renderers.Length; i++)
+        {
+            if (renderers[i] == null) continue;
+
+            // flip: (1,0,0) 이면 X 미러링
+            renderers[i].flip = facingLeft ? new Vector3(1f, 0f, 0f) : Vector3.zero;
+        }
+
+        // (B) 트랜스폼 회전: 방향성(발사/분사)을 바꿔야 하는 VFX용
+        // 주의: 이미 원하는 worldRot/localRot이 들어온 상태라면 "추가로" Y만 뒤집는다.
+        if (facingLeft)
+        {
+            Vector3 flipVector = new Vector3(-1, 1, 1);
+            go.transform.localScale = flipVector;
+
+            for (int i = 0; i < go.transform.childCount; i++)
+            {
+                go.transform.transform.transform.transform.transform.transform.GetChild(i).localScale = flipVector;
+            }
+        }
+    }
+
     #endregion
 
     #region 기타 기능
@@ -405,5 +456,35 @@ public class ParticleManager : MonoBehaviour
             this.slot = slot ?? "";
         }
     }
-	#endregion
+    // ======================
+    // Facing Helpers
+    // ======================
+
+    // 플레이어 방향(로컬스케일 x 부호) 가져오기
+    private float GetFacingSign(Transform playerRoot)
+    {
+        if (playerRoot == null) return 1f;
+
+        float x = playerRoot.localScale.x;
+        if (x == 0f) return 1f;
+
+        return Mathf.Sign(x);
+    }
+
+    // target의 localScale.x를 "플레이어 방향 sign"에 맞춰 강제
+    // prefab이 이미 음수 스케일을 갖고 있어도, 절댓값 기준으로 재정렬해서 안정적으로 맞춘다.
+    private void ApplyFacingToTransform(Transform target, float facingSign)
+    {
+        if (target == null) return;
+
+        Vector3 s = target.localScale;
+        float absX = Mathf.Abs(s.x);
+
+        if (absX <= 0f)
+            absX = 1f;
+
+        s.x = absX * (facingSign >= 0f ? 1f : -1f);
+        target.localScale = s;
+    }
+    #endregion
 }
