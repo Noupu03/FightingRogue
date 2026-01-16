@@ -2088,6 +2088,15 @@ MonoBehaviour:
       m_Interactions: 
       m_SingletonActionBindings: []
       m_Flags: 0
+    burst:
+      m_Name: 
+      m_Type: 0
+      m_ExpectedControlType: 
+      m_Id: e06297d9-f106-4cde-bc26-5e8e407ef51a
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
     isGrounded: 0
     isJumping: 0
     isHiting: 0
