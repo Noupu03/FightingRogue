@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -24,6 +25,7 @@ public class InputManager : MonoBehaviour
 
     private Skill? isNextSkill; //모션 버퍼
     private int MoveTagHash = Animator.StringToHash("Move");
+    private int GuardTagHash = Animator.StringToHash("Guard");
 
     private void Start()
     {
@@ -85,7 +87,7 @@ public class InputManager : MonoBehaviour
             }
         }
         AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(0);
-        if ((stateInfo.tagHash != MoveTagHash) && (stateInfo.normalizedTime>=1.0f))
+        if ((stateInfo.tagHash != GuardTagHash) && (stateInfo.tagHash != MoveTagHash) && (stateInfo.normalizedTime>=1.0f))
         {
             if (isNextSkill != null)
             {
@@ -99,8 +101,8 @@ public class InputManager : MonoBehaviour
                 animator.SetBool("NowAttack", false);
                 animator.SetTrigger("AttackEnded");
             }
-
         }
+        EnableControl();
     }
 
     //입력 감지시 호출
@@ -125,11 +127,6 @@ public class InputManager : MonoBehaviour
         {
             nowState &= ~data;
         }
-        if (((animator.GetCurrentAnimatorStateInfo(0).IsName("Guard")) | (animator.GetCurrentAnimatorStateInfo(0).IsName("Crouch Guard")) & ((nowState & InputState.Shield) == 0)))
-        {
-            EnableControl();
-        }
-
         BufferClear(timingContol);
         bufferkeys.AddData(new InputKey(nowState, timingContol));
         Debug.Log($"입력 감지됨! 액션 이름: {nowState},{timingContol}");
@@ -153,8 +150,14 @@ public class InputManager : MonoBehaviour
 
 
     //animation clip 끝났을 때 호출
-    public void EnableControl()
+    public void EnableControl() //원래 모든 애니메이션 종료지점에 있었는데 가드 해제시에만 호출되도록 되어버린 흔적기관
     {
+        AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(0);
+        if ((stateInfo.tagHash == GuardTagHash) & ((nowState & InputState.Shield) == 0))
+        {
+            animator.SetBool("NowAttack", false);
+            animator.SetTrigger("AttackEnded");
+        }
     }
 
 
