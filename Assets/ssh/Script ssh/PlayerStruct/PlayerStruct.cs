@@ -29,6 +29,7 @@ public struct PlayerStruct
     public InputAction shield;
     public InputAction strongAttack;
     public InputAction ultimate;
+    public InputAction burst;
 
     // State
     public bool isGrounded;

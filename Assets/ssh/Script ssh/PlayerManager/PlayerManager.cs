@@ -153,6 +153,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 			shield = map.FindAction("Shield"),
 			strongAttack = map.FindAction("StrongAttack"),
 			ultimate = map.FindAction("Ultimate"),
+			burst = map.FindAction("Burst"),
 
 			Hp = 1000f,
 			cost = 0,
