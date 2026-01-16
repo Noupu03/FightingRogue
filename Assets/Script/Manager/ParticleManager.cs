@@ -80,6 +80,10 @@ public class ParticleManager : MonoBehaviour
 	private readonly Dictionary<VfxKey, List<ParticleAutoDestroy>> spawned = new Dictionary<VfxKey, List<ParticleAutoDestroy>>();
     #endregion
 
+    // who(문자열)로 루트를 빠르게 찾기 위한 캐시
+    private readonly Dictionary<string, Transform> whoToRoot = new Dictionary<string, Transform>();
+
+
     #region 유니티 라이프사이클
     private void Start()
     {
@@ -169,6 +173,35 @@ public class ParticleManager : MonoBehaviour
             spawned.Remove(keys[i]);
         }
     }
+
+    // ======================
+    // Public API (Register)
+    // ======================
+
+    // 상점 미리보기 스틱맨 같은 "씬에 따로 있는 대상"도 who로 찾게 등록
+    public void RegisterWhoRoot(string who, Transform root)
+    {
+        if (string.IsNullOrEmpty(who)) return;
+        if (root == null) return;
+
+        whoToRoot[who] = root;
+    }
+
+    // 필요하면 등록 해제도 제공
+    public void UnregisterWhoRoot(string who, Transform root = null)
+    {
+        if (string.IsNullOrEmpty(who)) return;
+
+        if (root == null)
+        {
+            whoToRoot.Remove(who);
+            return;
+        }
+
+        if (whoToRoot.TryGetValue(who, out Transform current) && current == root)
+            whoToRoot.Remove(who);
+    }
+
     #endregion
 
     #region 내부
@@ -394,19 +427,40 @@ public class ParticleManager : MonoBehaviour
         }
         return null;
     }
-
+    /// PlayerPosition 리스트에서 플레이어 루트 Transform 찾기
     /// PlayerPosition 리스트에서 플레이어 루트 Transform 찾기
     private Transform FindPlayerRoot(string who)
     {
-        if (PlayerPosition == null) return null;
+        if (string.IsNullOrEmpty(who)) return null;
 
-        for (int i = 0; i < PlayerPosition.Count; i++)
+        // 1) 등록 캐시 우선
+        if (whoToRoot.TryGetValue(who, out Transform cached) && cached != null)
+            return cached;
+
+        // 2) 기존 리스트 탐색(P1/P2)
+        if (PlayerPosition != null)
         {
-            if (PlayerPosition[i] != null && PlayerPosition[i].name == who)
-                return PlayerPosition[i];
+            for (int i = 0; i < PlayerPosition.Count; i++)
+            {
+                if (PlayerPosition[i] != null && PlayerPosition[i].name == who)
+                    return PlayerPosition[i];
+            }
         }
+
+        // 3) 폴백: 씬에서 이름으로 찾기(Preview용)
+        // 등록이 누락돼도 "Preview" 오브젝트가 씬에 있으면 잡히게 한다.
+        GameObject go = GameObject.Find(who);
+        if (go != null)
+        {
+            Transform t = go.transform;
+            whoToRoot[who] = t; // 찾았으면 캐시에 넣기
+            return t;
+        }
+
         return null;
     }
+
+
 
     /// GameObject에 ParticleAutoDestroy가 없으면 추가
     private ParticleAutoDestroy EnsureAutoDestroy(GameObject go)

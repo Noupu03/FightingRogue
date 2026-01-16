@@ -136,7 +136,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 			}
 		}
 
-		return new PlayerStruct
+		PlayerStruct p = new PlayerStruct
 		{
 			//kubonhun added
 			name = actionMapName,
@@ -173,9 +173,14 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 			hurtBoxes = hurtList.ToArray(),
 
 			unlockedSkills = (DefaultSkills == null)
-				? new List<Skill>()
-				: new List<Skill>(DefaultSkills) //기본 스킬 제외 처음엔 비어 있음
+		? new List<Skill>()
+		: new List<Skill>(DefaultSkills) //기본 스킬 제외 처음엔 비어 있음
 		};
+
+		// 추가: 시작 시에도 기본 스킬 포함해서 정렬
+		SortUnlockedSkillsByCommandLength(ref p);
+
+		return p;
 	}
 
 	#endregion

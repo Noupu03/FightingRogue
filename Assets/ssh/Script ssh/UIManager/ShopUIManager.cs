@@ -38,6 +38,12 @@ public class ShopUIManager : MonoBehaviour//상점 UI 관련 전반
     [Header("Refs")]
     [SerializeField] private SkillManager skillManager;
 
+    // 추가: 프리뷰 VFX를 위해 ParticleManager 참조
+    [SerializeField] private ParticleManager particleManager;
+
+    // 추가: Preview who 별칭
+    private const string WHO_PREVIEW = "Preview";
+
     private readonly List<Button> spawnedButtons = new List<Button>();
     private readonly Dictionary<Button, float> lastClickTime = new Dictionary<Button, float>();
 
@@ -57,6 +63,22 @@ public class ShopUIManager : MonoBehaviour//상점 UI 관련 전반
         ownerIndex = loserIndex;
         ownerCost = cost;
         onOkRequested = okRequested;
+
+        // 추가: Preview 스틱맨 루트 등록
+        // previewRoot 전체를 루트로 써도 되고(소켓 경로가 previewRoot 아래에 있으면),
+        // stickmanAnimator.transform.root 또는 stickmanAnimator.transform을 써도 됨.
+        if (particleManager != null)
+        {
+            Transform previewWhoRoot = null;
+
+            if (stickmanAnimator != null)
+                previewWhoRoot = stickmanAnimator.transform;   // 스틱맨 본들이 이 밑에 있다면 이게 제일 정확
+            else if (previewRoot != null)
+                previewWhoRoot = previewRoot.transform;
+
+            if (previewWhoRoot != null)
+                particleManager.RegisterWhoRoot(WHO_PREVIEW, previewWhoRoot);
+        }
 
         if (shopPanel != null) shopPanel.SetActive(true);
         if (GamePanel != null) GamePanel.SetActive(false);
@@ -228,11 +250,19 @@ public class ShopUIManager : MonoBehaviour//상점 UI 관련 전반
     private void OnDisable()//프리뷰 예외처리들
     {
         StopClipPreview();
+
+        // 추가: Preview who 등록 해제
+        if (particleManager != null)
+            particleManager.UnregisterWhoRoot(WHO_PREVIEW);
     }
 
     private void OnDestroy()//프리뷰 예외처리들
     {
         StopClipPreview();
+
+        // 추가: Preview who 등록 해제
+        if (particleManager != null)
+            particleManager.UnregisterWhoRoot(WHO_PREVIEW);
     }
 
     // ================= Utils =================
