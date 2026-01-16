@@ -186,6 +186,10 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 	void UpdatePlayer(ref PlayerStruct p)//플러이어 갱신.(Update)
 	{
 		float xInput = 0f;
+		bool downHeld = p.down.IsPressed();
+
+		bool isCrouching = p.isControlAble && p.isGrounded && downHeld;
+		p.animator.SetBool("IsCrouch", isCrouching);
 		if (!(p.animator.GetBool("NowAttack")) | !(p.animator.GetBool("IsGrounded")))//공격중 정지용, 점프 중에는 정지 해제
 		{
 			// IsControl(현재 구조에서 조작 가능 여부 애니 파라미터)
@@ -196,7 +200,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 			{
 				p.animator.SetFloat("MoveX", 0f);
 				p.animator.SetFloat("AbsMoveX", 0f);
-				p.animator.SetBool("IsCrouch", false);
+				//p.animator.SetBool("IsCrouch", false);
 				p.animator.SetBool("IsGrounded", p.isGrounded);
 				return;
 			}
@@ -208,7 +212,6 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 
 			// ===== 수직 입력 =====
 			bool upHeld = p.up.IsPressed();
-			bool downHeld = p.down.IsPressed();
 
 			bool jumpPressed = p.jump.WasPressedThisFrame();
 			bool jumpHeld = p.jump.IsPressed();
@@ -216,8 +219,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 			// ===== Crouch(앉기) =====
 			// 조건: isControlAble==true 이면서, 지상에서, 아래키 홀드 중일 때만 진입/유지
 			// 점프/공격은 가능해야 하므로 입력은 막지 않고, 이동만 막는다
-			bool isCrouching = p.isControlAble && p.isGrounded && downHeld;
-			p.animator.SetBool("IsCrouch", isCrouching);
+
 
 			// ===== 이동 적용 =====
 			// 앉은 상태에서는 좌우 이동만 막힘(점프/공격 입력은 그대로)
@@ -273,6 +275,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 			}
 			p.wasGrounded = p.isGrounded;
 		}
+
 		// 앉은 상태에서 "바라보는 방향"은 바뀌어야 함
 		// 이동은 막았더라도 입력(xInput)이 있으면 플립은 수행
 		//공격중 플립을 막기 위해 루프에서 뺴둠
@@ -581,7 +584,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 
 	// ===== KnockDown Params =====
 	private const int COMBO_KNOCKDOWN_THRESHOLD = 100;
-	private const float KD_HIT_SHOW_TIME = 1f; // "피격(Hit) 출력(1f) 후 즉시 KnockDown"
+	private const float KD_HIT_SHOW_TIME = 0f; // "피격(Hit) 출력(1f) 후 즉시 KnockDown"
 
 	// 넉다운 공격(forceKnockDownSkill=true)일 때는 "기존스킬처럼 hit(경직) 재생 후 넉다운"
 	public void RequestHit(int playerIndex, int hitStiffness, float hitSlip, float attackerX, bool forceKnockDownSkill, float knockDownXscale, float knockDownYscale)
