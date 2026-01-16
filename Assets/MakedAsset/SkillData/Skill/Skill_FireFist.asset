@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 164bb46b93c57064daa61fb0df744343, type: 3}
+  m_Name: Skill_FireFist
+  m_EditorClassIdentifier: Assembly-CSharp::Skill
+  skillName: Skill_FireFist
+  lastAnime:
+  - Idle
+  - Run
+  command:
+  - keyData: 2
+    timeData: 3
+  - keyData: 10
+    timeData: 3
+  - keyData: 8
+    timeData: 3
+  - keyData: 16
+    timeData: 7
+  anim: {fileID: 7400000, guid: f629a9f971ff3dd49a66def4b7b11397, type: 2}
+  skillCost: 0

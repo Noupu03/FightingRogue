@@ -10,20 +10,19 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 164bb46b93c57064daa61fb0df744343, type: 3}
-  m_Name: Skill_BurnKnucle
+  m_Name: Skill_FireFist 2
   m_EditorClassIdentifier: Assembly-CSharp::Skill
-  skillName: Skill_BurnKnuckle
+  skillName: Skill_FireFist 2
   lastAnime:
-  - Idle
-  - Run
+  - Skill_FireFist
   command:
-  - keyData: 8
+  - keyData: 2
+    timeData: 3
+  - keyData: 10
     timeData: 3
   - keyData: 8
     timeData: 3
-  - keyData: 8
-    timeData: 3
-  - keyData: 128
+  - keyData: 16
     timeData: 7
-  anim: {fileID: 7400000, guid: 048652861ad5fa3478c2f0c0263c75c6, type: 2}
+  anim: {fileID: 7400000, guid: bf08a8a5d83314548a4a95efa539a154, type: 2}
   skillCost: 0
