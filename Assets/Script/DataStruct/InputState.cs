@@ -12,6 +12,6 @@ public enum InputState
     Jump = 1 << 5,//32
     Shield = 1 << 6,//64
     StrongAttack = 1 << 7,//128
-    Ultimate = 1 << 8//256
-        //
+    Ultimate = 1 << 8,//256
+    Burst =1 <<9//512
 }
