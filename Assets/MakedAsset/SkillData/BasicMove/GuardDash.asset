@@ -15,11 +15,10 @@ MonoBehaviour:
   skillName: GuardDash
   lastAnime:
   - Guard
-  - Run
+  - Crouch_Guard
+  - ' Idle'
   command:
   - keyData: 72
-    timeData: 1
-  - keyData: 68
     timeData: 1
   anim: {fileID: 7400000, guid: 327d3d9e4c1f8a142af04f7cbb732158, type: 2}
   skillCost: 0
