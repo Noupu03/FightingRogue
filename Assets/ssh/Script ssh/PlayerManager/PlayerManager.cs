@@ -1133,7 +1133,6 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 	}
 
 	// 중복 비교용: "원소 단위"로 완전히 같은지
-	// 동시타(Down+Right)는 분해하지 않으므로 keyData가 그대로 비교됨
 	private bool CommandEquals(List<InputKey> a, List<InputKey> b)
 	{
 		if (a == null && b == null) return true;
@@ -1220,7 +1219,6 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 				continue;
 
 			// 언락되어 있어야만 후보
-			// (이미 unlockedSkills 안에 있으므로 충족)
 
 			if (!TryBuildReducedCommand(s.command, out var reduced))
 				continue;
@@ -1235,7 +1233,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 		return result;
 	}
 
-	// 실제 적용: ScriptableObject.Instantiate로 클론을 만들고 unlockedSkills의 항목을 교체
+	// 실제 적용부분: ScriptableObject.Instantiate로 클론을 만들고 unlockedSkills의 항목을 교체
 	public bool ApplyReduceCommand(int playerIndex, Skill targetSkill)
 	{
 		if (!IsValidIndex(playerIndex)) return false;
