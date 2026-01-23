@@ -284,19 +284,19 @@ AnimatorStateMachine:
     m_Position: {x: 900, y: 600, z: 0}
   - serializedVersion: 1
     m_State: {fileID: 8094240198802982223}
-    m_Position: {x: 900, y: 650, z: 0}
+    m_Position: {x: 1120, y: 550, z: 0}
   - serializedVersion: 1
     m_State: {fileID: 6452467845111448736}
-    m_Position: {x: 900, y: 700, z: 0}
+    m_Position: {x: 900, y: 650, z: 0}
   - serializedVersion: 1
     m_State: {fileID: 5764060457586361179}
-    m_Position: {x: 900, y: 750, z: 0}
+    m_Position: {x: 900, y: 700, z: 0}
   - serializedVersion: 1
     m_State: {fileID: 586973464215410883}
-    m_Position: {x: 900, y: 800, z: 0}
+    m_Position: {x: 900, y: 750, z: 0}
   - serializedVersion: 1
     m_State: {fileID: 611281272644465453}
-    m_Position: {x: 900, y: 850, z: 0}
+    m_Position: {x: 900, y: 800, z: 0}
   - serializedVersion: 1
     m_State: {fileID: -4926766687516101203}
     m_Position: {x: 600, y: 750, z: 0}
@@ -1545,7 +1545,7 @@ AnimatorState:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Skill_BurnKnuckle
+  m_Name: Ult_BusterWolf
   m_Speed: 1
   m_CycleOffset: 0
   m_Transitions: []

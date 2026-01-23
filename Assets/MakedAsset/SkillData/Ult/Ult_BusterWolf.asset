@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 164bb46b93c57064daa61fb0df744343, type: 3}
-  m_Name: Skill_BurnKnuckle
+  m_Name: Ult_BusterWolf
   m_EditorClassIdentifier: Assembly-CSharp::Skill
-  skillName: Skill_BurnKnuckle
+  skillName: Ult_BusterWolf
   lastAnime:
   - Idle
   - Run
@@ -23,7 +23,7 @@ MonoBehaviour:
     timeData: 3
   - keyData: 8
     timeData: 3
-  - keyData: 128
+  - keyData: 256
     timeData: 7
   anim: {fileID: 7400000, guid: 048652861ad5fa3478c2f0c0263c75c6, type: 2}
   skillCost: 3
