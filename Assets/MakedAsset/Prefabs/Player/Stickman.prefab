@@ -97,7 +97,6 @@ MonoBehaviour:
   hit_stiffness: 0
   hitKnockBack: 0
   isKnockDownSkill: 0
-  cameraShake: {fileID: 0}
   stiffnessScaleFromDamage: 0.3
   knockbackScaleFromDamage: 0.3
   Guard_Damage_Scale: 0.1
@@ -949,9 +948,9 @@ LineRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 12
   m_Positions:
-  - {x: 0.006935348, y: -0.63816357, z: 0}
-  - {x: -0.24119037, y: -1.059767, z: 0}
-  - {x: -0.45546672, y: -1.5115254, z: 0}
+  - {x: 0.0069256322, y: -0.63813215, z: 0}
+  - {x: -0.24041025, y: -1.060169, z: 0}
+  - {x: -0.45550022, y: -1.5115405, z: 0}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 0.175
@@ -1555,9 +1554,9 @@ LineRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 12
   m_Positions:
-  - {x: -0.006935348, y: -0.63816357, z: 0}
-  - {x: 0.24119037, y: -1.059767, z: 0}
-  - {x: 0.45546672, y: -1.5115254, z: 0}
+  - {x: -0.0069256322, y: -0.63813215, z: 0}
+  - {x: 0.24041025, y: -1.060169, z: 0}
+  - {x: 0.45550022, y: -1.5115405, z: 0}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 0.175
@@ -1716,6 +1715,7 @@ GameObject:
   - component: {fileID: 6752291636802734947}
   - component: {fileID: 6352455545508451465}
   - component: {fileID: 1879510505981810013}
+  - component: {fileID: 6143183142345421090}
   m_Layer: 0
   m_Name: Stickman
   m_TagString: Untagged
@@ -2192,6 +2192,22 @@ MonoBehaviour:
   poolSize: 32
   maxAfterimages: 32
   capturing: 0
+--- !u!114 &6143183142345421090
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7122583484222597031}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b82c70fdd4bf70f41b72d91617a37f75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ActiveEvent
+  target: {fileID: 0}
+  distance: 5
+  height: 0
+  duration: 10
 --- !u!1 &7676273193721547542
 GameObject:
   m_ObjectHideFlags: 0
