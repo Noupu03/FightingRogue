@@ -75,4 +75,31 @@ public class SkillManager : MonoBehaviour
         if (playerManager == null) return null;
         return playerManager.GetUnlockedSkills(playerIndex);
     }
+
+    // 커맨드 줄이기 후보 조회(상점 노출용)
+    public List<Skill> GetReducibleSkillsForShop(int playerIndex)
+    {
+        if (playerManager == null) return new List<Skill>();
+        return playerManager.GetReducibleSkillsForShop(playerIndex);
+    }
+
+    // 상점 오퍼 적용(UnlockSkill / ReduceCommand)
+    public bool TryApplyOffer(int playerIndex, ShopOffer offer)
+    {
+        if (offer == null) return false;
+        if (playerManager == null) return false;
+
+        if (offer.type == ShopOffer.OfferType.UnlockSkill)
+        {
+            return playerManager.UnlockSkill(playerIndex, offer.skill);
+        }
+
+        if (offer.type == ShopOffer.OfferType.ReduceCommand)
+        {
+            return playerManager.ApplyReduceCommand(playerIndex, offer.targetSkill);
+        }
+
+        return false;
+    }
+
 }

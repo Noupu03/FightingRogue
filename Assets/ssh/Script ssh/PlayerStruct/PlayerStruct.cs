@@ -50,5 +50,8 @@ public struct PlayerStruct
     public bool isKnockDown;
     public Collider2D[] hurtBoxes; // 넉다운 중 피격 판정 제거용
 
+    // 플레이어별 스킬 커맨드 오버라이드(에셋 직접 수정 방지)
+    public Dictionary<Skill, List<InputKey>> commandOverrides;
+
 }
 

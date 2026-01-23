@@ -22,6 +22,9 @@ public class InputManager : MonoBehaviour
 
     private bool inputLocked = false; //송성현 : 상점 등에서 입력/스킬 잠금
 
+    // ===== 추가: PlayerManager 참조 + 플레이어 인덱스 =====
+    private PlayerManager playerManager;
+    private int playerIndex = -1;
 
     private Skill? isNextSkill; //모션 버퍼
     private int MoveTagHash = Animator.StringToHash("Move");
@@ -29,9 +32,12 @@ public class InputManager : MonoBehaviour
 
     private void Start()
     {
-        PlayerManager playerManager = FindAnyObjectByType<PlayerManager>().GetComponent<PlayerManager>();
+        playerManager = FindAnyObjectByType<PlayerManager>().GetComponent<PlayerManager>();
         PlayerStruct? data = playerManager.GetPlayerStruct(gameObject.name);
         actionMap = playerManager.GetPlayerActionmap(gameObject.name);
+
+        // ===== 추가: 플레이어 인덱스 계산 =====
+        playerIndex = ResolvePlayerIndex(gameObject.name);
 
         if (data.HasValue)
         {
@@ -53,8 +59,24 @@ public class InputManager : MonoBehaviour
         {
             Debug.LogError("플레이어 데이터를 불러오지 못했습니다.");
         }
+    }
 
+    // ===== 추가: 이름으로 인덱스 추정(P1=0, P2=1) =====
+    private int ResolvePlayerIndex(string objName)
+    {
+        if (string.Equals(objName, "P1", StringComparison.OrdinalIgnoreCase)) return 0;
+        if (string.Equals(objName, "P2", StringComparison.OrdinalIgnoreCase)) return 1;
 
+        for (int i = 0; i < objName.Length; i++)
+        {
+            if (char.IsDigit(objName[i]))
+            {
+                int n = objName[i] - '0';
+                if (n >= 1) return n - 1;
+            }
+        }
+
+        return -1;
     }
 
     void OnDestroy()
@@ -69,6 +91,7 @@ public class InputManager : MonoBehaviour
             action.canceled -= canceledInvoked;
         }
     }
+
     private void FixedUpdate()
     {
         if (!actionMap.enabled) return;
@@ -87,7 +110,7 @@ public class InputManager : MonoBehaviour
             }
         }
         AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(0);
-        if ((stateInfo.tagHash != GuardTagHash) && (stateInfo.tagHash != MoveTagHash) && (stateInfo.normalizedTime>=1.0f))
+        if ((stateInfo.tagHash != GuardTagHash) && (stateInfo.tagHash != MoveTagHash) && (stateInfo.normalizedTime >= 1.0f))
         {
             if (isNextSkill != null)
             {
@@ -148,7 +171,6 @@ public class InputManager : MonoBehaviour
         animator.SetBool("NowAttack", true);
     }
 
-
     //animation clip 끝났을 때 호출
     public void EnableControl() //원래 모든 애니메이션 종료지점에 있었는데 가드 해제시에만 호출되도록 되어버린 흔적기관
     {
@@ -160,8 +182,6 @@ public class InputManager : MonoBehaviour
         }
     }
 
-
-
     public void ActionSkill()
     {
         List<InputKey> bufferData = bufferkeys.ToList();
@@ -170,9 +190,21 @@ public class InputManager : MonoBehaviour
 
         int direction = 0;
 
+        // ===== 변경: playerData.unlockedSkills(구조체 복사본) 대신, PlayerManager의 최신 언락 스킬 목록 사용 =====
+        if (playerManager == null) return;
+        if (playerIndex < 0) return;
+
+        List<Skill> unlocked = playerManager.GetUnlockedSkills(playerIndex);
+        if (unlocked == null) return;
+
         //모든 스킬들 탐색
-        foreach (Skill Skill in playerData.unlockedSkills)
+        foreach (Skill Skill in unlocked)
         {
+            if (Skill == null) continue;
+
+            // ===== 변경: Skill.command 대신 "실효 커맨드"(오버라이드 반영) 사용 =====
+            List<InputKey> effectiveCommand = playerManager.GetEffectiveCommand(playerIndex, Skill);
+            if (effectiveCommand == null || effectiveCommand.Count == 0) continue;
 
             //애니메이션과 비교
             for (int i = 0; i < Skill.LastAnime.Length; i++)
@@ -181,7 +213,7 @@ public class InputManager : MonoBehaviour
                 if ((animator.GetCurrentAnimatorStateInfo(0).IsName(Skill.LastAnime[i])))
                 {
                     //입력 버퍼 데이터 복사하고 초기화
-                    int count = Skill.command.Count - 1;
+                    int count = effectiveCommand.Count - 1;
 
                     //커맨드 찾기 부분 
                     for (int j = 0; j <= bufferData.Count - 1; j++)
@@ -213,11 +245,9 @@ public class InputManager : MonoBehaviour
                                 changeState = (bufferData[j].keyData & InputState.Left) != 0 ? changeState | InputState.Right : changeState;
                                 //Debug.Log("LeftDirect");
                                 break;
-
-
                         }
                         //커맨드 맞으면
-                        if ((Skill.command[count].keyData & changeState) == Skill.command[count].keyData)
+                        if ((effectiveCommand[count].keyData & changeState) == effectiveCommand[count].keyData)
                             count--;
 
                         //커맨드가 일치하면
@@ -273,4 +303,3 @@ public class InputManager : MonoBehaviour
         }
     }
 }
-
