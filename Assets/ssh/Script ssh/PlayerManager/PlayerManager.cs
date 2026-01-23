@@ -90,30 +90,30 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 		var map = playerInput.actions.FindActionMap(actionMapName);
 		map.Enable();
 
-		// ===== Player Color (P1=Red, P2=Blue) =====
+		// ===== Player Color (P1=Orange, P2=Cyan) =====
 		RendererColorSetManager colorSet = go.GetComponentInChildren<RendererColorSetManager>(true);
 		if (colorSet != null)
 		{
 			// A/B는 알파가 자동으로 1로 고정되고, RGB 최소값도 NormalizeABColor에서 보정됨
 			if (index == 0)
 			{
-				// P1 = 빨간색
-				colorSet.A.color = new Color(1f, 0f, 0f, 1f);
-				colorSet.B.color = new Color(1f, 0f, 0f, 1f);
+				// P1 = 주황색
+				colorSet.A.color = new Color(1f, 0.5f, 0f, 1f);
+				colorSet.B.color = new Color(1f, 0.5f, 0f, 1f);
 
 				// C는 트레일용(원하면 취향대로)
-				colorSet.C.startColor = new Color(1f, 0.2f, 0.2f, 1f);
-				colorSet.C.endColor = new Color(1f, 0.2f, 0.2f, 100f / 255f);
+				colorSet.C.startColor = new Color(1f, 0.7f, 0.2f, 1f);
+				colorSet.C.endColor = new Color(1f, 0.7f, 0.2f, 100f / 255f);
 			}
 			else
 			{
-				// P2 = 파란색
-				colorSet.A.color = new Color(0f, 0f, 1f, 1f);
-				colorSet.B.color = new Color(0f, 0f, 1f, 1f);
+				// P2 = 하늘색
+				colorSet.A.color = new Color(0f, 0.5f, 1f, 1f);
+				colorSet.B.color = new Color(0f, 0.5f, 1f, 1f);
 
 				// C는 트레일용(원하면 취향대로)
-				colorSet.C.startColor = new Color(0.2f, 0.2f, 1f, 1f);
-				colorSet.C.endColor = new Color(0.2f, 0.2f, 1f, 100f / 255f);
+				colorSet.C.startColor = new Color(0.2f, 0.7f, 1f, 1f);
+				colorSet.C.endColor = new Color(0.2f, 0.7f, 1f, 100f / 255f);
 			}
 
 			colorSet.ApplyAll();
