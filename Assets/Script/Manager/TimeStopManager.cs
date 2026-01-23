@@ -1,9 +1,9 @@
 using UnityEngine;
 using System.Collections;
-
-public class TimeManager : MonoBehaviour 
+public class TimeStopManager : MonoBehaviour
 {
-    public void StartHitStop(int Damage, float timeScaleValue)
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    public void StartHitStop(int Damage, float timeScaleValue = 0)
     {
         StartCoroutine(HitStop(Damage, timeScaleValue));
     }

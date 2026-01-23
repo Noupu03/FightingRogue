@@ -23,8 +23,7 @@ public class hitBox : MonoBehaviour
     
 
     private CameraShake cameraShake;
-    private TimeManager timeManager;
-
+    private TimeStopManager timeStopManager;
 
     // ===== 여기부터: 요청한 6가지 스케일 변수를 hitbox에 public으로 저장 =====
 
@@ -56,7 +55,7 @@ public class hitBox : MonoBehaviour
     {
         boxCollider = GetComponent<BoxCollider2D>();
         cameraShake = FindAnyObjectByType<CameraShake>();
-        timeManager = FindAnyObjectByType<TimeManager>();
+        timeStopManager = FindAnyObjectByType<TimeStopManager>();
     }
     
 
@@ -90,7 +89,7 @@ public class hitBox : MonoBehaviour
         // 나머지 로직은 전부 PlayerManager로 위임
         playerManager.HandleHitboxCollision(this, victimIndex, attackerIndex, transform.position.x);
 
-        timeManager.StartHitStop(Damage, 0.1f);
+        timeStopManager.StartHitStop(Damage, 0.1f);
 
         //float shakemagnitude = Mathf.Max(1f,Damage);
         //StartShake(1, 1, 1);'
