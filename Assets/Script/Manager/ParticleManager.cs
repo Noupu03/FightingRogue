@@ -31,6 +31,7 @@ public class ParticleManager : MonoBehaviour
         FireOra = 10,
         DarkTrail = 11,
         Impact=12,
+        SkillUse=13,
     }
 
     public enum VfxSocket//스틱맨 자식 부위에 쓸 소켓 ID
