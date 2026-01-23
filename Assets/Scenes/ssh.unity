@@ -1292,11 +1292,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 204267a809067fa4c991084006a21286, type: 2}
   - {fileID: 11400000, guid: 3db86f72da6eb4d42bc2198757075bcf, type: 2}
   - {fileID: 11400000, guid: 0c8cd601e5464c441824e3664a73dd56, type: 2}
-  - {fileID: 11400000, guid: 85422a60d21225947b76c17d382aba81, type: 2}
-  - {fileID: 11400000, guid: b8cf4c3ed78e6e74fb6f6db2b7bc2752, type: 2}
-  - {fileID: 11400000, guid: 1323a4b1664ef2348ab31150b80bd9d0, type: 2}
-  - {fileID: 11400000, guid: 3f0b88d21959bfe4ba7627a90ef0acbe, type: 2}
-  - {fileID: 11400000, guid: d1b22bf46f5b2f246acbd6aa47a93a42, type: 2}
   moveSpeed: 10
   jumpStartForce: 20
   jumpHoldForce: 35
@@ -1443,7 +1438,7 @@ MonoBehaviour:
   shopUI: {fileID: 202987841}
   loserCostGain: 3
   offerCount: 6
-  winsToWinMatch: 3
+  winsToWinMatch: 5
   roundStartHp: 1000
   roundDurationSeconds: 60
   p1HpText: {fileID: 622933525}
@@ -3768,6 +3763,9 @@ MonoBehaviour:
   allSkills:
   - {fileID: 11400000, guid: b8cf4c3ed78e6e74fb6f6db2b7bc2752, type: 2}
   - {fileID: 11400000, guid: bf1aae4686671384fb2987b125946b02, type: 2}
+  - {fileID: 11400000, guid: d1b22bf46f5b2f246acbd6aa47a93a42, type: 2}
+  - {fileID: 11400000, guid: a68c9347b0674b94dbf9bcd62ae40152, type: 2}
+  - {fileID: 11400000, guid: 1323a4b1664ef2348ab31150b80bd9d0, type: 2}
   playerManager: {fileID: 666414108}
 --- !u!1 &1754862123
 GameObject:

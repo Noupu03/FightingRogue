@@ -174,8 +174,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 
 			unlockedSkills = (DefaultSkills == null)
 		? new List<Skill>()
-		: new List<Skill>(DefaultSkills), //기본 스킬 제외 처음엔 비어 있음
-		commandOverrides = new Dictionary<Skill, List<InputKey>>(),//커맨드 축소용 오버라이드 딕셔너리
+		: new List<Skill>(DefaultSkills) //기본 스킬 제외 처음엔 비어 있음
 
 		};
 
@@ -1098,97 +1097,44 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 	private const int COMMAND_STAGE3_COUNT = 6; // 방향 5 + 버튼
 
 	// 기본스킬(커스텀 금지) 판정: DefaultSkills에 들어있으면 true
+	// 클론이면 baseSkill(원본)을 기준으로 비교
 	private bool IsDefaultSkillForPlayer(int playerIndex, Skill skill)
 	{
 		if (skill == null) return true;
 		if (DefaultSkills == null) return false;
 
+		Skill root = (skill.baseSkill != null) ? skill.baseSkill : skill;
+
 		for (int i = 0; i < DefaultSkills.Length; i++)
 		{
-			if (DefaultSkills[i] == skill) return true;
+			if (DefaultSkills[i] == root) return true;
 		}
 		return false;
 	}
 
-	// 플레이어 관점에서 "현재 커맨드"를 가져오기(오버라이드 우선)
-	public List<InputKey> GetEffectiveCommand(int playerIndex, Skill skill)
+	// 버튼 비트가 포함되어 있으면 트리거(버튼)로 인정
+	private bool HasButtonFlag(InputState data)
 	{
-		if (!IsValidIndex(playerIndex)) return null;
-		if (skill == null) return null;
-
-		PlayerStruct p = players[playerIndex];
-
-		if (p.commandOverrides != null && p.commandOverrides.TryGetValue(skill, out var overridden))
-			return overridden;
-
-		return skill.command;
-	}
-
-	// 상점 프리뷰/중복검사 용: 커맨드를 atomic(원소 1개짜리)로 정규화
-	private List<InputKey> NormalizeToAtomic(List<InputKey> raw)
-	{
-		List<InputKey> result = new List<InputKey>();
-		if (raw == null) return result;
-
-		for (int i = 0; i < raw.Count; i++)
-		{
-			AppendAtomic(ref result, raw[i]);
-		}
-		return result;
-	}
-
-	// InputKey 하나에 여러 flag가 있으면 원소 1개짜리로 분해
-	// 방향을 먼저, 버튼(공격/기타)을 마지막에 오도록 고정 정렬
-	private void AppendAtomic(ref List<InputKey> dst, InputKey k)
-	{
-		InputState data = k.keyData;
-
-		// 방향(우선)
-		AddIfHas(ref dst, data, InputState.Up);
-		AddIfHas(ref dst, data, InputState.Down);
-		AddIfHas(ref dst, data, InputState.Left);
-		AddIfHas(ref dst, data, InputState.Right);
-
-		// 버튼(후순위)
-		AddIfHas(ref dst, data, InputState.weekAttack);
-		AddIfHas(ref dst, data, InputState.StrongAttack);
-		AddIfHas(ref dst, data, InputState.Shield);
-		AddIfHas(ref dst, data, InputState.Ultimate);
-		AddIfHas(ref dst, data, InputState.Burst);
-	}
-
-	private void AddIfHas(ref List<InputKey> list, InputState data, InputState flag)
-	{
-		if ((data & flag) != 0)
-		{
-			InputKey one = new InputKey();
-			one.keyData = flag;
-			list.Add(one);
-		}
-	}
-
-	// 마지막 트리거(버튼) 판정: 방향키가 아닌 입력이 하나라도 있으면 버튼으로 봄
-	private bool IsButtonFlag(InputState f)
-	{
-		if (f == InputState.weekAttack) return true;
-		if (f == InputState.StrongAttack) return true;
-		if (f == InputState.Shield) return true;
-		if (f == InputState.Ultimate) return true;
-		if (f == InputState.Burst) return true;
+		if ((data & InputState.weekAttack) != 0) return true;
+		if ((data & InputState.StrongAttack) != 0) return true;
+		if ((data & InputState.Shield) != 0) return true;
+		if ((data & InputState.Ultimate) != 0) return true;
+		if ((data & InputState.Burst) != 0) return true;
 		return false;
 	}
 
-	private int GetStageFromAtomicCount(int atomicCount)
+	private int GetStageFromCount(int count)
 	{
-		if (atomicCount == COMMAND_STAGE0_COUNT) return 0;
-		if (atomicCount == COMMAND_STAGE1_COUNT) return 1;
-		if (atomicCount == COMMAND_STAGE2_COUNT) return 2;
-		if (atomicCount == COMMAND_STAGE3_COUNT) return 3;
+		if (count == COMMAND_STAGE0_COUNT) return 0;
+		if (count == COMMAND_STAGE1_COUNT) return 1;
+		if (count == COMMAND_STAGE2_COUNT) return 2;
+		if (count == COMMAND_STAGE3_COUNT) return 3;
 		return -1;
 	}
 
-	// 중복 비교용: atomic 리스트가 완전히 같은지
-	private bool AtomicEquals(List<InputKey> a, List<InputKey> b)
+	// 중복 비교용: "원소 단위"로 완전히 같은지
+	// 동시타(Down+Right)는 분해하지 않으므로 keyData가 그대로 비교됨
+	private bool CommandEquals(List<InputKey> a, List<InputKey> b)
 	{
 		if (a == null && b == null) return true;
 		if (a == null || b == null) return false;
@@ -1201,42 +1147,41 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 		return true;
 	}
 
-	// ===== 여기부터 최적화 포인트: "줄이기 가능 여부/결과"를 한 번에 계산 =====
-
-	// 앞에서 2개 제거(최종 결론) 가능한지 검사하고, 가능하면 reducedAtomic을 만들어서 반환
-	// 마지막 트리거 커맨드는 못지움(버튼 유지 필수)
-	private bool TryBuildReducedAtomic(List<InputKey> currentCommand, out List<InputKey> reducedAtomic)
+	// 현재 커맨드에서 "앞 2개를 제거"한 결과 커맨드를 만들 수 있는지
+	// 마지막 트리거(버튼)는 삭제 불가
+	private bool TryBuildReducedCommand(List<InputKey> currentCommand, out List<InputKey> reduced)
 	{
-		reducedAtomic = null;
+		reduced = null;
 
-		List<InputKey> atomic = NormalizeToAtomic(currentCommand);
+		if (currentCommand == null) return false;
 
-		// 마지막 원소(버튼)는 삭제 불가라서, atomic.Count <= 1 이면 줄일 수 없음
-		if (atomic.Count <= 1) return false;
+		// 앞에서 2개 제거하려면 최소 3개(방향2 + 버튼) 이상
+		if (currentCommand.Count < 3) return false;
 
-		// 앞에서 2개 제거(최종 결론)
-		if (atomic.Count < 3) return false;
+		// 마지막은 버튼 입력을 포함해야 함
+		InputKey last = currentCommand[currentCommand.Count - 1];
+		if (!HasButtonFlag(last.keyData)) return false;
 
-		// 마지막은 버튼이어야 정상 커맨드로 취급
-		if (!IsButtonFlag(atomic[atomic.Count - 1].keyData)) return false;
+		// 앞 2개 제거
+		reduced = currentCommand.GetRange(2, currentCommand.Count - 2);
 
-		// 2개 제거
-		reducedAtomic = atomic.GetRange(2, atomic.Count - 2);
+		if (reduced == null || reduced.Count < 1) return false;
 
-		if (reducedAtomic.Count < 1) return false;
-		if (!IsButtonFlag(reducedAtomic[reducedAtomic.Count - 1].keyData)) return false;
+		// 줄인 커맨드도 마지막은 버튼이어야 함
+		InputKey reducedLast = reduced[reduced.Count - 1];
+		if (!HasButtonFlag(reducedLast.keyData)) return false;
 
-		// 커맨드 길이(0~3단계) 강제
-		int stage = GetStageFromAtomicCount(atomic.Count);
-		int reducedStage = GetStageFromAtomicCount(reducedAtomic.Count);
+		// 단계 강제(0~3단계)
+		int stage = GetStageFromCount(currentCommand.Count);
+		int reducedStage = GetStageFromCount(reduced.Count);
 		if (stage < 0 || stage > 3) return false;
 		if (reducedStage < 0 || reducedStage > 3) return false;
 
 		return true;
 	}
 
-	// 특정 플레이어에게서 "줄인 커맨드"가 중복인지 검사
-	private bool WouldDuplicateAfterReduce(int playerIndex, Skill targetSkill, List<InputKey> reducedAtomic)
+	// 특정 플레이어에서 reducedCommand가 다른 스킬과 중복되는지 검사
+	private bool WouldDuplicateAfterReduce(int playerIndex, Skill targetSkill, List<InputKey> reducedCommand)
 	{
 		if (!IsValidIndex(playerIndex)) return true;
 
@@ -1249,10 +1194,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 			if (other == null) continue;
 			if (other == targetSkill) continue;
 
-			List<InputKey> otherCmd = GetEffectiveCommand(playerIndex, other);
-			List<InputKey> otherAtomic = NormalizeToAtomic(otherCmd);
-
-			if (AtomicEquals(otherAtomic, reducedAtomic))
+			if (CommandEquals(other.command, reducedCommand))
 				return true;
 		}
 
@@ -1273,15 +1215,14 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 			Skill s = p.unlockedSkills[i];
 			if (s == null) continue;
 
-			// 기본스킬은 커스텀 불가(최소조건)
+			// 기본스킬은 커스텀 불가
 			if (IsDefaultSkillForPlayer(playerIndex, s))
 				continue;
 
-			// 플레이어 관점 "현재 커맨드"(오버라이드 우선)
-			List<InputKey> cmd = GetEffectiveCommand(playerIndex, s);
+			// 언락되어 있어야만 후보
+			// (이미 unlockedSkills 안에 있으므로 충족)
 
-			// 줄이기 결과 만들기(불가능하면 스킵)
-			if (!TryBuildReducedAtomic(cmd, out var reduced))
+			if (!TryBuildReducedCommand(s.command, out var reduced))
 				continue;
 
 			// 중복 커맨드가 생기면 상점에 등장하지 않음
@@ -1294,7 +1235,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 		return result;
 	}
 
-	// 실제 적용: 앞에서 2개 제거한 atomic 커맨드를 오버라이드로 저장
+	// 실제 적용: ScriptableObject.Instantiate로 클론을 만들고 unlockedSkills의 항목을 교체
 	public bool ApplyReduceCommand(int playerIndex, Skill targetSkill)
 	{
 		if (!IsValidIndex(playerIndex)) return false;
@@ -1306,27 +1247,33 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 
 		PlayerStruct p = players[playerIndex];
 		if (p.unlockedSkills == null) return false;
-		if (!p.unlockedSkills.Contains(targetSkill)) return false; // 언락 안된 스킬은 불가
 
-		// 플레이어 관점 "현재 커맨드"(오버라이드 우선)
-		List<InputKey> cmd = GetEffectiveCommand(playerIndex, targetSkill);
+		int idx = p.unlockedSkills.IndexOf(targetSkill);
+		if (idx < 0) return false; // 언락 안된 스킬은 불가
 
-		// 줄이기 결과 만들기(불가능하면 실패)
-		if (!TryBuildReducedAtomic(cmd, out var reduced))
+		if (!TryBuildReducedCommand(targetSkill.command, out var reduced))
 			return false;
 
-		// 중복이면 적용 불가
 		if (WouldDuplicateAfterReduce(playerIndex, targetSkill, reduced))
 			return false;
 
-		// 오버라이드 저장(atomic 원소 1개짜리로 유지)
-		if (p.commandOverrides == null)
-			p.commandOverrides = new Dictionary<Skill, List<InputKey>>();
+		// ===== 클론 생성 + 커맨드 교체 =====
+		Skill clone = ScriptableObject.Instantiate(targetSkill);
 
-		p.commandOverrides[targetSkill] = reduced;
+		// 원본 추적
+		// targetSkill이 이미 클론이면 baseSkill을 유지, 아니면 자기 자신이 원본
+		clone.baseSkill = (targetSkill.baseSkill != null) ? targetSkill.baseSkill : targetSkill;
+
+		// 커맨드만 줄인 버전으로 교체
+		clone.command = reduced;
+
+		// 리스트 항목을 클론으로 교체
+		p.unlockedSkills[idx] = clone;
+
+		// 커맨드 긴 스킬이 먼저 비교되도록 정렬(기존 함수 그대로 사용)
+		SortUnlockedSkillsByCommandLength(ref p);
 
 		players[playerIndex] = p;
-
 		return true;
 	}
 
