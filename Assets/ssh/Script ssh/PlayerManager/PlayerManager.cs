@@ -1025,6 +1025,25 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 		p.UltimateGauge = Mathf.Clamp(p.UltimateGauge + amount, 0, 100);
 		players[playerIndex] = p;
 	}
+
+	// - Ultimate 사용 조건(게이지 100일 때만 발동) + 발동 시 0으로 소모
+	// - InputManager가 호출할 수 있도록 public 함수 제공
+	// ==============================
+
+	// PlayerManager 클래스 내부 아무 곳에나 추가
+	public bool TryConsumeUltimateAndActivate(int playerIndex)
+	{
+		if (!IsValidIndex(playerIndex)) return false;
+
+		// 최대일 때만 사용 가능
+		if (players[playerIndex].UltimateGauge < 100)
+			return false;
+
+		// 모두 소모
+		SetUltimateGauge(playerIndex, 0);
+		return true;
+	}
+
 	#endregion
 
 	#region Guard

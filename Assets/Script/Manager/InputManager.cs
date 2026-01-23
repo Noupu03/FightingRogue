@@ -190,14 +190,12 @@ public class InputManager : MonoBehaviour
 
         int direction = 0;
 
-        // ===== 최신 언락 스킬 목록을 PlayerManager에서 가져오기 =====
         if (playerManager == null) return;
         if (playerIndex < 0) return;
 
         List<Skill> unlocked = playerManager.GetUnlockedSkills(playerIndex);
         if (unlocked == null) return;
 
-        //모든 스킬들 탐색
         foreach (Skill Skill in unlocked)
         {
             if (Skill == null) continue;
@@ -205,22 +203,19 @@ public class InputManager : MonoBehaviour
             List<InputKey> command = Skill.command;
             if (command == null || command.Count == 0) continue;
 
-            //애니메이션과 비교
             for (int i = 0; i < Skill.LastAnime.Length; i++)
             {
                 if ((animator.GetCurrentAnimatorStateInfo(0).IsName(Skill.LastAnime[i])))
                 {
-                    //입력 버퍼 데이터 복사하고 초기화
                     int count = command.Count - 1;
 
-                    //커맨드 찾기 부분 
                     for (int j = 0; j <= bufferData.Count - 1; j++)
                     {
-                        InputState changeState = bufferData[j].keyData;//비교군
+                        InputState changeState = bufferData[j].keyData;
 
                         switch (direction)
                         {
-                            case 0: //방향 기준 없으면 그대로 있으면 바꾸기
+                            case 0:
                                 if ((bufferData[j].keyData & InputState.Right) != 0)
                                 {
                                     direction = 1;
@@ -233,21 +228,19 @@ public class InputManager : MonoBehaviour
                                 }
                                 break;
 
-                            case 1: //우측 기준이면 가만히
+                            case 1:
                                 break;
 
-                            case 2: //좌측 기준이면 Left/Right 뒤집기
+                            case 2:
                                 changeState = changeState & ~(InputState.Right | InputState.Left);
                                 changeState = (bufferData[j].keyData & InputState.Right) != 0 ? changeState | InputState.Left : changeState;
                                 changeState = (bufferData[j].keyData & InputState.Left) != 0 ? changeState | InputState.Right : changeState;
                                 break;
                         }
 
-                        //커맨드 맞으면
                         if ((command[count].keyData & changeState) == command[count].keyData)
                             count--;
 
-                        //커맨드가 일치하면
                         if (count < 0)
                         {
                             found = true;
@@ -257,6 +250,32 @@ public class InputManager : MonoBehaviour
 
                     if (found)
                     {
+                        // ===== Ult 태그 스킬이면 "게이지 100일 때만" 발동 + 발동 시 0 소모 =====
+                        bool isUltSkill = false;
+                        if (command != null && command.Count > 0)
+                        {
+                            // 커맨드에 Ultimate 입력이 포함되어 있으면 Ult 스킬로 간주
+                            // (InputKey는 동시타 비트도 가능하므로 &로 검사)
+                            for (int k = 0; k < command.Count; k++)
+                            {
+                                if ((command[k].keyData & InputState.Ultimate) != 0)
+                                {
+                                    isUltSkill = true;
+                                    break;
+                                }
+                            }
+                        }
+
+                        if (isUltSkill)
+                        {
+                            // 게이지 부족이면 발동/예약 모두 금지
+                            if (!playerManager.TryConsumeUltimateAndActivate(playerIndex))
+                            {
+                                return;
+                            }
+                        }
+
+                        // ===== 발동 처리 =====
                         if (animator.GetCurrentAnimatorStateInfo(0).tagHash == MoveTagHash)
                         {
                             animator.CrossFade(Skill.skillName, 0.1f);
@@ -275,8 +294,6 @@ public class InputManager : MonoBehaviour
             }
         }
     }
-
-
     public void SetInputLock(bool locked)//송성현:상점락
     {
         inputLocked = locked;

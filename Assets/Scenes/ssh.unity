@@ -829,7 +829,7 @@ MonoBehaviour:
   ownerPlayerText: {fileID: 1583948933}
   okButton: {fileID: 6821360317908449959}
   skillManager: {fileID: 1676020778}
-  particleManager: {fileID: 0}
+  particleManager: {fileID: 718360187}
 --- !u!4 &202987842
 Transform:
   m_ObjectHideFlags: 0
