@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 164bb46b93c57064daa61fb0df744343, type: 3}
+  m_Name: Ult_Ranbu
+  m_EditorClassIdentifier: Assembly-CSharp::Skill
+  skillName: Ult_Ranbu
+  lastAnime:
+  - Idle
+  - Run
+  command:
+  - keyData: 256
+    timeData: 1
+  anim: {fileID: 7400000, guid: 3582983dc77b3a44eb364cb02367236b, type: 2}
+  skillCost: 50
+  baseSkill: {fileID: 0}
