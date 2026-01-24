@@ -15,8 +15,14 @@ MonoBehaviour:
   skillName: Burst
   lastAnime:
   - Idle
+  - Hit
+  - Crouch
+  - OnAir
+  - Guard
+  - Crouch_Guard
   command:
   - keyData: 512
     timeData: 1
-  anim: {fileID: 7400000, guid: 34e2357d1e4e11944a78bf6b2536ad9c, type: 2}
+  anim: {fileID: 7400000, guid: 628cb64c7b0c6024c9f03283aeaeb24e, type: 2}
   skillCost: 0
+  baseSkill: {fileID: 0}

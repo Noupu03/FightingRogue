@@ -16,6 +16,7 @@ MonoBehaviour:
   lastAnime:
   - Idle
   - Run
+  - OnAir
   command:
   - keyData: 256
     timeData: 1
