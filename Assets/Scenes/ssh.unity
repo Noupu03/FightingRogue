@@ -2831,7 +2831,7 @@ MonoBehaviour:
   minAlpha: 0
   maxAlpha: 75
   enableScale: 1
-  minScaleMultiplier: {x: 0.05, y: 0.05, z: 0.05}
+  minScaleMultiplier: {x: 0.01, y: 0.01, z: 0.01}
   maxScaleMultiplier: {x: 0.125, y: 0.125, z: 0.125}
   useInitialScaleAsBase: 1
   sampleSize: 512
@@ -4566,7 +4566,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HitStopAudioFxBySnapshot
   normalSnapshot: {fileID: 24500006, guid: b79e3fc6618877d48b22baf596426602, type: 2}
   hitStopSnapshot: {fileID: -5672448778847223242, guid: b79e3fc6618877d48b22baf596426602, type: 2}
-  hitStopTransitionTime: 0.2
+  hitStopTransitionTime: 0.25
   normalTransitionTime: 0.2
   timeScaleThreshold: 0.1
   autoDetectByTimeScale: 1
