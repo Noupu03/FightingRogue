@@ -4567,7 +4567,7 @@ MonoBehaviour:
   normalSnapshot: {fileID: 24500006, guid: b79e3fc6618877d48b22baf596426602, type: 2}
   hitStopSnapshot: {fileID: -5672448778847223242, guid: b79e3fc6618877d48b22baf596426602, type: 2}
   hitStopTransitionTime: 0.2
-  normalTransitionTime: 0.1
+  normalTransitionTime: 0.2
   timeScaleThreshold: 0.1
   autoDetectByTimeScale: 1
   allowManualHold: 1
