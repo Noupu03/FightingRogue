@@ -117,7 +117,7 @@ ParticleSystem:
     startLifetime:
       serializedVersion: 2
       minMaxState: 0
-      scalar: 0.1
+      scalar: 0.05
       minScalar: 0.0001
       maxCurve:
         serializedVersion: 2
@@ -170,8 +170,8 @@ ParticleSystem:
     startSpeed:
       serializedVersion: 2
       minMaxState: 3
-      scalar: 600
-      minScalar: 550
+      scalar: 900
+      minScalar: 750
       maxCurve:
         serializedVersion: 2
         m_Curve:
@@ -1383,7 +1383,7 @@ ParticleSystem:
         ctime5: 0
         ctime6: 0
         ctime7: 0
-        atime0: 9830
+        atime0: 49151
         atime1: 65535
         atime2: 65535
         atime3: 0
@@ -1413,7 +1413,7 @@ ParticleSystem:
         ctime5: 0
         ctime6: 0
         ctime7: 0
-        atime0: 9830
+        atime0: 49151
         atime1: 65535
         atime2: 0
         atime3: 0
@@ -4951,7 +4951,7 @@ MonoBehaviour:
   m_ApplyToSortingLayers: 9f3f138291e0d3ff
   m_LightCookieSprite: {fileID: 0}
   m_DeprecatedPointLightCookieSprite: {fileID: 0}
-  m_LightOrder: 0
+  m_LightOrder: 100
   m_AlphaBlendOnOverlap: 0
   m_OverlapOperation: 0
   m_NormalMapDistance: 3

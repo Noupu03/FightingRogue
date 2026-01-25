@@ -1337,8 +1337,8 @@ Transform:
   m_GameObject: {fileID: 547452819}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 8.39, z: 0}
-  m_LocalScale: {x: 35.5, y: 1, z: 1}
+  m_LocalPosition: {x: 0, y: 9.4458, z: 0}
+  m_LocalScale: {x: 35.5, y: 3.1117, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -1547,6 +1547,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 275d5900578f3d1488ae42aeedb91569, type: 2}
   - {fileID: 11400000, guid: a9df55694bb3094449f7bd427bbaa107, type: 2}
   - {fileID: 11400000, guid: bf1aae4686671384fb2987b125946b02, type: 2}
+  - {fileID: 11400000, guid: 1323a4b1664ef2348ab31150b80bd9d0, type: 2}
   - {fileID: 11400000, guid: a68c9347b0674b94dbf9bcd62ae40152, type: 2}
   - {fileID: 11400000, guid: 9cdb8c368498df5429aae11e9f7486a7, type: 2}
   - {fileID: 11400000, guid: c5e563419d306df49b2162fafa60310e, type: 2}
@@ -1790,6 +1791,9 @@ MonoBehaviour:
     isLoop: 0
   - key: SkillUse
     prefab: {fileID: 8100548942834110737, guid: 4fdf33c14ec56364c8e5994efbf3a9de, type: 3}
+    isLoop: 0
+  - key: Wind
+    prefab: {fileID: 575340515450615664, guid: b8f1eb0da7afcc44f9df0f02a16a8ef6, type: 3}
     isLoop: 0
   PlayerPosition: []
 --- !u!1 &730179272
@@ -2828,14 +2832,14 @@ MonoBehaviour:
   sources: []
   targets:
   - {fileID: 1226144545}
-  minAlpha: 0
-  maxAlpha: 75
+  minAlpha: 15
+  maxAlpha: 150
   enableScale: 1
   minScaleMultiplier: {x: 0.01, y: 0.01, z: 0.01}
   maxScaleMultiplier: {x: 0.125, y: 0.125, z: 0.125}
   useInitialScaleAsBase: 1
   sampleSize: 512
-  sensitivity: 3
+  sensitivity: 2
   noiseGate: 0
   updateInterval: 0.02
   attack: 0.01
@@ -3085,7 +3089,7 @@ MeshRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -933694683
-  m_SortingLayer: 3
+  m_SortingLayer: 2
   m_SortingOrder: -3
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1 &1375713067
@@ -4238,8 +4242,8 @@ Transform:
   m_GameObject: {fileID: 1784595398}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -6.31, z: 0}
-  m_LocalScale: {x: 35.5, y: 2, z: 1}
+  m_LocalPosition: {x: 0, y: -7.4933, z: 0}
+  m_LocalScale: {x: 35.5, y: 4.3666, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}

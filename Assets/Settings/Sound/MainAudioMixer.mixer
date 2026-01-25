@@ -10,6 +10,7 @@ AudioMixerSnapshotController:
   m_AudioMixer: {fileID: 24100000}
   m_SnapshotID: 3eeb9c35514a6c14ab17fa0e7c33fc10
   m_FloatValues:
+    d90c6420c0bd80e49a055d3d82528386: 0.2
     ed847a30212a20c4284abd8beaf727a8: 1.1
     cdbca2a0ba36e1148a25ce28004d237a: 0
     212bbda1a9e154f4a9ce2a897dd729e3: 1100
@@ -25,9 +26,9 @@ AudioMixerSnapshotController:
     0e5f5696ecf71e24984001743e41e622: 1
     7ed76d27fd8a5164ab820a69f763de68: 0.543
     ea4a7067b86f83e4988359beb3f55689: 0
-    d1dcc2c77b30eff45a55b0869c404cd3: -20
+    d1dcc2c77b30eff45a55b0869c404cd3: 0
     06d0a6284ec407246a1409cf04dc0322: 0.977
-    d0b4cf581eb8fb549bd082f7c8093f53: 1
+    d0b4cf581eb8fb549bd082f7c8093f53: 0.5
     c955dba84049f4d4bb99235baa67584c: 1
     d3b907690c60559429388a2be8664245: 0.45
     b42f1279d94eefc4aa4b2fa13ea3b15b: 1
@@ -57,48 +58,6 @@ AudioMixerEffectController:
     m_GUID: 6dca4ba1a12f18647af453fb24b9999b
   - m_ParameterName: Rate
     m_GUID: 3dc58715b7216f44ba3d59a867f34611
-  m_SendTarget: {fileID: 0}
-  m_EnableWetMix: 0
-  m_Bypass: 0
---- !u!244 &-4938424691819116184
-AudioMixerEffectController:
-  m_ObjectHideFlags: 3
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: 
-  m_EffectID: 0c41a469c0ade7a4596a2f3abd67b3d7
-  m_EffectName: SFX Reverb
-  m_MixLevel: bec15f6bcc0270b49bfd6dd135df79f5
-  m_Parameters:
-  - m_ParameterName: Dry Level
-    m_GUID: 11c92a8bb70129f4abe42bd0f8a7bb5d
-  - m_ParameterName: Room
-    m_GUID: fb17bfd77550cb2409b681e3d7394023
-  - m_ParameterName: Room HF
-    m_GUID: 5c743de25e5152e41b345d3bddb1367c
-  - m_ParameterName: Decay Time
-    m_GUID: 0d67afed874560b40875131901ff6456
-  - m_ParameterName: Decay HF Ratio
-    m_GUID: 10caddab3ca42bc4d81795257214aa83
-  - m_ParameterName: Reflections
-    m_GUID: fd01f6fc8389c7c4581eb27f95a2b6cb
-  - m_ParameterName: Reflect Delay
-    m_GUID: 4fefe23ae6500ce4d961e0de45a8fd0c
-  - m_ParameterName: Reverb
-    m_GUID: 74f569b74dbc1904ea4cac50f08a70d5
-  - m_ParameterName: Reverb Delay
-    m_GUID: e50f48a554fa8fc41ad256c67d9cc7d2
-  - m_ParameterName: Diffusion
-    m_GUID: dd85663c74d9426478aee3277c026f12
-  - m_ParameterName: Density
-    m_GUID: 48650ac6c716e384895054ff62323fc9
-  - m_ParameterName: HF Reference
-    m_GUID: c7f3a4fab2f899646bbbb6a9c46beee0
-  - m_ParameterName: Room LF
-    m_GUID: fc717811d4ba39d4f8ac4d1ea2f5262e
-  - m_ParameterName: LF Reference
-    m_GUID: 955311474697d744b97f3fd20d57d1a1
   m_SendTarget: {fileID: 0}
   m_EnableWetMix: 0
   m_Bypass: 0
@@ -135,6 +94,22 @@ AudioMixerEffectController:
   m_EffectName: Attenuation
   m_MixLevel: 13ccae3daec215f44aa2feef9a51f00c
   m_Parameters: []
+  m_SendTarget: {fileID: 0}
+  m_EnableWetMix: 0
+  m_Bypass: 0
+--- !u!244 &-2223321795987819095
+AudioMixerEffectController:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_EffectID: 3a7b418b0b6b600489e0aa0bebafd001
+  m_EffectName: Distortion
+  m_MixLevel: 1d04b40ca4101524b8df33ecb045aa11
+  m_Parameters:
+  - m_ParameterName: Level
+    m_GUID: 346e5d534095f6d45a02f92bbe44e2ad
   m_SendTarget: {fileID: 0}
   m_EnableWetMix: 0
   m_Bypass: 0
@@ -243,6 +218,7 @@ AudioMixerSnapshotController:
     9d86a63282024794cb3da3d5c8fe1b01: 0
     46e428f21d733a14db0d76b2eca194ab: 0
     cdb8004364d5f8c489242555f9dddf57: 0
+    346e5d534095f6d45a02f92bbe44e2ad: 0
     d853c9e38500ef54e852a62082492fa9: 1
     6c3a13040f1eff246b32927967665953: 22000
     3895ba145d7d7bb42a90567fe68d85a3: 10
@@ -260,7 +236,7 @@ AudioMixerSnapshotController:
     584f0a573c0b38e419e5ac9aceea549a: 0
     ea4a7067b86f83e4988359beb3f55689: 0
     2d338987f61a16b439a5ec7f34de936d: -10000
-    d1dcc2c77b30eff45a55b0869c404cd3: -10
+    d1dcc2c77b30eff45a55b0869c404cd3: -0.012938245
     2cc4cae7b09e4594f8194a0807a79f5d: 20
     d0b4cf581eb8fb549bd082f7c8093f53: 0
     29ca3dc8344d4894db766ccad6fb8962: 0.01
@@ -275,7 +251,7 @@ AudioMixerSnapshotController:
     02884dadfa61f5446b708696cd104e52: 1
     3296c6ed2bc0a46498d79e9dbf45cc03: 20
     7143796f4b7fe4645af3f95570b47c21: 0
-    4a6d9f9ff4bf1ff42b854d0e7117753b: 0
+    4a6d9f9ff4bf1ff42b854d0e7117753b: -20
     77e50eaff85acc4478ca9efa549b4382: 0.1
   m_TransitionOverrides: {}
 --- !u!243 &2095325727973079691
@@ -294,7 +270,7 @@ AudioMixerGroupController:
   m_Effects:
   - {fileID: -3538004070268201111}
   - {fileID: -5406388480619806709}
-  - {fileID: -4938424691819116184}
+  - {fileID: -2223321795987819095}
   m_UserColorIndex: 5
   m_Mute: 0
   m_Solo: 0

@@ -50881,7 +50881,7 @@ AnimationClip:
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
-    intParameter: 60
+    intParameter: 90
     messageOptions: 0
   - time: 0.11666667
     functionName: VFX_StopOnSocket_Packed
@@ -50902,7 +50902,7 @@ AnimationClip:
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
-    intParameter: 60
+    intParameter: 90
     messageOptions: 0
   - time: 1.1166667
     functionName: VFX_StopOnSocket_Packed

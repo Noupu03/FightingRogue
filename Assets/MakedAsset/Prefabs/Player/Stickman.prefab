@@ -182,7 +182,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -2891631
-  m_SortingLayer: 2
+  m_SortingLayer: 3
   m_SortingOrder: 13
   m_Sprite: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -241,7 +241,7 @@ TrailRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -2891631
-  m_SortingLayer: 2
+  m_SortingLayer: 3
   m_SortingOrder: 10
   m_Time: 0.05
   m_PreviewTimeScale: 1
@@ -470,11 +470,11 @@ LineRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -2891631
-  m_SortingLayer: 2
+  m_SortingLayer: 3
   m_SortingOrder: 11
   m_Positions:
-  - {x: 0.07714231, y: -0.7390592, z: 0}
-  - {x: -0.2092048, y: -0.005165385, z: 0}
+  - {x: 0, y: -0.65, z: 0}
+  - {x: 0, y: 0, z: 0}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 0.175
@@ -611,7 +611,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -2891631
-  m_SortingLayer: 2
+  m_SortingLayer: 3
   m_SortingOrder: 14
   m_Sprite: {fileID: -2413806693520163455, guid: 9222840652fefe84e9d83381fd5f9ba2, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -735,7 +735,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -2891631
-  m_SortingLayer: 2
+  m_SortingLayer: 3
   m_SortingOrder: 13
   m_Sprite: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -794,7 +794,7 @@ TrailRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -2891631
-  m_SortingLayer: 2
+  m_SortingLayer: 3
   m_SortingOrder: 10
   m_Time: 0.05
   m_PreviewTimeScale: 1
@@ -945,12 +945,12 @@ LineRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -2891631
-  m_SortingLayer: 2
+  m_SortingLayer: 3
   m_SortingOrder: 12
   m_Positions:
-  - {x: 0.08065285, y: -0.7247197, z: 0}
-  - {x: -0.033218488, y: -1.2066524, z: 0}
-  - {x: -0.43491164, y: -1.5043815, z: 0}
+  - {x: 0.006935348, y: -0.63816357, z: 0}
+  - {x: -0.24119037, y: -1.059767, z: 0}
+  - {x: -0.45546672, y: -1.5115254, z: 0}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 0.175
@@ -1408,12 +1408,12 @@ LineRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -2891631
-  m_SortingLayer: 2
+  m_SortingLayer: 3
   m_SortingOrder: 12
   m_Positions:
-  - {x: -0.18849283, y: -0.04185632, z: 0}
-  - {x: 0.09507671, y: -0.49488035, z: 0}
-  - {x: 0.5482664, y: -0.7061127, z: 0}
+  - {x: 0, y: 0, z: 0}
+  - {x: 0.5, y: 0, z: 0}
+  - {x: 1, y: 0, z: 0}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 0.175
@@ -1551,12 +1551,12 @@ LineRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -2891631
-  m_SortingLayer: 2
+  m_SortingLayer: 3
   m_SortingOrder: 12
   m_Positions:
-  - {x: 0.088310264, y: -0.7468951, z: 0}
-  - {x: 0.49212554, y: -1.0445675, z: 0}
-  - {x: 0.26045373, y: -1.4876568, z: 0}
+  - {x: -0.006935348, y: -0.63816357, z: 0}
+  - {x: 0.24119037, y: -1.059767, z: 0}
+  - {x: 0.45546672, y: -1.5115254, z: 0}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 0.175
@@ -2281,13 +2281,13 @@ MonoBehaviour:
   - {fileID: 6860909439014631325}
   - {fileID: 449855996623295414}
   - {fileID: 2293420217539431564}
-  sampleInterval: 0.1
+  sampleInterval: 0.075
   activeDuration: 0
   lifetime: 0.3
   colorModeAnim: 2
   tintGradient:
     serializedVersion: 2
-    key0: {r: 1, g: 0, b: 1, a: 0.09803922}
+    key0: {r: 1, g: 0, b: 1, a: 0.19607843}
     key1: {r: 0, g: 0, b: 1, a: 0}
     key2: {r: 0, g: 1, b: 1, a: 0}
     key3: {r: 0, g: 1, b: 0, a: 0}
@@ -2501,12 +2501,12 @@ LineRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -2891631
-  m_SortingLayer: 2
+  m_SortingLayer: 3
   m_SortingOrder: 12
   m_Positions:
-  - {x: -0.24400425, y: -0.04553725, z: 0}
-  - {x: -0.56153846, y: -0.45579463, z: 0}
-  - {x: -0.42552048, y: -0.93693817, z: 0}
+  - {x: 0, y: 0, z: 0}
+  - {x: -0.5, y: 0, z: 0}
+  - {x: -1, y: 0, z: 0}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 0.175
@@ -2644,7 +2644,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -2891631
-  m_SortingLayer: 2
+  m_SortingLayer: 3
   m_SortingOrder: 13
   m_Sprite: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -2703,7 +2703,7 @@ TrailRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -2891631
-  m_SortingLayer: 2
+  m_SortingLayer: 3
   m_SortingOrder: 10
   m_Time: 0.05
   m_PreviewTimeScale: 1
@@ -2916,7 +2916,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -2891631
-  m_SortingLayer: 2
+  m_SortingLayer: 3
   m_SortingOrder: 13
   m_Sprite: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -2975,7 +2975,7 @@ TrailRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -2891631
-  m_SortingLayer: 2
+  m_SortingLayer: 3
   m_SortingOrder: 10
   m_Time: 0.05
   m_PreviewTimeScale: 1

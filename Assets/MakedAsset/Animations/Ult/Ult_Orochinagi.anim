@@ -35129,7 +35129,7 @@ AnimationClip:
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
-    intParameter: 60
+    intParameter: 90
     messageOptions: 0
   - time: 0.2
     functionName: VFX_StopOnSocket_Packed
@@ -35158,48 +35158,6 @@ AnimationClip:
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 1802
-    messageOptions: 0
-  - time: 0.6166667
-    functionName: VFX_StopOnSocket_Packed
-    data: 
-    objectReferenceParameter: {fileID: 0}
-    floatParameter: 0
-    intParameter: 773
-    messageOptions: 0
-  - time: 0.6333333
-    functionName: VFX_StartOnSocket_Packed
-    data: 
-    objectReferenceParameter: {fileID: 0}
-    floatParameter: 0
-    intParameter: 773
-    messageOptions: 0
-  - time: 0.68333334
-    functionName: VFX_StopOnSocket_Packed
-    data: 
-    objectReferenceParameter: {fileID: 0}
-    floatParameter: 0
-    intParameter: 773
-    messageOptions: 0
-  - time: 0.7
-    functionName: VFX_StartOnSocket_Packed
-    data: 
-    objectReferenceParameter: {fileID: 0}
-    floatParameter: 0
-    intParameter: 773
-    messageOptions: 0
-  - time: 0.75
-    functionName: VFX_StopOnSocket_Packed
-    data: 
-    objectReferenceParameter: {fileID: 0}
-    floatParameter: 0
-    intParameter: 773
-    messageOptions: 0
-  - time: 0.76666665
-    functionName: VFX_StartOnSocket_Packed
-    data: 
-    objectReferenceParameter: {fileID: 0}
-    floatParameter: 0
-    intParameter: 773
     messageOptions: 0
   - time: 0.8
     functionName: VFX_StopOnSocket_Packed
