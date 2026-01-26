@@ -9,24 +9,30 @@ public class ComboTextManager : MonoBehaviour
     private Coroutine routine;
 
     [Header("Timing")]
-    [SerializeField] private float holdSeconds = 1f;   // 변경된 알파 1초 유지
-    [SerializeField] private float fadeSeconds = 0.5f; // 0.5초 내로 1까지 감소
+    [SerializeField] private float holdSeconds = 1f;   // 알파 유지 시간
+    [SerializeField] private float fadeSeconds = 0.5f; // 페이드아웃에 걸리는 시간
 
     [Header("Colors (Inspector Tuning)")]
-    [SerializeField] private Color32 normalColor = new Color32(255, 255, 255, 255); // 기본 색
-    [SerializeField] private Color32 knockDownColor = new Color32(255, 0, 0, 255);  // 넉다운 색
+    [SerializeField] private Color32 normalColor = new Color32(255, 255, 255, 255);
+    [SerializeField] private Color32 knockDownColor = new Color32(255, 0, 0, 255);
 
     [Header("Alpha Rules")]
-    [SerializeField, Range(0, 255)] private int minAlpha = 1;        // 콤보 끊김/00일 때 알파(요구: 1)
-    [SerializeField, Range(0, 50)] private int alphaPerComboStep = 5; // 콤보 1 증가당 알파 증가량(인스펙터 조절)
+    [SerializeField, Range(0, 25)] private int minAlpha = 1;
+    [SerializeField, Range(0, 50)] private int alphaPerComboStep = 5;
 
-    [Header("Fade Curve (Ease-Out)")]
-    [SerializeField, Range(0.5f, 5f)] private float fadeEasePower = 2.2f; // 클수록 초반 급하강, 후반 완만(우하향 곡선)
+    [Header("Fade Curve")]
+    [Tooltip("X=시간(0~1), Y=알파 비율(1→0). 기본은 우하향 곡선")]
+    [SerializeField]
+    private AnimationCurve fadeCurve =
+        new AnimationCurve(
+            new Keyframe(0f, 1f),
+            new Keyframe(1f, 0f)
+        );
 
     private void Awake()
     {
         comboText = GetComponent<TMP_Text>();
-        ResetCombo(); // 시작 시 00
+        BreakCombo();
     }
 
     // 콤보 증가/갱신
@@ -35,42 +41,36 @@ public class ComboTextManager : MonoBehaviour
         if (comboText == null) return;
 
         combo = Mathf.Clamp(combo, 0, 10);
-
-        // 숫자 포맷: 01, 06, 10
         comboText.text = combo.ToString("00");
 
-        // 현재 알파(유지용)
-        Color32 current = (Color32)comboText.color;
-        byte currentA = current.a;
+        int a = minAlpha + (combo * alphaPerComboStep);
+        a = Mathf.Clamp(a, 0, 255);
+        byte comboAlpha = (byte)a;
 
-        Color32 c;
-        byte targetA;
-
-        if (endByKnockDown)
-        {
-            // ===== 넉다운: 알파값 변경 X, RGB만 레드로 =====
-            c = knockDownColor;
-            targetA = currentA; // 알파 유지
-        }
-        else
-        {
-            // 기본 색 + 알파(콤보 타수 비례, 1타당 +alphaPerComboStep)
-            c = normalColor;
-
-            int a = minAlpha + (combo * alphaPerComboStep);
-            a = Mathf.Clamp(a, 0, 255);
-            targetA = (byte)a;
-        }
-
-        c.a = targetA;
+        Color32 c = endByKnockDown ? knockDownColor : normalColor;
+        c.a = comboAlpha;
         comboText.color = c;
 
         if (routine != null) StopCoroutine(routine);
         routine = StartCoroutine(Co_HoldThenFadeToMin());
     }
 
-    // 콤보 끊김 처리 (넉다운 여부 무관): 00 + 알파 1
-    public void ResetCombo()
+    // 콤보 끊김 신호: 즉시 00으로 바꾸지 말고 "홀드+페이드"를 정상 수행 후 00으로
+    public void BreakCombo()
+    {
+        if (comboText == null) return;
+
+        // 코루틴이 돌고 있으면 "종료 목표"만 예약
+        // => Co_HoldThenFadeToMin 끝에서 00으로 내려주도록 함
+        pendingResetToZero = true;
+
+        // 이미 코루틴이 돌고 있지 않다면 바로 스케줄 시작
+        if (routine == null)
+            routine = StartCoroutine(Co_HoldThenFadeToMin());
+    }
+
+    // 강제 리셋: 즉시 00 + minAlpha (라운드 종료/강제 초기화용)
+    public void ResetComboImmediate()
     {
         if (routine != null)
         {
@@ -78,14 +78,19 @@ public class ComboTextManager : MonoBehaviour
             routine = null;
         }
 
+        pendingResetToZero = false;
+
         if (comboText == null) return;
 
         comboText.text = "00";
-
         Color32 c = normalColor;
-        c.a = (byte)Mathf.Clamp(minAlpha, 0, 255);
+        c.a = (byte)minAlpha;
         comboText.color = c;
     }
+
+    // ===== 내부 플래그 추가 =====
+    private bool pendingResetToZero = false;
+
 
     private IEnumerator Co_HoldThenFadeToMin()
     {
@@ -94,7 +99,7 @@ public class ComboTextManager : MonoBehaviour
 
         Color32 start = (Color32)comboText.color;
         byte startA = start.a;
-        byte endA = (byte)Mathf.Clamp(minAlpha, 0, 255);
+        byte endA = (byte)minAlpha;
 
         if (startA <= endA) yield break;
 
@@ -102,14 +107,11 @@ public class ComboTextManager : MonoBehaviour
         while (t < fadeSeconds)
         {
             t += Time.deltaTime;
-            float u = (fadeSeconds <= 0f) ? 1f : Mathf.Clamp01(t / fadeSeconds);
+            float u = Mathf.Clamp01(t / fadeSeconds);
 
-            // ===== 우하향 곡선(Ease-Out) =====
-            // u=0 -> 0, u=1 -> 1
-            // ease = 1 - (1-u)^p  (p>1일수록 초반 가파르게 내려가고 후반 완만)
-            float ease = 1f - Mathf.Pow(1f - u, fadeEasePower);
-
-            byte a = (byte)Mathf.RoundToInt(Mathf.Lerp(startA, endA, ease));
+            // AnimationCurve 기반 우하향 페이드
+            float curve = fadeCurve.Evaluate(u); // 1 → 0
+            byte a = (byte)Mathf.RoundToInt(Mathf.Lerp(endA, startA, curve));
 
             Color32 c = (Color32)comboText.color;
             c.a = a;
