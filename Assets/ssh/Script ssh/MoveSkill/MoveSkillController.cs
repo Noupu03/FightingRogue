@@ -19,6 +19,10 @@ public class MoveSkillControl : MonoBehaviour
     [SerializeField] private string moveSkillTagName = "MoveSkill";
     [SerializeField] private bool useFacingFlip = true;
 
+    [Header("End Behavior")]
+    [SerializeField] private bool stopVelocityOnExit = true;   // 이동기 종료 시 속도 0
+    [SerializeField] private bool stopAngularOnExit = true;    // 회전도 0(원하면)
+
     private Rigidbody2D rb;
     private Animator animator;
 
@@ -27,6 +31,9 @@ public class MoveSkillControl : MonoBehaviour
     // ===== 상태 추적 =====
     private int lastStateHash = 0;
     private bool prevMoveEnabled = false;
+
+    // MoveSkill 진입/이탈 감지용
+    private bool prevInMoveSkill = false;
 
     private void Awake()
     {
@@ -42,9 +49,24 @@ public class MoveSkillControl : MonoBehaviour
         AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
         bool inMoveSkill = state.tagHash == moveSkillTagHash;
 
+        // ===== MoveSkill 종료(태그 이탈) 감지 =====
+        if (prevInMoveSkill && !inMoveSkill)
+        {
+            // 이동기 종료 시 운동에너지(속도) 초기화
+            StopMotionOnExit();
+
+            // 추적값 초기화
+            lastStateHash = 0;
+            prevMoveEnabled = false;
+            prevInMoveSkill = false;
+            return;
+        }
+
+        prevInMoveSkill = inMoveSkill;
+
         if (!inMoveSkill)
         {
-            // MoveSkill 밖으로 나가면 추적값 초기화
+            // MoveSkill 밖
             lastStateHash = 0;
             prevMoveEnabled = false;
             return;
@@ -61,13 +83,27 @@ public class MoveSkillControl : MonoBehaviour
             prevMoveEnabled = false;
         }
 
-        // 핵심: moveEnabled가 false -> true로 바뀌는 순간마다 Apply
+        // moveEnabled가 false -> true로 바뀌는 순간마다 Apply
         if (moveEnabled && !prevMoveEnabled)
         {
             ApplyMove();
         }
 
+        // (옵션) moveEnabled가 true -> false로 꺼지는 순간에도 정지시키고 싶으면
+        // if (!moveEnabled && prevMoveEnabled) StopMotionOnExit();
+
         prevMoveEnabled = moveEnabled;
+    }
+
+    private void StopMotionOnExit()
+    {
+        if (!stopVelocityOnExit && !stopAngularOnExit) return;
+
+        if (stopVelocityOnExit)
+            rb.linearVelocity = Vector2.zero;
+
+        if (stopAngularOnExit)
+            rb.angularVelocity = 0f;
     }
 
     private void ApplyMove()

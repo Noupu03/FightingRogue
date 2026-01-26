@@ -18,8 +18,10 @@ public class ComboTextManager : MonoBehaviour
 
     [Header("Alpha Rules")]
     [SerializeField, Range(0, 255)] private int minAlpha = 1;        // 콤보 끊김/00일 때 알파(요구: 1)
-    [SerializeField, Range(0, 255)] private int knockDownAlpha = 60; // 넉다운 종료 시 알파
     [SerializeField, Range(0, 50)] private int alphaPerComboStep = 5; // 콤보 1 증가당 알파 증가량(인스펙터 조절)
+
+    [Header("Fade Curve (Ease-Out)")]
+    [SerializeField, Range(0.5f, 5f)] private float fadeEasePower = 2.2f; // 클수록 초반 급하강, 후반 완만(우하향 곡선)
 
     private void Awake()
     {
@@ -37,14 +39,18 @@ public class ComboTextManager : MonoBehaviour
         // 숫자 포맷: 01, 06, 10
         comboText.text = combo.ToString("00");
 
+        // 현재 알파(유지용)
+        Color32 current = (Color32)comboText.color;
+        byte currentA = current.a;
+
         Color32 c;
         byte targetA;
 
         if (endByKnockDown)
         {
-            // 넉다운으로 콤보 종료
+            // ===== 넉다운: 알파값 변경 X, RGB만 레드로 =====
             c = knockDownColor;
-            targetA = (byte)Mathf.Clamp(knockDownAlpha, 0, 255);
+            targetA = currentA; // 알파 유지
         }
         else
         {
@@ -53,7 +59,6 @@ public class ComboTextManager : MonoBehaviour
 
             int a = minAlpha + (combo * alphaPerComboStep);
             a = Mathf.Clamp(a, 0, 255);
-
             targetA = (byte)a;
         }
 
@@ -99,7 +104,12 @@ public class ComboTextManager : MonoBehaviour
             t += Time.deltaTime;
             float u = (fadeSeconds <= 0f) ? 1f : Mathf.Clamp01(t / fadeSeconds);
 
-            byte a = (byte)Mathf.RoundToInt(Mathf.Lerp(startA, endA, u));
+            // ===== 우하향 곡선(Ease-Out) =====
+            // u=0 -> 0, u=1 -> 1
+            // ease = 1 - (1-u)^p  (p>1일수록 초반 가파르게 내려가고 후반 완만)
+            float ease = 1f - Mathf.Pow(1f - u, fadeEasePower);
+
+            byte a = (byte)Mathf.RoundToInt(Mathf.Lerp(startA, endA, ease));
 
             Color32 c = (Color32)comboText.color;
             c.a = a;
