@@ -2,8 +2,8 @@ using UnityEngine;
 using UnityEngine.Audio;
 
 /// <summary>
-/// Time.timeScale이 0(또는 임계값 이하)인 동안 HitStop 스냅샷으로 전환,
-/// 정상 시간으로 복귀하면 Normal 스냅샷으로 복귀.
+/// Time.timeScale이 임계값 이하이면 HitStop 스냅샷으로 전환,
+/// 정상(임계값 초과)으로 복귀하면 Normal 스냅샷으로 복귀.
 /// (TimeStopManager 교체 없이 동작)
 /// </summary>
 [DisallowMultipleComponent]
@@ -14,15 +14,15 @@ public class HitStopAudioFxBySnapshot : MonoBehaviour
     [SerializeField] private AudioMixerSnapshot hitStopSnapshot;
 
     [Header("Transition (seconds)")]
-    [Tooltip("timeScale=0에서도 멈추지 않게 즉시 적용하려면 0 권장.")]
+    [Tooltip("timeScale이 매우 낮을 때 즉시 적용하려면 0 권장.")]
     [SerializeField] private float hitStopTransitionTime = 0f;
 
     [Tooltip("복귀는 짧게 페이드 주고 싶으면 0.02~0.1 정도.")]
     [SerializeField] private float normalTransitionTime = 0.05f;
 
-    [Header("Detect HitStop by Time.timeScale")]
-    [Tooltip("Time.timeScale이 이 값 이하이면 '시간정지'로 간주.")]
-    [SerializeField, Range(0f, 0.1f)] private float timeScaleThreshold = 0.0001f;
+    [Header("Detect by Time.timeScale")]
+    [Tooltip("Time.timeScale이 이 값 이하이면 '히트스톱/슬로모 효과'로 간주.")]
+    [SerializeField, Range(0f, 5f)] private float timeScaleThreshold = 0.0001f;
 
     [Tooltip("true면 Time.timeScale을 감시해서 자동 적용(추천).")]
     [SerializeField] private bool autoDetectByTimeScale = true;
@@ -51,10 +51,13 @@ public class HitStopAudioFxBySnapshot : MonoBehaviour
 
     private void SyncByTimeScale()
     {
-        bool isTimeStopped = Time.timeScale <= timeScaleThreshold;
+        // "현재 시간 속도"가 threshold 이하인지로 판단
+        float currentTimeScale = Time.timeScale;
+
+        bool isBelowThreshold = currentTimeScale <= timeScaleThreshold;
         bool manualHold = allowManualHold && _manualHoldCount > 0;
 
-        if (isTimeStopped || manualHold)
+        if (isBelowThreshold || manualHold)
             ApplyHitStopIfNeeded();
         else
             ApplyNormalIfNeeded();
@@ -65,7 +68,6 @@ public class HitStopAudioFxBySnapshot : MonoBehaviour
         if (_applied) return;
         if (hitStopSnapshot == null) return;
 
-        // timeScale=0이면 transitionTime>0이 “멈춘 것처럼” 느껴질 수 있어 0 권장.
         hitStopSnapshot.TransitionTo(Mathf.Max(0f, hitStopTransitionTime));
         _applied = true;
     }
@@ -81,7 +83,6 @@ public class HitStopAudioFxBySnapshot : MonoBehaviour
 
     // -------------------------
     // (선택) 수동 제어 API
-    // TimeStopManager에서 한 줄 호출로 더 확실히 묶고 싶을 때 사용
     // -------------------------
 
     /// <summary>히트스톱 효과를 강제로 유지 시작(카운트 방식).</summary>
@@ -97,6 +98,7 @@ public class HitStopAudioFxBySnapshot : MonoBehaviour
     {
         if (!allowManualHold) return;
         _manualHoldCount = Mathf.Max(0, _manualHoldCount - 1);
+
         if (autoDetectByTimeScale)
             SyncByTimeScale();
         else if (_manualHoldCount == 0)

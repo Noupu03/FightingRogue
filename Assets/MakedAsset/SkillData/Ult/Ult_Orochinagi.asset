@@ -30,4 +30,5 @@ MonoBehaviour:
   - keyData: 256
     timeData: 7
   anim: {fileID: 7400000, guid: b8a96f8f1fdd8c04a9f96090d4eeee72, type: 2}
-  skillCost: 50
+  skillCost: 5
+  baseSkill: {fileID: 0}

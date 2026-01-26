@@ -1337,7 +1337,7 @@ Transform:
   m_GameObject: {fileID: 547452819}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 9.4458, z: 0}
+  m_LocalPosition: {x: 0, y: 13.68, z: 0}
   m_LocalScale: {x: 35.5, y: 3.1117, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1548,6 +1548,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a9df55694bb3094449f7bd427bbaa107, type: 2}
   - {fileID: 11400000, guid: bf1aae4686671384fb2987b125946b02, type: 2}
   - {fileID: 11400000, guid: 1323a4b1664ef2348ab31150b80bd9d0, type: 2}
+  - {fileID: 11400000, guid: b8cf4c3ed78e6e74fb6f6db2b7bc2752, type: 2}
   - {fileID: 11400000, guid: a68c9347b0674b94dbf9bcd62ae40152, type: 2}
   - {fileID: 11400000, guid: 9cdb8c368498df5429aae11e9f7486a7, type: 2}
   - {fileID: 11400000, guid: c5e563419d306df49b2162fafa60310e, type: 2}
@@ -2947,8 +2948,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -0.0139, y: 0}
-  m_SizeDelta: {x: 100, y: 100}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 1, y: 1}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1283976740
 MonoBehaviour:
@@ -2997,8 +2998,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 3.2
-  m_fontSizeBase: 3.2
+  m_fontSize: 3
+  m_fontSizeBase: 3
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -3036,7 +3037,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_margin: {x: 0.3336947, y: 0.38214827, z: 0.35248882, w: 0.38918173}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   _SortingLayer: 0
@@ -3089,9 +3090,9 @@ MeshRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: -933694683
-  m_SortingLayer: 2
-  m_SortingOrder: -3
+  m_SortingLayerID: -831733949
+  m_SortingLayer: 1
+  m_SortingOrder: -10
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!114 &1283976742
 MonoBehaviour:
@@ -3105,8 +3106,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cedac4564efec9b41a010cd4f6a4181c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ComboTextManager
-  holdSeconds: 1
-  fadeSeconds: 0.5
+  holdSeconds: 0.5
+  fadeSeconds: 0.1
+  minFontSize: 3
+  maxFontSize: 3.45
   normalColor:
     serializedVersion: 2
     rgba: 4294967295
@@ -3114,7 +3117,31 @@ MonoBehaviour:
     serializedVersion: 2
     rgba: 4278190335
   minAlpha: 1
-  knockDownAlpha: 60
+  alphaPerComboStep: 25
+  fadeCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1 &1375713067
 GameObject:
   m_ObjectHideFlags: 0
@@ -3321,8 +3348,8 @@ Transform:
   m_GameObject: {fileID: 1392220438}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -14.65, y: 0.3, z: 0}
-  m_LocalScale: {x: 5, y: 20, z: 1}
+  m_LocalPosition: {x: -18.7, y: 0.3, z: 0}
+  m_LocalScale: {x: 12.625, y: 26.666, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -4541,8 +4568,8 @@ Transform:
   m_GameObject: {fileID: 1911967968}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 14.65, y: 0.3, z: 0}
-  m_LocalScale: {x: 5, y: 20, z: 1}
+  m_LocalPosition: {x: 18.7, y: 0.3, z: 0}
+  m_LocalScale: {x: 12.625, y: 26.5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -4594,8 +4621,8 @@ MonoBehaviour:
   normalSnapshot: {fileID: 24500006, guid: b79e3fc6618877d48b22baf596426602, type: 2}
   hitStopSnapshot: {fileID: -5672448778847223242, guid: b79e3fc6618877d48b22baf596426602, type: 2}
   hitStopTransitionTime: 0.25
-  normalTransitionTime: 0.2
-  timeScaleThreshold: 0.1
+  normalTransitionTime: 0.25
+  timeScaleThreshold: 1
   autoDetectByTimeScale: 1
   allowManualHold: 1
 --- !u!1 &1940997833

@@ -14,11 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Skill
   skillName: GuardDash
   lastAnime:
+  - Idle
+  - Run
   - Guard
   - Crouch_Guard
-  - ' Idle'
   command:
   - keyData: 72
-    timeData: 1
+    timeData: 5
   anim: {fileID: 7400000, guid: 327d3d9e4c1f8a142af04f7cbb732158, type: 2}
   skillCost: 0
+  baseSkill: {fileID: 0}

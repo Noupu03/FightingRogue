@@ -9,8 +9,12 @@ public class ComboTextManager : MonoBehaviour
     private Coroutine routine;
 
     [Header("Timing")]
-    [SerializeField] private float holdSeconds = 1f;   // 알파 유지 시간
-    [SerializeField] private float fadeSeconds = 0.5f; // 페이드아웃에 걸리는 시간
+    [SerializeField] private float holdSeconds = 1f;
+    [SerializeField] private float fadeSeconds = 2f;   // 2초 페이드
+
+    [Header("Font Size Scaling (Combo 0 -> 10)")]
+    [SerializeField] private float minFontSize = 3f;    // 0 (정규화 0)
+    [SerializeField] private float maxFontSize = 3.5f;  // 1 (정규화 1)
 
     [Header("Colors (Inspector Tuning)")]
     [SerializeField] private Color32 normalColor = new Color32(255, 255, 255, 255);
@@ -21,19 +25,23 @@ public class ComboTextManager : MonoBehaviour
     [SerializeField, Range(0, 50)] private int alphaPerComboStep = 5;
 
     [Header("Fade Curve")]
-    [Tooltip("X=시간(0~1), Y=알파 비율(1→0). 기본은 우하향 곡선")]
+    [Tooltip("X=시간(0~1), Y=비율(1→0). 알파/폰트 모두 동일 곡선 사용")]
     [SerializeField]
     private AnimationCurve fadeCurve =
         new AnimationCurve(
-            new Keyframe(0f, 1f),
-            new Keyframe(1f, 0f)
+            new Keyframe(0.00f, 1.00f, 0f, -12f),
+            new Keyframe(0.05f, 0.35f, 0f, -10f),
+            new Keyframe(0.15f, 0.15f, 0f, -6f),
+            new Keyframe(1.00f, 0.00f, 0f, 0f)
         );
+
     private int comboUiVersion = 0;
+    private bool pendingResetToZero = false;
 
     private void Awake()
     {
         comboText = GetComponent<TMP_Text>();
-        BreakCombo();
+        ResetComboImmediate();
     }
 
     // 콤보 증가/갱신
@@ -41,11 +49,16 @@ public class ComboTextManager : MonoBehaviour
     {
         if (comboText == null) return;
 
-        pendingResetToZero = false;   // 새 콤보 들어오면 브레이크 예약 취소
+        pendingResetToZero = false;
         comboUiVersion += 1;
         int myVersion = comboUiVersion;
 
         combo = Mathf.Clamp(combo, 0, 10);
+
+        // 콤보(0~10) -> 폰트( min~max )
+        float combo01 = combo / 10f;
+        comboText.fontSize = Mathf.Lerp(minFontSize, maxFontSize, combo01);
+
         comboText.text = combo.ToString("00");
 
         int a = minAlpha + (combo * alphaPerComboStep);
@@ -57,28 +70,24 @@ public class ComboTextManager : MonoBehaviour
         comboText.color = c;
 
         if (routine != null) StopCoroutine(routine);
-        routine = StartCoroutine(Co_HoldThenFadeToMin(myVersion));
+        routine = StartCoroutine(Co_HoldThenFadeToZero(myVersion));
     }
 
-
-    // 콤보 끊김 신호: 즉시 00으로 바꾸지 말고 "홀드+페이드"를 정상 수행 후 00으로
+    // 콤보 끊김 신호
     public void BreakCombo()
     {
         if (comboText == null) return;
 
         pendingResetToZero = true;
 
-        // 브레이크도 하나의 이벤트로 취급해서 토큰 갱신
         comboUiVersion += 1;
         int myVersion = comboUiVersion;
 
-        // 이미 코루틴이 돌아가고 있어도, 타이밍 꼬임 방지 위해 '지금부터' 다시 스케줄
         if (routine != null) StopCoroutine(routine);
-        routine = StartCoroutine(Co_HoldThenFadeToMin(myVersion));
+        routine = StartCoroutine(Co_HoldThenFadeToZero(myVersion));
     }
 
-
-    // 강제 리셋: 즉시 00 + minAlpha (라운드 종료/강제 초기화용)
+    // 강제 리셋
     public void ResetComboImmediate()
     {
         if (routine != null)
@@ -92,16 +101,14 @@ public class ComboTextManager : MonoBehaviour
         if (comboText == null) return;
 
         comboText.text = "00";
+        comboText.fontSize = minFontSize;
+
         Color32 c = normalColor;
-        c.a = (byte)minAlpha;
+        c.a = (byte)Mathf.Clamp(minAlpha, 0, 255);
         comboText.color = c;
     }
 
-    // ===== 내부 플래그 추가 =====
-    private bool pendingResetToZero = false;
-
-
-    private IEnumerator Co_HoldThenFadeToMin(int myVersion)
+    private IEnumerator Co_HoldThenFadeToZero(int myVersion)
     {
         if (holdSeconds > 0f)
             yield return new WaitForSeconds(holdSeconds);
@@ -109,11 +116,18 @@ public class ComboTextManager : MonoBehaviour
         if (comboText == null) yield break;
         if (myVersion != comboUiVersion) yield break;
 
-        Color32 start = (Color32)comboText.color;
-        byte startA = start.a;
-        byte endA = (byte)Mathf.Clamp(minAlpha, 0, 255);
+        // 마지막 알파(절대값)
+        byte startA = ((Color32)comboText.color).a;
 
-        if (startA > endA)
+        // 폰트 정규화(0=minFontSize, 1=maxFontSize)에서 시작값을 잡고,
+        // 동일 곡선(1->0)로 0까지 떨어뜨림
+        float startFont01;
+        if (Mathf.Approximately(minFontSize, maxFontSize))
+            startFont01 = 0f;
+        else
+            startFont01 = Mathf.Clamp01(Mathf.InverseLerp(minFontSize, maxFontSize, comboText.fontSize));
+
+        if (fadeSeconds > 0f)
         {
             float t = 0f;
             while (t < fadeSeconds)
@@ -123,12 +137,18 @@ public class ComboTextManager : MonoBehaviour
                 t += Time.deltaTime;
                 float u = Mathf.Clamp01(t / fadeSeconds);
 
-                float curve = fadeCurve.Evaluate(u); // 1 -> 0
-                byte a = (byte)Mathf.RoundToInt(Mathf.Lerp(endA, startA, curve));
+                // 1 -> 0
+                float ratio = Mathf.Clamp01(fadeCurve.Evaluate(u));
 
+                // Alpha: 마지막 알파 * ratio
+                byte a = (byte)Mathf.Clamp(Mathf.RoundToInt(startA * ratio), 0, 255);
                 Color32 c = (Color32)comboText.color;
                 c.a = a;
                 comboText.color = c;
+
+                // Font: (정규화 시작값) * ratio -> 다시 min~max로 변환
+                float font01 = startFont01 * ratio;
+                comboText.fontSize = Mathf.Lerp(minFontSize, maxFontSize, font01);
 
                 yield return null;
             }
@@ -136,10 +156,11 @@ public class ComboTextManager : MonoBehaviour
 
         if (myVersion != comboUiVersion) yield break;
 
-        // 페이드 끝나면 "00"으로 정리(배경에 남지 않게)
         comboText.text = "00";
+        comboText.fontSize = minFontSize;
+
         Color32 final = normalColor;
-        final.a = endA;
+        final.a = 0;
         comboText.color = final;
 
         routine = null;
