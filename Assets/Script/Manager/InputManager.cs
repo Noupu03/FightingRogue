@@ -7,19 +7,16 @@ using UnityEngine.InputSystem;
 
 #nullable enable
 
-//
-
 public class InputManager : MonoBehaviour
 {
-
-    public PlayerStruct playerData;//플레이어 Anim 가져오기 용
+    public PlayerStruct playerData;//플레이어 데이터
 
     InputActionMap actionMap; //키 설정 맵
     public CircularDeque<InputKey> bufferkeys; //키입력 버퍼
     public InputState nowState; //버퍼저장용 enumData
 
-    public int timingContol; //커맨드가 현재 몇 프레임이후에 나갔는지 계산
-    private int actionDelay = 0;//Action 직전 기달리기용
+    public int timingContol; //커맨드 시간계산요
+    public int actionDelay = 0;//Action 직전 기달리기용
 
     private Animator animator;//애님 데이터
 
@@ -33,7 +30,6 @@ public class InputManager : MonoBehaviour
     private int MoveTagHash = Animator.StringToHash("Move");
     private int GuardTagHash = Animator.StringToHash("Guard");
 
-    //setting
     private void Start()
     {
         playerManager = FindAnyObjectByType<PlayerManager>().GetComponent<PlayerManager>();
@@ -79,6 +75,7 @@ public class InputManager : MonoBehaviour
                 if (n >= 1) return n - 1;
             }
         }
+
         return -1;
     }
 
@@ -107,32 +104,25 @@ public class InputManager : MonoBehaviour
             actionDelay++;
             if (actionDelay >= 3)//3프레임 대기
             {
-
+                actionDelay = 0;
                 timingContol = 0;
                 ActionSkill();
             }
         }
-
         AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(0);
-        //케이스1. 애니메이션 재생다할시 (조건1. 가드아님, 조건 2 이동아님, 조건 3.애니메이션 끝날 시) 
-        if ((stateInfo.tagHash != MoveTagHash) && (stateInfo.normalizedTime >= 1.0f)
-        || (stateInfo.tagHash == GuardTagHash) && (((isNextSkill != null) ? isNextSkill.skillName : "Null") == "GuardDash"))//가드 대시용 예외
+        if ((stateInfo.tagHash != GuardTagHash) && (stateInfo.tagHash != MoveTagHash) && (stateInfo.normalizedTime >= 1.0f))
         {
             if (isNextSkill != null)
             {
-                Debug.Log($"EndAnim{isNextSkill.skillName}");
+                Debug.Log($"도시테!!!!!!!!!!!{isNextSkill.skillName}");
                 animator.Play(isNextSkill.skillName);
                 isNextSkill = null;
             }
             else
             {
-                if(stateInfo.tagHash != GuardTagHash)
-                {
-
-                    Debug.Log("!!!!!!!!!!!테시도");
-                    animator.SetBool("NowAttack", false);
-                    animator.SetTrigger("AttackEnded");
-                }
+                Debug.Log("!!!!!!!!!!!테시도");
+                animator.SetBool("NowAttack", false);
+                animator.SetTrigger("AttackEnded");
             }
         }
         EnableControl();
@@ -151,6 +141,7 @@ public class InputManager : MonoBehaviour
         bufferkeys.AddData(new InputKey(nowState, timingContol));
         Debug.Log($"입력 감지됨! 액션 이름: {nowState},{timingContol}");
     }
+
     //입력 해제시 호출
     private void canceledInvoked(InputAction.CallbackContext context)
     {
