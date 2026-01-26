@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -99,7 +100,7 @@ public class InputManager : MonoBehaviour
         timingContol++;//딜레이 프레임
 
         //커맨드 보낼 수 있는 상태인지 아닌 상태인지 검사
-        if (/*animator.GetBool("NowAttack") == false &*/ (((bufferkeys.TryGetRear().keyData & (InputState.weekAttack | InputState.StrongAttack | InputState.Shield | InputState.Ultimate)) != 0) | actionDelay != 0))
+        if (/*animator.GetBool("NowAttack") == false &*/ (((bufferkeys.TryGetRear().keyData & (InputState.weekAttack | InputState.StrongAttack | InputState.Shield | InputState.Ultimate | InputState.Burst)) != 0) | actionDelay != 0))
         {
             actionDelay++;
             if (actionDelay >= 3)//3프레임 대기
@@ -110,7 +111,10 @@ public class InputManager : MonoBehaviour
             }
         }
         AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(0);
-        if ((stateInfo.tagHash != GuardTagHash) && (stateInfo.tagHash != MoveTagHash) && (stateInfo.normalizedTime >= 1.0f))
+
+        if ((stateInfo.tagHash != GuardTagHash) && (stateInfo.tagHash != MoveTagHash) && (stateInfo.normalizedTime >= 1.0f)
+        || ((stateInfo.tagHash == GuardTagHash) && (((isNextSkill != null) ? isNextSkill.skillName : "Null") == "GuardDash"))
+         || ( (((isNextSkill != null) ? isNextSkill.skillName : "Null") == "Burst")))
         {
             if (isNextSkill != null)
             {
@@ -187,14 +191,20 @@ public class InputManager : MonoBehaviour
         List<InputKey> bufferData = bufferkeys.ToList();
         bool found = false;
         Debug.Log(playerData);
-
         int direction = 0;
-
-        if (playerManager == null) return;
-        if (playerIndex < 0) return;
-
         List<Skill> unlocked = playerManager.GetUnlockedSkills(playerIndex);
-        if (unlocked == null) return;
+        //예외처리들
+        {
+            if (playerManager == null) return;
+            if (playerIndex < 0) return;
+            if (unlocked == null) return;
+        }
+        //강제버스트 예외처리
+        if ((bufferData[0].keyData & InputState.Burst)!=0)
+        {
+            animator.CrossFade("Burst", 0.1f);
+            return;
+        }
 
         foreach (Skill Skill in unlocked)
         {
@@ -247,6 +257,7 @@ public class InputManager : MonoBehaviour
                             break;
                         }
                     }
+
 
                     if (found)
                     {
