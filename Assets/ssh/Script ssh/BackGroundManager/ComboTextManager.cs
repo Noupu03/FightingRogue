@@ -13,12 +13,13 @@ public class ComboTextManager : MonoBehaviour
     [SerializeField] private float fadeSeconds = 0.5f; // 0.5초 내로 1까지 감소
 
     [Header("Colors (Inspector Tuning)")]
-    [SerializeField] private Color32 normalColor = new Color32(255, 255, 255, 255);   // 기본 색
-    [SerializeField] private Color32 knockDownColor = new Color32(255, 0, 0, 255);    // 넉다운 색(요구: 빨강)
+    [SerializeField] private Color32 normalColor = new Color32(255, 255, 255, 255); // 기본 색
+    [SerializeField] private Color32 knockDownColor = new Color32(255, 0, 0, 255);  // 넉다운 색
 
     [Header("Alpha Rules")]
-    [SerializeField, Range(0, 255)] private int minAlpha = 1;          // 최소 알파(00일 때도 1)
-    [SerializeField, Range(0, 255)] private int knockDownAlpha = 60;   // 넉다운 종료 시 알파 60
+    [SerializeField, Range(0, 255)] private int minAlpha = 1;        // 콤보 끊김/00일 때 알파(요구: 1)
+    [SerializeField, Range(0, 255)] private int knockDownAlpha = 60; // 넉다운 종료 시 알파
+    [SerializeField, Range(0, 50)] private int alphaPerComboStep = 5; // 콤보 1 증가당 알파 증가량(인스펙터 조절)
 
     private void Awake()
     {
@@ -47,23 +48,23 @@ public class ComboTextManager : MonoBehaviour
         }
         else
         {
-            // 기본 색 + 알파(콤보 타수 비례) 1부터 +1 => A = combo (최소 1)
+            // 기본 색 + 알파(콤보 타수 비례, 1타당 +alphaPerComboStep)
             c = normalColor;
 
-            int a = combo;
-            if (a < minAlpha) a = minAlpha;
+            int a = minAlpha + (combo * alphaPerComboStep);
+            a = Mathf.Clamp(a, 0, 255);
 
-            targetA = (byte)Mathf.Clamp(a, 0, 255);
+            targetA = (byte)a;
         }
 
         c.a = targetA;
         comboText.color = c;
 
         if (routine != null) StopCoroutine(routine);
-        routine = StartCoroutine(Co_HoldThenFadeToOne());
+        routine = StartCoroutine(Co_HoldThenFadeToMin());
     }
 
-    // 콤보 끊김 처리 (넉다운 여부 무관): 00으로 줄어야 함
+    // 콤보 끊김 처리 (넉다운 여부 무관): 00 + 알파 1
     public void ResetCombo()
     {
         if (routine != null)
@@ -81,7 +82,7 @@ public class ComboTextManager : MonoBehaviour
         comboText.color = c;
     }
 
-    private IEnumerator Co_HoldThenFadeToOne()
+    private IEnumerator Co_HoldThenFadeToMin()
     {
         if (holdSeconds > 0f)
             yield return new WaitForSeconds(holdSeconds);
