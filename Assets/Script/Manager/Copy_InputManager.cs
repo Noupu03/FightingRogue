@@ -1,0 +1,335 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using Unity.VisualScripting;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+#nullable enable
+
+public class Copy_InputManager : MonoBehaviour
+{
+    public PlayerStruct playerData;//플레이어 데이터
+
+    InputActionMap actionMap; //키 설정 맵
+    public CircularDeque<InputKey> bufferkeys; //키입력 버퍼
+    public InputState nowState; //버퍼저장용 enumData
+
+    public int timingContol; //커맨드 시간계산요
+    public int actionDelay = 0;//Action 직전 기달리기용
+
+    private Animator animator;//애님 데이터
+
+    private bool inputLocked = false; //송성현 : 상점 등에서 입력/스킬 잠금
+
+    // ===== 추가: PlayerManager 참조 + 플레이어 인덱스 =====
+    private PlayerManager playerManager;
+    private int playerIndex = -1;
+
+    List<InputKey> isNextSkill; //모션 버퍼
+    private int MoveTagHash = Animator.StringToHash("Move");
+    private int GuardTagHash = Animator.StringToHash("Guard");
+
+    private void Start()
+    {
+        playerManager = FindAnyObjectByType<PlayerManager>().GetComponent<PlayerManager>();
+        PlayerStruct? data = playerManager.GetPlayerStruct(gameObject.name);
+        actionMap = playerManager.GetPlayerActionmap(gameObject.name);
+
+        // ===== 추가: 플레이어 인덱스 계산 =====
+        playerIndex = ResolvePlayerIndex(gameObject.name);
+
+        if (data.HasValue)
+        {
+            playerData = data.Value;
+            //Anim 이거는 분리해야함
+            animator = playerData.animator;
+
+            bufferkeys = new CircularDeque<InputKey>();
+            //버그예외처리필요
+            actionMap.Enable();
+
+            foreach (var action in actionMap)
+            {
+                action.performed += performInvoked;
+                action.canceled += canceledInvoked;
+            }
+        }
+        else
+        {
+            Debug.LogError("플레이어 데이터를 불러오지 못했습니다.");
+        }
+    }
+
+    // ===== 추가: 이름으로 인덱스 추정(P1=0, P2=1) =====
+    private int ResolvePlayerIndex(string objName)
+    {
+        if (string.Equals(objName, "P1", StringComparison.OrdinalIgnoreCase)) return 0;
+        if (string.Equals(objName, "P2", StringComparison.OrdinalIgnoreCase)) return 1;
+
+        for (int i = 0; i < objName.Length; i++)
+        {
+            if (char.IsDigit(objName[i]))
+            {
+                int n = objName[i] - '0';
+                if (n >= 1) return n - 1;
+            }
+        }
+
+        return -1;
+    }
+
+    void OnDestroy()
+    {
+        actionDelay = 0;
+        //버그예외처리필요
+        if (actionMap == null) return;
+
+        foreach (var action in actionMap)
+        {
+            action.performed -= performInvoked;
+            action.canceled -= canceledInvoked;
+        }
+    }
+
+    private void FixedUpdate()
+    {
+        if (!actionMap.enabled) return;
+        animator.SetBool("IsControl", false);
+        timingContol++;//딜레이 프레임
+
+        //커맨드 보낼 수 있는 상태인지 아닌 상태인지 검사
+        if (/*animator.GetBool("NowAttack") == false &*/ (((bufferkeys.TryGetRear().keyData & (InputState.weekAttack | InputState.StrongAttack | InputState.Shield | InputState.Ultimate | InputState.Burst)) != 0) | actionDelay != 0))
+        {
+            actionDelay++;
+            if (actionDelay >= 3)//3프레임 대기
+            {
+                actionDelay = 0;
+                timingContol = 0;
+                ActionSkill();
+            }
+        }
+        AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(0);
+
+        //애니메이션이 끝날 때 발동을 Actionskill에 내장
+        if ((stateInfo.tagHash != GuardTagHash) && (stateInfo.tagHash != MoveTagHash) && (stateInfo.normalizedTime >= 1.0f))
+        {
+            if (isNextSkill != null)
+            {
+                //애니메이션이 끝나면
+            }
+            else
+            {
+                //다음 버퍼가 없으면 초기화
+                Debug.Log("!!!!!!!!!!!테시도");
+                animator.SetBool("NowAttack", false);
+                animator.SetTrigger("AttackEnded");
+            }
+        }
+        EnableControl();
+    }
+
+    //입력 감지시 호출
+    private void performInvoked(InputAction.CallbackContext context)
+    {
+        if (inputLocked) return; //송성현 :락이면 버퍼에 절대 쌓지 않음
+
+        if (Enum.TryParse<InputState>(context.action.name, out InputState data))
+        {
+            nowState |= data;
+        }
+        BufferClear(timingContol);
+        bufferkeys.AddData(new InputKey(nowState, timingContol));
+        Debug.Log($"입력 감지됨! 액션 이름: {nowState},{timingContol}");
+    }
+
+    //입력 해제시 호출
+    private void canceledInvoked(InputAction.CallbackContext context)
+    {
+        if (inputLocked) return; //송성현 :락이면 버퍼에 절대 쌓지 않음
+        if (Enum.TryParse<InputState>(context.action.name, out InputState data))
+        {
+            nowState &= ~data;
+        }
+        BufferClear(timingContol);
+        bufferkeys.AddData(new InputKey(nowState, timingContol));
+        Debug.Log($"입력 감지됨! 액션 이름: {nowState},{timingContol}");
+    }
+
+    //버퍼에 등록될 때마다 15프레임 지난 입력들은 삭제
+    void BufferClear(int time)
+    {
+        while ((15 < (time - bufferkeys.TryGetFront().timeData)) & (!bufferkeys.is_empty()))
+        {
+            Debug.Log($"현재시간 {time}, 지금시간{bufferkeys.TryGetRear().timeData}, {time - bufferkeys.TryGetRear().timeData}");
+            bufferkeys.DeleteFront();
+        }
+    }
+
+    //animation clip 시작할 때 호출
+    public void DisableControl()
+    {
+        animator.SetBool("NowAttack", true);
+    }
+
+    //animation clip 끝났을 때 호출
+    public void EnableControl() //원래 모든 애니메이션 종료지점에 있었는데 가드 해제시에만 호출되도록 되어버린 흔적기관
+    {
+        AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(0);
+        if ((stateInfo.tagHash == GuardTagHash) & ((nowState & InputState.Shield) == 0))
+        {
+            animator.SetBool("NowAttack", false);
+            animator.SetTrigger("AttackEnded");
+        }
+    }
+
+    public void ActionSkill()
+    {
+        AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(0);
+        List<InputKey> bufferData = bufferkeys.ToList();
+        bool found = false;
+        Debug.Log(playerData);
+        int direction = 0;
+        List<Skill> unlocked = playerManager.GetUnlockedSkills(playerIndex);
+        //예외처리들
+        {
+            if (playerManager == null) return;
+            if (playerIndex < 0) return;
+            if (unlocked == null) return;
+        }
+        //강제버스트 예외처리
+        if ((bufferData[0].keyData & InputState.Burst) != 0)
+        {
+            animator.CrossFade("Burst", 0.1f);
+            return;
+        }
+        // 가드대시 처리
+        if (((bufferData[0].keyData & InputState.Right) != 0)&&((stateInfo.IsName("Guard"))&& (stateInfo.IsName("Crouch_Guard"))))
+        {
+            animator.CrossFade("GuardDash", 0.1f);
+            return;
+        }
+
+
+        //강제 애니메이션 안끝날시 날리기
+        if ((stateInfo.tagHash != GuardTagHash) && (stateInfo.tagHash != MoveTagHash) && (stateInfo.normalizedTime >= 1.0f))
+        {
+            isNextSkill = bufferData;
+            return;
+        }
+
+        if(isNextSkill.Count!=0)
+        {
+            bufferData = isNextSkill;
+        }
+
+            foreach (Skill Skill in unlocked)
+        {
+            if (Skill == null) continue;
+            List<InputKey> command = Skill.command;
+            if (command == null || command.Count == 0) continue;
+            for (int i = 0; i < Skill.LastAnime.Length; i++)
+            {
+                if ((stateInfo.IsName(Skill.LastAnime[i])))
+                {
+                    int count = command.Count - 1;
+                    for (int j = 0; j <= bufferData.Count - 1; j++)
+                    {
+                        InputState changeState = bufferData[j].keyData;
+                        switch (direction)
+                        {
+                            case 0:
+                                if ((bufferData[j].keyData & InputState.Right) != 0)
+                                {
+                                    direction = 1;
+                                    goto case 1;
+                                }
+                                else if ((bufferData[j].keyData & InputState.Left) != 0)
+                                {
+                                    direction = 2;
+                                    goto case 2;
+                                }
+                                break;
+
+                            case 1:
+                                break;
+                            case 2:
+                                changeState = changeState & ~(InputState.Right | InputState.Left);
+                                changeState = (bufferData[j].keyData & InputState.Right) != 0 ? changeState | InputState.Left : changeState;
+                                changeState = (bufferData[j].keyData & InputState.Left) != 0 ? changeState | InputState.Right : changeState;
+                                break;
+                        }
+                        if ((command[count].keyData & changeState) == command[count].keyData)
+                            count--;
+
+                        if (count < 0)
+                        {
+                            found = true;
+                            break;
+                        }
+                    }
+                    if (found)
+                    {
+                        // ===== Ult 태그 스킬이면 "게이지 100일 때만" 발동 + 발동 시 0 소모 =====
+                        bool isUltSkill = false;
+                        if (command != null && command.Count > 0)
+                        {
+                            // 커맨드에 Ultimate 입력이 포함되어 있으면 Ult 스킬로 간주
+                            // (InputKey는 동시타 비트도 가능하므로 &로 검사)
+                            for (int k = 0; k < command.Count; k++)
+                            {
+                                if ((command[k].keyData & InputState.Ultimate) != 0)
+                                {
+                                    isUltSkill = true;
+                                    break;
+                                }
+                            }
+                        }
+
+                        if (isUltSkill)
+                        {
+                            // 게이지 부족이면 발동/예약 모두 금지
+                            if (!playerManager.TryConsumeUltimateAndActivate(playerIndex))
+                            {
+                                return;
+                            }
+                        }
+
+                        // ===== 발동 처리 =====
+                        if (stateInfo.tagHash == MoveTagHash)
+                        {
+                            animator.CrossFade(Skill.skillName, 0.1f);
+                            isNextSkill.Clear();
+                        }
+                        return; 
+                    }
+                }
+            }
+        }
+    }
+    public void SetInputLock(bool locked)//송성현:상점락
+    {
+        inputLocked = locked;
+
+        //락 걸릴 때 남아있는 예약 발동을 끊어야 함
+        actionDelay = 0;
+        timingContol = 0;
+        nowState = 0;
+
+        if (bufferkeys != null)
+        {
+            while (!bufferkeys.is_empty())
+            {
+                bufferkeys.DeleteFront();
+            }
+        }
+
+        // actionMap.Disable()은 보조 수단(있으면 좋고, 없어도 위 가드로 완벽 차단)
+        if (actionMap != null)
+        {
+            if (locked) actionMap.Disable();
+            else actionMap.Enable();
+        }
+    }
+}

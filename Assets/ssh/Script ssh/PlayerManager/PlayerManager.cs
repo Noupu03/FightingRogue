@@ -1,7 +1,8 @@
-using UnityEngine;
-using UnityEngine.InputSystem;
 using System.Collections.Generic;
 using System.Linq;//디버깅 테스트용
+using UnityEngine;
+using UnityEngine.InputSystem;
+using Unity.Cinemachine;
 
 public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이션 전반
 {
@@ -32,19 +33,23 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 	[SerializeField] private float maxRiseSpeed = 60f;
 	[SerializeField] private float riseDamping = 20f;
 	[SerializeField] private float maxJumpHoldTime = 2f;
-	//[SerializeField] private float fastFallForce = 15f;하강 제거
+    //[SerializeField] private float fastFallForce = 15f;하강 제거
 
-	// 최대 하강 속도(양수로 적고, 내부에서 -로 사용)
-	//private float maxFallSpeed = 30f;하강 제거
+    // 최대 하강 속도(양수로 적고, 내부에서 -로 사용)
+    //private float maxFallSpeed = 30f;하강 제거
 
-	#region Unity Lifecycle
+    //Cinemachine target설정 구본훈
+    public CinemachineTargetGroup targetGroup;
 
-	void Awake()
+    #region Unity Lifecycle
+
+    void Awake()
 	{
 		// 리스트로 통합 관리
 		players.Clear();
 		players.Add(CreatePlayer(p1SpawnPos, 0, "P1"));
-		players.Add(CreatePlayer(p2SpawnPos, 1, "P2"));
+
+        players.Add(CreatePlayer(p2SpawnPos, 1, "P2"));
 	}
 
 	void Update()
@@ -81,8 +86,9 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 	PlayerStruct CreatePlayer(Vector3 pos, int index, string actionMapName)//플레이어 생성
 	{
 		GameObject go = Instantiate(playerPrefab, pos, Quaternion.identity);
-		//식별용 이름지정
-		go.name = $"P{index + 1}";
+        targetGroup.AddMember(go.transform, 1f, 3f);
+        //식별용 이름지정
+        go.name = $"P{index + 1}";
 		GroundChecker checker = go.GetComponent<GroundChecker>();
 		checker.manager = this;
 		checker.playerIndex = index;
