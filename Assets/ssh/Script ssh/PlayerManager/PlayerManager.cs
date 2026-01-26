@@ -477,9 +477,15 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 	#endregion
 
 	#region Round Reset
-	public void ResetPlayersForNewRound(float hpMax)//새라운드시 플레이어 초기화
+	public void ResetPlayersForNewRound(float hpMax)
 	{
-		// 기존 p1SpawnPos/p2SpawnPos 유지하면서도, 리스트로 처리
+		// ===== 콤보 UI 즉시 리셋(라운드 완전 리셋 상황) =====
+		if (comboTextManager != null)
+		{
+			comboTextManager.ResetComboImmediate();
+		}
+
+		// 기존 로직 그대로...
 		for (int i = 0; i < players.Count; i++)
 		{
 			Vector3 spawnPos = Vector3.zero;
@@ -492,6 +498,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 			players[i] = p;
 		}
 	}
+
 
 	private void ResetOne(ref PlayerStruct p, Vector3 spawnPos, float hpMax)//새라운드시 초기화할것들
 	{
@@ -697,7 +704,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 		// 콤보 끊김 → UI 리셋
 		if (comboTextManager != null)
 		{
-			comboTextManager.ResetCombo();
+			comboTextManager.BreakCombo();
 		}
 
 
@@ -849,7 +856,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 		// 넉다운 끝났으니 콤보 리셋
 		if (comboTextManager != null)
 		{
-			comboTextManager.ResetCombo();
+			comboTextManager.BreakCombo();
 		}
 
 
@@ -1141,7 +1148,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 		// 콤보 끊김
 		if (comboTextManager != null)
 		{
-			comboTextManager.ResetCombo();
+			comboTextManager.BreakCombo();
 		}
 
 		// NowAttack 복귀는 기존 Hit / KnockDown과 동일하게 InputManager에 위임
