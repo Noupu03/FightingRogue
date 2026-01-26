@@ -948,9 +948,9 @@ LineRenderer:
   m_SortingLayer: 3
   m_SortingOrder: 12
   m_Positions:
-  - {x: 0.006935348, y: -0.63816357, z: 0}
-  - {x: -0.24119037, y: -1.059767, z: 0}
-  - {x: -0.45546672, y: -1.5115254, z: 0}
+  - {x: 0.006892709, y: -0.63804156, z: 0}
+  - {x: -0.23804416, y: -1.0613905, z: 0}
+  - {x: -0.45559928, y: -1.5115792, z: 0}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 0.175
@@ -1554,9 +1554,9 @@ LineRenderer:
   m_SortingLayer: 3
   m_SortingOrder: 12
   m_Positions:
-  - {x: -0.006935348, y: -0.63816357, z: 0}
-  - {x: 0.24119037, y: -1.059767, z: 0}
-  - {x: 0.45546672, y: -1.5115254, z: 0}
+  - {x: -0.006892709, y: -0.63804156, z: 0}
+  - {x: 0.23804416, y: -1.0613905, z: 0}
+  - {x: 0.45559928, y: -1.5115792, z: 0}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 0.175
@@ -2357,6 +2357,8 @@ MonoBehaviour:
   strength: 0
   moveSkillTagName: MoveSkill
   useFacingFlip: 1
+  stopVelocityOnExit: 1
+  stopAngularOnExit: 1
 --- !u!1 &7676273193721547542
 GameObject:
   m_ObjectHideFlags: 0
