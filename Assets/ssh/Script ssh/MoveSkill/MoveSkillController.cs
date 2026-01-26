@@ -23,7 +23,10 @@ public class MoveSkillControl : MonoBehaviour
     private Animator animator;
 
     private int moveSkillTagHash;
-    private bool appliedThisState = false;
+
+    // ===== 상태 추적 =====
+    private int lastStateHash = 0;
+    private bool prevMoveEnabled = false;
 
     private void Awake()
     {
@@ -34,25 +37,37 @@ public class MoveSkillControl : MonoBehaviour
 
     private void FixedUpdate()
     {
+        if (animator == null || rb == null) return;
+
         AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
         bool inMoveSkill = state.tagHash == moveSkillTagHash;
 
         if (!inMoveSkill)
         {
-            appliedThisState = false;
+            // MoveSkill 밖으로 나가면 추적값 초기화
+            lastStateHash = 0;
+            prevMoveEnabled = false;
             return;
         }
 
         // 이동기 중: 입력 차단(Animator 기준)
         animator.SetBool("IsControl", false);
 
-        if (!moveEnabled) return;
+        // 같은 MoveSkill 태그라도 "state가 바뀌면" 새 이동기로 간주
+        int curStateHash = state.fullPathHash;
+        if (lastStateHash != curStateHash)
+        {
+            lastStateHash = curStateHash;
+            prevMoveEnabled = false;
+        }
 
-        if (!appliedThisState)
+        // 핵심: moveEnabled가 false -> true로 바뀌는 순간마다 Apply
+        if (moveEnabled && !prevMoveEnabled)
         {
             ApplyMove();
-            appliedThisState = true;
         }
+
+        prevMoveEnabled = moveEnabled;
     }
 
     private void ApplyMove()
