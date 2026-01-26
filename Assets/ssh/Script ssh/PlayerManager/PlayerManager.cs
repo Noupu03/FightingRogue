@@ -32,10 +32,10 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 	[SerializeField] private float maxRiseSpeed = 60f;
 	[SerializeField] private float riseDamping = 20f;
 	[SerializeField] private float maxJumpHoldTime = 2f;
-	[SerializeField] private float fastFallForce = 30f;
+	//[SerializeField] private float fastFallForce = 15f;하강 제거
 
 	// 최대 하강 속도(양수로 적고, 내부에서 -로 사용)
-	private float maxFallSpeed = 30f;
+	//private float maxFallSpeed = 30f;하강 제거
 
 	#region Unity Lifecycle
 
@@ -238,7 +238,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 			// 앉은 상태에서도 점프 가능해야 하므로 그대로 처리
 			float vertical = 0f;
 			if (jumpHeld) vertical = 1f;
-			else if (downHeld) vertical = -0.5f;//하강속도
+			//else if (downHeld) vertical = -0.5f;//하강속도->하강 제거
 
 			bool jumpStartedThisFrame = HandleJump(ref p, jumpPressed, jumpHeld, vertical);
 
@@ -349,10 +349,10 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 			);
 		}
 
-		if (!p.isGrounded && down)
+		/*if (!p.isGrounded && down)하강제거
 		{
 			p.rb.linearVelocity = new Vector2(p.rb.linearVelocity.x, -fastFallForce);
-		}
+		}*/
 
 
 		// 버튼을 떼면 홀드 점프 종료
@@ -589,74 +589,81 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 	private const string CLIP_WAKEUP = "WakeUp";
 
 	// ===== KnockDown Params =====
-	private const int COMBO_KNOCKDOWN_THRESHOLD = 100;
-	private const float KD_HIT_SHOW_TIME = 0f; // "피격(Hit) 출력(1f) 후 즉시 KnockDown"
+	// 기존 hitStiffness 누적 임계값 방식 제거
+	private const int COMBO_KNOCKDOWN_THRESHOLD = 10; // 콤보 10 누적 시 넉다운
+	private const float KD_HIT_SHOW_TIME = 0f; // "피격(Hit) 출력(1f) 후 즉시 KnockDown"->사실 그런건 없다. 주석처리함. 이정도 메모리 낭비는 봐줘잉
 
 	// 넉다운 공격(forceKnockDownSkill=true)일 때는 "기존스킬처럼 hit(경직) 재생 후 넉다운"
-	public void RequestHit(int playerIndex, int hitStiffness, float hitSlip, float attackerX, bool forceKnockDownSkill, float knockDownXscale, float knockDownYscale)
+	// 넉다운 공격(forceKnockDownSkill=true)일 때는 "기존스킬처럼 hit(경직) 재생 후 넉다운"
+	public void RequestHit(int victimIndex,int attackerIndex,int hitStiffness,float hitSlip,float attackerX,bool forceKnockDownSkill,float knockDownXscale,float knockDownYscale)
 	{
-		if (!IsValidIndex(playerIndex)) return;
+		if (!IsValidIndex(victimIndex)) return;
 
 		if (hitStiffness < 0) hitStiffness = 0;
 		if (hitSlip < 0f) hitSlip = 0f;
 
-		PlayerStruct p = players[playerIndex];
+		PlayerStruct p = players[victimIndex];
 
 		// 이미 넉다운 중이면 추가 피격 처리 무시(요구사항: 넉다운 모든 클립 동안 HurtBox 사라짐)
 		if (p.isKnockDown)
 			return;
 
 		// ===== 콤보 누적(조건1) =====
-		// "플레이어 경직시마다 comboHitCount가 hit_stiffness만큼 증가"
-		p.comboHitCount += hitStiffness;
+		// "경직(조작불가) 중에 피격되면 콤보 +1, 아니면 콤보를 1로 시작"
+		bool wasStunned = !p.isControlAble; // 현재 이미 경직/가드경직 등으로 조작불가였는지
+		if (wasStunned) p.comboHitCount += 1;
+		else p.comboHitCount = 1;
+
+		// 최대 10타 제한
+		p.comboHitCount = Mathf.Clamp(p.comboHitCount, 0, COMBO_KNOCKDOWN_THRESHOLD);
+
+		// ===== 콤보 UI 반영 =====
+		bool willKnockDownByCombo = (p.comboHitCount >= COMBO_KNOCKDOWN_THRESHOLD);
+		NotifyComboUI(p.comboHitCount, willKnockDownByCombo || forceKnockDownSkill);
 
 		// 공격자 방향(플레이어 방향) 계산
-		float attackerFacingDir = GetAttackerFacingDir(playerIndex, attackerX);
+		float attackerFacingDir = GetAttackerFacingDir(victimIndex, attackerX);
 
 		// 즉시 저장
-		players[playerIndex] = p;
-		//Delete Kunbonhun
-		//SyncBackToP1P2();
+		players[victimIndex] = p;
 
-		// ===== 넉다운 조건 판단 =====
-		bool knockDownByCombo = (p.comboHitCount > COMBO_KNOCKDOWN_THRESHOLD);
+		bool knockDownByCombo = willKnockDownByCombo;
 		bool shouldKnockDown = knockDownByCombo || forceKnockDownSkill;
 
 		// 기존 피격 루틴 중단(겹침 방지)
-		if (hitRoutineByPlayer[playerIndex] != null)
+		if (hitRoutineByPlayer[victimIndex] != null)
 		{
-			StopCoroutine(hitRoutineByPlayer[playerIndex]);
-			hitRoutineByPlayer[playerIndex] = null;
+			StopCoroutine(hitRoutineByPlayer[victimIndex]);
+			hitRoutineByPlayer[victimIndex] = null;
 		}
 
 		// 넉다운이면 넉다운 루틴 시작
 		if (shouldKnockDown)
 		{
 			// 넉다운 루틴 중복 방지
-			if (knockDownRoutineByPlayer[playerIndex] != null)
+			if (knockDownRoutineByPlayer[victimIndex] != null)
 			{
-				StopCoroutine(knockDownRoutineByPlayer[playerIndex]);
-				knockDownRoutineByPlayer[playerIndex] = null;
+				StopCoroutine(knockDownRoutineByPlayer[victimIndex]);
+				knockDownRoutineByPlayer[victimIndex] = null;
 			}
 
 			// 조건1: 누적 넉다운이면 Hit를 1초 보여주고 바로 넉다운
 			// 조건2: 넉다운 스킬이면 즉시 넉다운(0초)
 			float preHitTime = forceKnockDownSkill ? 0f : KD_HIT_SHOW_TIME;
 
-
-			knockDownRoutineByPlayer[playerIndex] = StartCoroutine(
-			KnockDownRoutine(playerIndex, preHitTime, hitSlip, attackerFacingDir, knockDownXscale, knockDownYscale)
+			knockDownRoutineByPlayer[victimIndex] = StartCoroutine(
+				KnockDownRoutine(victimIndex, preHitTime, hitSlip, attackerFacingDir, knockDownXscale, knockDownYscale)
 			);
-
 
 			return;
 		}
 
 		// 넉다운 아니면 일반 피격 처리
-		hitRoutineByPlayer[playerIndex] = StartCoroutine(
-			HitRoutine(playerIndex, hitStiffness, hitSlip, attackerFacingDir)
+		hitRoutineByPlayer[victimIndex] = StartCoroutine(
+			HitRoutine(victimIndex, hitStiffness, hitSlip, attackerFacingDir)
 		);
 	}
+
 
 	private System.Collections.IEnumerator HitRoutine(int playerIndex, int hitStiffness, float hitSlip, float attackerFacingDir)//히트시 적용되는 루틴들(코루틴 사용함)
 	{
@@ -683,9 +690,16 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 		for (int i = 0; i < hitStiffness; i++)
 			yield return new WaitForFixedUpdate();
 
-		// 경직 풀리면 comboHitCount =0;(초기화)
-		p = players[playerIndex];
+		// 경직 풀리면 comboHitCount = 0
 		p.comboHitCount = 0;
+		players[playerIndex] = p;
+
+		// 콤보 끊김 → UI 리셋
+		if (comboTextManager != null)
+		{
+			comboTextManager.ResetCombo();
+		}
+
 
 		// 조작 가능 복귀
 		p.isControlAble = true;
@@ -830,8 +844,14 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 		// 상태 복구
 		p.isKnockDown = false;
 		p.isControlAble = true;
-
 		players[playerIndex] = p;
+
+		// 넉다운 끝났으니 콤보 리셋
+		if (comboTextManager != null)
+		{
+			comboTextManager.ResetCombo();
+		}
+
 
 		// NowAttack 복귀는 InputManager에 맡김
 		if (p.transform != null)
@@ -895,15 +915,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 
 		// 피격 연출 요청(조작불가 통제는 PlayerManager가 전담)
 		// 넉다운 스케일도 hitBox에서 가져와서 전달
-		RequestHit(
-			victimIndex,
-			appliedStiffness,
-			appliedKnockBack,
-			attackerX,
-			hb.isKnockDownSkill,
-			hb.KnockDownXscale,
-			hb.KnockDownYscale
-		);
+		RequestHit(victimIndex,attackerIndex,appliedStiffness,appliedKnockBack,attackerX,hb.isKnockDownSkill,hb.KnockDownXscale,hb.KnockDownYscale);
 	}
 
 
@@ -998,6 +1010,42 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 
 		return 0f;
 	}
+
+	// attackerX(히트박스/공격자 근처 X)를 이용해서 "공격자 인덱스" 찾기
+	private int GetAttackerIndexByX(int victimIndex, float attackerX)
+	{
+		int attackerIndex = -1;
+		float bestDist = float.MaxValue;
+
+		for (int i = 0; i < players.Count; i++)
+		{
+			if (i == victimIndex) continue;
+
+			Transform t = players[i].transform;
+			if (t == null) continue;
+
+			float d = Mathf.Abs(t.position.x - attackerX);
+			if (d < bestDist)
+			{
+				bestDist = d;
+				attackerIndex = i;
+			}
+		}
+
+		return attackerIndex;
+	}
+
+	// ComboText UI 통지
+	[SerializeField] private ComboTextManager comboTextManager;
+
+	private void NotifyComboUI(int combo, bool endByKnockDown)
+	{
+		if (comboTextManager == null) return;
+
+		comboTextManager.SetCombo(combo, endByKnockDown);
+	}
+
+
 	#endregion
 
 	#region UltimateGauge API
@@ -1086,10 +1134,15 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 		for (int i = 0; i < guardStiffness; i++)
 			yield return new WaitForFixedUpdate();
 
-		// ===== 조작 가능 복귀 =====
-		p = players[victimIndex];
+		// 조작 가능 복귀
 		p.isControlAble = true;
 		players[victimIndex] = p;
+
+		// 콤보 끊김
+		if (comboTextManager != null)
+		{
+			comboTextManager.ResetCombo();
+		}
 
 		// NowAttack 복귀는 기존 Hit / KnockDown과 동일하게 InputManager에 위임
 		if (p.transform != null)
