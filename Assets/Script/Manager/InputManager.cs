@@ -132,6 +132,7 @@ public class InputManager : MonoBehaviour
         EnableControl();
     }
 
+
     //입력 감지시 호출
     private void performInvoked(InputAction.CallbackContext context)
     {
@@ -159,6 +160,7 @@ public class InputManager : MonoBehaviour
         Debug.Log($"입력 감지됨! 액션 이름: {nowState},{timingContol}");
     }
 
+
     //버퍼에 등록될 때마다 15프레임 지난 입력들은 삭제
     void BufferClear(int time)
     {
@@ -168,6 +170,7 @@ public class InputManager : MonoBehaviour
             bufferkeys.DeleteFront();
         }
     }
+
 
     //animation clip 시작할 때 호출
     public void DisableControl()
@@ -185,6 +188,7 @@ public class InputManager : MonoBehaviour
             animator.SetTrigger("AttackEnded");
         }
     }
+
 
     public void ActionSkill()
     {

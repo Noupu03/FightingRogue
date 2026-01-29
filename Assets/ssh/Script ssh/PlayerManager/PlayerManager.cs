@@ -274,7 +274,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 
 
 			// MoveX
-			// 앉은 상태에서는 Run으로 가지 않게 0으로 주는 편이 자연스럽다
+			// 앉은 상태에서는 Run으로 가지 않게 0으로 주는 편이 자연스럽다	
 			float animMoveX = isCrouching ? 0f : xMove;
 
 			p.animator.SetFloat("MoveX", animMoveX);
