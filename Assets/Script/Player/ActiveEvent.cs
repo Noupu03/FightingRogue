@@ -18,7 +18,6 @@ public class ActiveEvent : MonoBehaviour
     void OnEnable()
     {
         timeStopManager = FindAnyObjectByType<TimeStopManager>();
-        camera = FindAnyObjectByType<CameraShake>().transform;
     }
     private void UpdatePosition(float angle)
     {

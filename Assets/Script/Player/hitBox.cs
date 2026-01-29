@@ -1,9 +1,6 @@
-using System;
-using System.Collections;
 using System.Collections.Generic;
-using Unity.VisualScripting;
 using UnityEngine;
-
+using Unity.Cinemachine;
 
 public class hitBox : MonoBehaviour
 {
@@ -20,10 +17,9 @@ public class hitBox : MonoBehaviour
     //송성현 수정함 : 넉다운 스킬인지 아닌지 bool값(애니메이션에 다 넣어야됨.)
     public bool isKnockDownSkill = false; // true면 조건2로 처리(히트스턴 후 넉다운)
 
-    
-
-    private CameraShake cameraShake;
     private TimeStopManager timeStopManager;
+    private CinemachineImpulseSource source;
+
 
     // ===== 여기부터: 요청한 6가지 스케일 변수를 hitbox에 public으로 저장 =====
 
@@ -54,15 +50,17 @@ public class hitBox : MonoBehaviour
     void OnEnable()
     {
         boxCollider = GetComponent<BoxCollider2D>();
-        cameraShake = FindAnyObjectByType<CameraShake>();
+
         timeStopManager = FindAnyObjectByType<TimeStopManager>();
+        source = FindAnyObjectByType<CinemachineImpulseSource>();
     }
     
 
     void OnTriggerEnter2D(Collider2D other)//충돌시
     {
         //카메라 흔들기     //duration 지속시간 magnitude 얼마나 크게 흔드느냐 smoothTime 얼마나 부드럽게
-        cameraShake.StartShake(Damage, Damage, Damage);
+        source.GenerateImpulse(new Vector3(UnityEngine.Random.Range(-1f, 1f), UnityEngine.Random.Range(-1f, 1f), UnityEngine.Random.Range(-1f, 1f)) * Damage * 0.01f);
+        //cameraShake.StartShake(Damage, Damage, Damage);
 
         //송성현 : p1 p2 둘다 적용되게 뜯어고침
         //+복잡해서 피격 함수화해둠
