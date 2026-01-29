@@ -2867,8 +2867,8 @@ MonoBehaviour:
   sources: []
   targets:
   - {fileID: 1226144545}
-  minAlpha: 15
-  maxAlpha: 150
+  minAlpha: 1
+  maxAlpha: 25
   enableScale: 1
   minScaleMultiplier: {x: 0.01, y: 0.01, z: 0.01}
   maxScaleMultiplier: {x: 0.125, y: 0.125, z: 0.125}
@@ -3031,7 +3031,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: -0.0132, y: 0}
   m_SizeDelta: {x: 1, y: 1}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1283976740
@@ -3087,7 +3087,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 16
+  m_fontStyle: 17
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -3120,7 +3120,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0.3336947, y: 0.38214827, z: 0.35248882, w: 0.38918173}
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   _SortingLayer: 0
@@ -3192,7 +3192,7 @@ MonoBehaviour:
   holdSeconds: 0.5
   fadeSeconds: 0.1
   minFontSize: 3
-  maxFontSize: 3.45
+  maxFontSize: 3.25
   normalColor:
     serializedVersion: 2
     rgba: 4294967295
@@ -3200,7 +3200,7 @@ MonoBehaviour:
     serializedVersion: 2
     rgba: 4278190335
   minAlpha: 1
-  alphaPerComboStep: 25
+  alphaPerComboStep: 10
   fadeCurve:
     serializedVersion: 2
     m_Curve:
