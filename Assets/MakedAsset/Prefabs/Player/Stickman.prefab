@@ -2241,10 +2241,6 @@ MonoBehaviour:
     comboHitCount: 0
     isKnockDown: 0
     hurtBoxes: []
-    wallJumpToken: 0
-    wallDir: 0
-    wallTokenLockTimer: 0
-    isOnWall: 0
   nowState: 0
   timingContol: 0
   actionDelay: 0

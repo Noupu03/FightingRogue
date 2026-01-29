@@ -50,12 +50,7 @@ public struct PlayerStruct
     public bool isKnockDown;
     public Collider2D[] hurtBoxes; // 넉다운 중 피격 판정 제거용
 
-    // ===== Wall Jump =====
-    public bool wallJumpToken;          // 공중에서 벽 접촉 시 1회 충전
-    public int wallDir;                // -1: left wall, +1: right wall, 0: none
-    public float wallTokenLockTimer;   // 벽점프 직후 재충전 방지 타이머
-    public bool isOnWall;              // 디버그/애니용(원하면 안써도 됨)
-
+    
 
 }
 
