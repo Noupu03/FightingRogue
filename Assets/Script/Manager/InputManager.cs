@@ -193,7 +193,7 @@ public class InputManager : MonoBehaviour
         Debug.Log(playerData);
         int direction = 0;
         List<Skill> unlocked = playerManager.GetUnlockedSkills(playerIndex);
-        //예외처리들
+        
         {
             if (playerManager == null) return;
             if (playerIndex < 0) return;
@@ -248,8 +248,18 @@ public class InputManager : MonoBehaviour
                                 break;
                         }
 
+                        if(command[count].keyData!=0)
+                        {
                         if ((command[count].keyData & changeState) == command[count].keyData)
                             count--;
+                        }
+                        else
+                        {
+                            if(changeState==0)
+                            {
+                                count--;
+                            }
+                        }
 
                         if (count < 0)
                         {
