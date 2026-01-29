@@ -56,4 +56,15 @@ public class VfxEventProxy : MonoBehaviour
     {
         return ((int)vfxId & 0xFF) | (((int)socket & 0xFF) << 8) | (((int)policy & 0xFF) << 16);
     }
+    // Idle / Knockdown º¹±Í¿ë
+    public void VFX_ClearAll()
+    {
+        if (particleManager == null)
+            particleManager = FindAnyObjectByType<ParticleManager>();
+
+        if (particleManager == null) return;
+
+        particleManager.ClearAllVFX(gameObject.name);
+    }
+
 }

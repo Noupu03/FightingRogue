@@ -4026,9 +4026,9 @@ AnimationClip:
     intParameter: 0
     messageOptions: 0
   - time: 0
-    functionName: VFX_StopOnSocket_Packed
+    functionName: VFX_ClearAll
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
-    intParameter: 66821
+    intParameter: 0
     messageOptions: 0
