@@ -204,6 +204,37 @@ public class ParticleManager : MonoBehaviour
             whoToRoot.Remove(who);
     }
 
+    // ======================
+    // Emergency / State Reset
+    // ======================
+
+    public void ClearAllVFX(string who)
+    {
+        // 특정 플레이어의 모든 VFX 강제 종료
+        List<VfxKey> removeKeys = new List<VfxKey>();
+
+        foreach (var pair in spawned)
+        {
+            if (pair.Key.who == who)
+            {
+                var list = pair.Value;
+                if (list == null) continue;
+
+                for (int i = 0; i < list.Count; i++)
+                {
+                    if (list[i] != null)
+                        list[i].RequestStop();
+                }
+
+                removeKeys.Add(pair.Key);
+            }
+        }
+
+        // 딕셔너리 정리
+        for (int i = 0; i < removeKeys.Count; i++)
+            spawned.Remove(removeKeys[i]);
+    }
+
     #endregion
 
     #region 내부
