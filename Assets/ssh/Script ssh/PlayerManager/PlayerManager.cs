@@ -1178,8 +1178,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 		AnimatorStateInfo s = anim.GetCurrentAnimatorStateInfo(0);
 
 		return s.IsName("Guard")
-			|| s.IsName("Crouch_Guard")
-			|| s.IsName("GuardDash");
+			|| s.IsName("Crouch_Guard");
 	}
 	// 가드 경직 요청
 	public void RequestGuardStiffness(int victimIndex, int guardStiffness)

@@ -23,11 +23,11 @@ public class GroundChecker : MonoBehaviour//raycast를 이용한 플레이어가 땅인지 �
         bool rawGrounded = CheckGrounded();
         bool bufferedGrounded = ApplyHysteresis(rawGrounded);
 
-        if (bufferedGrounded != lastReportedGrounded)
-        {
+        //if (bufferedGrounded != lastReportedGrounded)
+        //{
             lastReportedGrounded = bufferedGrounded;
             manager.SetGrounded(playerIndex, bufferedGrounded);
-        }
+        //}
     }
 
     bool ApplyHysteresis(bool rawGrounded)
