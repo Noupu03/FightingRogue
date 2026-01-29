@@ -27,7 +27,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 
 	// ===== 이동 / 점프 파라미터 =====
 	[Header("Parameters")]
-	[SerializeField] private float moveSpeed = 10f;
+	[SerializeField] private float MaxMoveSpeed = 10f;//목표 최대속도
 	[SerializeField] private float jumpStartForce = 20f;
 	[SerializeField] private float jumpHoldForce = 35f;
 	[SerializeField] private float maxRiseSpeed = 60f;
@@ -57,6 +57,10 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 	// 벽점프 순간에 주는 "부스트 속도" (이 값이 2초에 걸쳐 0으로 감쇠)
 	[SerializeField] private float wallJumpBoostX = 18f;
 	[SerializeField] private float wallJumpBoostY = 22f;
+
+	[Header("이동 가속도")]
+	[SerializeField] private float moveAccel = 80f;   // 가속
+	[SerializeField] private float moveDecel = 100f;  // 감속(입력 없을 때)->위의 이동 변수대신 이 둘 사용
 
 
 	#region Unity Lifecycle
@@ -257,9 +261,54 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 			// 점프/공격은 가능해야 하므로 입력은 막지 않고, 이동만 막는다
 
 
-			// ===== 이동 적용 =====
+			// ===== 이동 적용 (velocity 기반) =====
 			float xMove = isCrouching ? 0f : xInput;
-			p.transform.position += Vector3.right * xMove * moveSpeed * Time.deltaTime;
+
+			// 벽점프 부스트 중에는 입력 영향 약화(원하면 0.3~0.6 튜닝)
+			if (wallJumpBoostTimerByPlayer[playerIndex] > 0f)
+			{
+				xMove *= 0.5f;
+			}
+
+
+			// 목표 속도
+			float targetVX = xMove * MaxMoveSpeed;
+			// ===== 벽점프 X 부스트를 targetVX에 섞어서 보간 처리 =====
+			if (wallJumpBoostTimerByPlayer[playerIndex] > 0f)
+			{
+				float duration = Mathf.Max(0.01f, wallJumpBoostDuration);
+
+				// 진행도(0->1): 남은시간 기반
+				float t01 = 1f - Mathf.Clamp01(wallJumpBoostTimerByPlayer[playerIndex] / duration);
+
+				// 커브로 1 -> 0 감쇠
+				float k = (wallJumpBoostCurve != null) ? wallJumpBoostCurve.Evaluate(t01) : (1f - t01);
+
+				// targetVX에 추가 (즉시 velocity 발사 X)
+				targetVX += wallJumpBoostBaseXByPlayer[playerIndex] * k;
+
+				// 타이머 감소
+				wallJumpBoostTimerByPlayer[playerIndex] -= Time.deltaTime;
+				if (wallJumpBoostTimerByPlayer[playerIndex] < 0f) wallJumpBoostTimerByPlayer[playerIndex] = 0f;
+			}
+
+
+			// 현재 속도
+			float curVX = p.rb.linearVelocity.x;
+
+			// 가속/감속 분리
+			float accel = (Mathf.Abs(targetVX) > 0.01f) ? moveAccel : moveDecel;
+
+			// 보간
+			float newVX = Mathf.MoveTowards(
+				curVX,
+				targetVX,
+				accel * Time.deltaTime
+			);
+
+			// y는 점프/중력이 담당
+			p.rb.linearVelocity = new Vector2(newVX, p.rb.linearVelocity.y);
+
 
 			// ===== 벽 토큰/벽 방향 갱신(공중에서 벽 접촉 시 1회 충전) =====
 			UpdateWallTokenAndDir(ref p);
@@ -346,19 +395,26 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 		// ===== 벽점프(토큰 방식) =====
 		if (jumpPressed && !p.isGrounded && p.wallJumpToken && p.wallDir != 0)
 		{
-			p.isJumping = true;
-			p.jumpTimer = 0f;
+			// 홀드 점프가 벽점프 이후에도 계속 먹지 않게 끊기
+			p.isJumping = false;
+			p.jumpTimer = maxJumpHoldTime; // 또는 0f 말고 max로 보내서 홀드 로직 즉시 종료
 
-			// 벽 반대방향 + 위로 부스트(속도)
 			float dir = -p.wallDir;
-			Vector2 baseBoost = new Vector2(dir * wallJumpBoostX, wallJumpBoostY);
 
-			// 기존 속도에 "부스트를 즉시 반영"
-			// (set absolute가 아니라 add로 주면 기존 낙하/상태와 더 자연스럽게 섞임)
-			p.rb.linearVelocity = p.rb.linearVelocity + baseBoost;
+			// ===== X: 즉시 발사 금지 -> UpdatePlayer의 targetVX 보간에 맡김 =====
+			wallJumpBoostBaseXByPlayer[playerIndex] = dir * wallJumpBoostX;
+			wallJumpBoostTimerByPlayer[playerIndex] = wallJumpBoostDuration;
 
-			// 부스트 감쇠 시작(2초 동안 커브로 0까지 감소)
-			StartWallJumpBoostFade(playerIndex, baseBoost);
+			// ===== Y: 점프 감각은 즉시 올려도 자연스러움 =====
+			if (p.rb != null)
+			{
+				Vector2 v = p.rb.linearVelocity;
+
+				// 기존 상승 중이면 유지, 낙하/약상승이면 최소 wallJumpBoostY까지 끌어올림
+				v.y = Mathf.Max(v.y, wallJumpBoostY);
+
+				p.rb.linearVelocity = v;
+			}
 
 			// 토큰 소모 + 재충전 락
 			p.wallJumpToken = false;
@@ -368,13 +424,14 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 			if (p.transform != null)
 			{
 				Vector3 s = p.transform.localScale;
-				if (baseBoost.x < 0f) s.x = -Mathf.Abs(s.x);
-				else if (baseBoost.x > 0f) s.x = Mathf.Abs(s.x);
+				if (dir < 0f) s.x = -Mathf.Abs(s.x);
+				else if (dir > 0f) s.x = Mathf.Abs(s.x);
 				p.transform.localScale = s;
 			}
 
 			return true;
 		}
+
 
 
 		// 점프 시작: 지상에서 눌린 순간에만
@@ -1427,6 +1484,11 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 	// ===== Wall Jump Boost Routine =====
 	private Coroutine[] wallJumpBoostRoutineByPlayer = new Coroutine[2];
 
+	// ===== Wall Jump Boost (X is blended into targetVX) =====
+	private float[] wallJumpBoostTimerByPlayer = new float[2];
+	private float[] wallJumpBoostBaseXByPlayer = new float[2];
+
+
 	private void UpdateWallTokenAndDir(ref PlayerStruct p)
 	{
 		// 타이머 감소
@@ -1452,7 +1514,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 
 		// 좌/우 레이 2개
 		bool hitLeft = Physics2D.Raycast(origin, Vector2.left, wallCheckDistance, wallMask);
-		bool hitRight = Physics2D.Raycast(origin, Vector2.right, wallCheckDistance, wallMask);
+		bool hitRight = Physics2D.Raycast(origin, Vector2.right, wallCheckDistance*0.8f, wallMask);
 
 		p.isOnWall = (hitLeft || hitRight);
 
@@ -1478,7 +1540,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 		// Debug.DrawRay(origin, Vector2.left * wallCheckDistance, hitLeft ? Color.red : Color.white);
 		// Debug.DrawRay(origin, Vector2.right * wallCheckDistance, hitRight ? Color.red : Color.white);
 	}
-	private void StartWallJumpBoostFade(int playerIndex, Vector2 baseBoost)
+	/*private void StartWallJumpBoostFade(int playerIndex, Vector2 baseBoost)
 	{
 		if (!IsValidIndex(playerIndex)) return;
 
@@ -1541,6 +1603,6 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 
 		wallJumpBoostRoutineByPlayer[playerIndex] = null;
 	}
-
+	*/
 	#endregion
 }
