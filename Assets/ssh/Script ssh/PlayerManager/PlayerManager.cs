@@ -1498,7 +1498,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 			if (p.wallTokenLockTimer < 0f) p.wallTokenLockTimer = 0f;
 		}
 
-		// 지상에서는 벽 관련 상태 초기화(토큰도 초기화)
+		// 지상에서는 벽 관련 상태 초기화
 		if (p.isGrounded)
 		{
 			p.wallJumpToken = false;
@@ -1507,39 +1507,42 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 			return;
 		}
 
-		// 공중에서만 벽 체크
 		if (p.transform == null) return;
 
 		Vector2 origin = (Vector2)p.transform.position + wallCheckOffset;
 
-		// 좌/우 레이 2개
 		bool hitLeft = Physics2D.Raycast(origin, Vector2.left, wallCheckDistance, wallMask);
-		bool hitRight = Physics2D.Raycast(origin, Vector2.right, wallCheckDistance*0.8f, wallMask);
+		bool hitRight = Physics2D.Raycast(origin, Vector2.right, wallCheckDistance, wallMask);
 
-		p.isOnWall = (hitLeft || hitRight);
+		bool onWall = (hitLeft || hitRight);
+		p.isOnWall = onWall;
 
-		// 벽 방향 저장(우선순위: 둘 다 닿으면 이전 값 유지 or 더 가까운 쪽이 좋지만 일단 간단히)
-		int dir = 0;
-		if (hitLeft) dir = -1;
-		else if (hitRight) dir = 1;
+		// 벽에서 떨어지면 토큰 무조건 제거
+		if (!onWall)
+		{
+			p.wallJumpToken = false;
+			p.wallDir = 0;
+			return;
+		}
 
-		if (dir != 0)
-			p.wallDir = dir;
+		// 여기부터는 onWall == true 인 경우만
 
-		// 토큰 충전 조건:
-		// - 공중
-		// - 벽에 닿음
-		// - 락 타이머 0
-		// - 아직 토큰이 없을 때만(벽에 붙어있는 동안 계속 충전되는 것 방지)
-		if (p.isOnWall && p.wallTokenLockTimer <= 0f && !p.wallJumpToken)
+		// 벽 방향 저장
+		if (hitLeft) p.wallDir = -1;
+		else if (hitRight) p.wallDir = 1;
+
+		// 벽에 붙어 있는 동안은 토큰 유지/충전 (락이 풀렸을 때만)
+		if (p.wallTokenLockTimer <= 0f)
 		{
 			p.wallJumpToken = true;
 		}
-
-		// 디버그(원하면)
-		// Debug.DrawRay(origin, Vector2.left * wallCheckDistance, hitLeft ? Color.red : Color.white);
-		// Debug.DrawRay(origin, Vector2.right * wallCheckDistance, hitRight ? Color.red : Color.white);
+		else
+		{
+			// 락 중이면 벽에 있어도 토큰은 false로 유지(연속 벽점프 방지)
+			p.wallJumpToken = false;
+		}
 	}
+
 	/*private void StartWallJumpBoostFade(int playerIndex, Vector2 baseBoost)
 	{
 		if (!IsValidIndex(playerIndex)) return;
