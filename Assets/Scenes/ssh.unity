@@ -1562,6 +1562,39 @@ MonoBehaviour:
   riseDamping: 20
   maxJumpHoldTime: 2
   targetGroup: {fileID: 1265026084}
+  wallMask:
+    serializedVersion: 2
+    m_Bits: 2048
+  wallCheckDistance: 1
+  wallCheckOffset: {x: 0.15, y: 0.9}
+  wallTokenRechargeLockSeconds: 0.15
+  wallJumpBoostDuration: 0.15
+  wallJumpBoostCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: -1
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: -1
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  wallJumpBoostX: 40
+  wallJumpBoostY: 20
   comboTextManager: {fileID: 1283976742}
 --- !u!114 &666414109
 MonoBehaviour:
@@ -3278,7 +3311,7 @@ GameObject:
   - component: {fileID: 1392220441}
   - component: {fileID: 1392220440}
   - component: {fileID: 1392220439}
-  m_Layer: 8
+  m_Layer: 11
   m_Name: Wall
   m_TagString: Ground
   m_Icon: {fileID: 0}
@@ -4498,7 +4531,7 @@ GameObject:
   - component: {fileID: 1911967971}
   - component: {fileID: 1911967970}
   - component: {fileID: 1911967969}
-  m_Layer: 8
+  m_Layer: 11
   m_Name: Wall2
   m_TagString: Ground
   m_Icon: {fileID: 0}
