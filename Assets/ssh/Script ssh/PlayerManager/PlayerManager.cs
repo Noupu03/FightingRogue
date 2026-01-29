@@ -33,23 +33,41 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 	[SerializeField] private float maxRiseSpeed = 60f;
 	[SerializeField] private float riseDamping = 20f;
 	[SerializeField] private float maxJumpHoldTime = 2f;
-    //[SerializeField] private float fastFallForce = 15f;하강 제거
+	//[SerializeField] private float fastFallForce = 15f;하강 제거
 
-    // 최대 하강 속도(양수로 적고, 내부에서 -로 사용)
-    //private float maxFallSpeed = 30f;하강 제거
+	// 최대 하강 속도(양수로 적고, 내부에서 -로 사용)
+	//private float maxFallSpeed = 30f;하강 제거
 
-    //Cinemachine target설정 구본훈
-    public CinemachineTargetGroup targetGroup;
+	//Cinemachine target설정 구본훈
+	public CinemachineTargetGroup targetGroup;
 
-    #region Unity Lifecycle
+	// ===== Wall Jump Parameters =====
+	[Header("Wall Jump")]
+	[SerializeField] private LayerMask wallMask;
+	[SerializeField] private float wallCheckDistance = 0.25f;
+	[SerializeField] private Vector2 wallCheckOffset = new Vector2(0.15f, 0.9f);
 
-    void Awake()
+	// 벽점프 직후, 같은 프레임/짧은 시간에 벽 토큰이 바로 다시 충전되는 버그 방지
+	[SerializeField] private float wallTokenRechargeLockSeconds = 0.15f;
+
+	// ===== Wall Jump Velocity Fade (Inspector Curve) =====
+	[SerializeField] private float wallJumpBoostDuration = 2f; // 2초
+	[SerializeField] private AnimationCurve wallJumpBoostCurve = AnimationCurve.Linear(0f, 1f, 1f, 0f);
+
+	// 벽점프 순간에 주는 "부스트 속도" (이 값이 2초에 걸쳐 0으로 감쇠)
+	[SerializeField] private float wallJumpBoostX = 18f;
+	[SerializeField] private float wallJumpBoostY = 22f;
+
+
+	#region Unity Lifecycle
+
+	void Awake()
 	{
 		// 리스트로 통합 관리
 		players.Clear();
 		players.Add(CreatePlayer(p1SpawnPos, 0, "P1"));
 
-        players.Add(CreatePlayer(p2SpawnPos, 1, "P2"));
+		players.Add(CreatePlayer(p2SpawnPos, 1, "P2"));
 	}
 
 	void Update()
@@ -60,7 +78,8 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 		for (int i = 0; i < players.Count; i++)
 		{
 			PlayerStruct p = players[i];   // struct 복사본
-			UpdatePlayer(ref p);
+			UpdatePlayer(ref p, i);
+
 
 			players[i] = p;                // 다시 저장
 		}
@@ -86,9 +105,9 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 	PlayerStruct CreatePlayer(Vector3 pos, int index, string actionMapName)//플레이어 생성
 	{
 		GameObject go = Instantiate(playerPrefab, pos, Quaternion.identity);
-        targetGroup.AddMember(go.transform, 1f, 3f);
-        //식별용 이름지정
-        go.name = $"P{index + 1}";
+		targetGroup.AddMember(go.transform, 1f, 3f);
+		//식별용 이름지정
+		go.name = $"P{index + 1}";
 		GroundChecker checker = go.GetComponent<GroundChecker>();
 		checker.manager = this;
 		checker.playerIndex = index;
@@ -160,6 +179,11 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 			strongAttack = map.FindAction("StrongAttack"),
 			ultimate = map.FindAction("Ultimate"),
 			burst = map.FindAction("Burst"),
+			wallJumpToken = false,
+			wallDir = 0,
+			wallTokenLockTimer = 0f,
+			isOnWall = false,
+
 
 			Hp = 1000f,
 			cost = 0,
@@ -195,7 +219,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 	#region Movement / Animation Update
 
 	// ================= Update =================
-	void UpdatePlayer(ref PlayerStruct p)//플러이어 갱신.(Update)
+	void UpdatePlayer(ref PlayerStruct p, int playerIndex)//플러이어 갱신.(Update)
 	{
 		float xInput = 0f;
 		bool downHeld = p.down.IsPressed();
@@ -234,19 +258,20 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 
 
 			// ===== 이동 적용 =====
-			// 앉은 상태에서는 좌우 이동만 막힘(점프/공격 입력은 그대로)
 			float xMove = isCrouching ? 0f : xInput;
-
-			// 현재 코드는 Transform 이동을 사용
 			p.transform.position += Vector3.right * xMove * moveSpeed * Time.deltaTime;
 
+			// ===== 벽 토큰/벽 방향 갱신(공중에서 벽 접촉 시 1회 충전) =====
+			UpdateWallTokenAndDir(ref p);
+
 			// ===== 점프 처리 =====
-			// 앉은 상태에서도 점프 가능해야 하므로 그대로 처리
 			float vertical = 0f;
 			if (jumpHeld) vertical = 1f;
+
 			//else if (downHeld) vertical = -0.5f;//하강속도->하강 제거
 
-			bool jumpStartedThisFrame = HandleJump(ref p, jumpPressed, jumpHeld, vertical);
+			bool jumpStartedThisFrame = HandleJump(ref p, playerIndex, jumpPressed, jumpHeld, vertical);
+
 
 			// MoveX
 			// 앉은 상태에서는 Run으로 가지 않게 0으로 주는 편이 자연스럽다
@@ -284,6 +309,9 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 				// 착지 시 점프 트리거/점프 상태 강제 제거
 				p.animator.ResetTrigger("Jump");
 				p.isJumping = false;
+				p.wallJumpToken = false;
+				p.wallDir = 0;
+
 			}
 			p.wasGrounded = p.isGrounded;
 		}
@@ -307,12 +335,47 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 			}
 		}
 	}
-	bool HandleJump(ref PlayerStruct p, bool jumpPressed, bool jumpHeld, float verticalInput)//점프 통제
+	bool HandleJump(ref PlayerStruct p, int playerIndex, bool jumpPressed, bool jumpHeld, float verticalInput)//점프 통제
+
 	{
 		bool started = false;
 
 		bool jump = verticalInput > 0;
 		bool down = verticalInput < 0;
+
+		// ===== 벽점프(토큰 방식) =====
+		if (jumpPressed && !p.isGrounded && p.wallJumpToken && p.wallDir != 0)
+		{
+			p.isJumping = true;
+			p.jumpTimer = 0f;
+
+			// 벽 반대방향 + 위로 부스트(속도)
+			float dir = -p.wallDir;
+			Vector2 baseBoost = new Vector2(dir * wallJumpBoostX, wallJumpBoostY);
+
+			// 기존 속도에 "부스트를 즉시 반영"
+			// (set absolute가 아니라 add로 주면 기존 낙하/상태와 더 자연스럽게 섞임)
+			p.rb.linearVelocity = p.rb.linearVelocity + baseBoost;
+
+			// 부스트 감쇠 시작(2초 동안 커브로 0까지 감소)
+			StartWallJumpBoostFade(playerIndex, baseBoost);
+
+			// 토큰 소모 + 재충전 락
+			p.wallJumpToken = false;
+			p.wallTokenLockTimer = wallTokenRechargeLockSeconds;
+
+			// 벽점프 순간엔 점프 방향으로 플립(공중에서도)
+			if (p.transform != null)
+			{
+				Vector3 s = p.transform.localScale;
+				if (baseBoost.x < 0f) s.x = -Mathf.Abs(s.x);
+				else if (baseBoost.x > 0f) s.x = Mathf.Abs(s.x);
+				p.transform.localScale = s;
+			}
+
+			return true;
+		}
+
 
 		// 점프 시작: 지상에서 눌린 순간에만
 		if (jumpPressed && p.isGrounded && !p.isJumping)
@@ -354,7 +417,6 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 				Mathf.MoveTowards(p.rb.linearVelocity.y, 0f, riseDamping * Time.deltaTime)
 			);
 		}
-
 		/*if (!p.isGrounded && down)하강제거
 		{
 			p.rb.linearVelocity = new Vector2(p.rb.linearVelocity.x, -fastFallForce);
@@ -608,7 +670,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 
 	// 넉다운 공격(forceKnockDownSkill=true)일 때는 "기존스킬처럼 hit(경직) 재생 후 넉다운"
 	// 넉다운 공격(forceKnockDownSkill=true)일 때는 "기존스킬처럼 hit(경직) 재생 후 넉다운"
-	public void RequestHit(int victimIndex,int attackerIndex,int hitStiffness,float hitSlip,float attackerX,bool forceKnockDownSkill,float knockDownXscale,float knockDownYscale)
+	public void RequestHit(int victimIndex, int attackerIndex, int hitStiffness, float hitSlip, float attackerX, bool forceKnockDownSkill, float knockDownXscale, float knockDownYscale)
 	{
 		if (!IsValidIndex(victimIndex)) return;
 
@@ -928,7 +990,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 
 		// 피격 연출 요청(조작불가 통제는 PlayerManager가 전담)
 		// 넉다운 스케일도 hitBox에서 가져와서 전달
-		RequestHit(victimIndex,attackerIndex,appliedStiffness,appliedKnockBack,attackerX,hb.isKnockDownSkill,hb.KnockDownXscale,hb.KnockDownYscale);
+		RequestHit(victimIndex, attackerIndex, appliedStiffness, appliedKnockBack, attackerX, hb.isKnockDownSkill, hb.KnockDownXscale, hb.KnockDownYscale);
 	}
 
 
@@ -1362,4 +1424,124 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 
 	#endregion
 
+	#region wall jump
+	// ===== Wall Jump Boost Routine =====
+	private Coroutine[] wallJumpBoostRoutineByPlayer = new Coroutine[2];
+
+	private void UpdateWallTokenAndDir(ref PlayerStruct p)
+	{
+		// 타이머 감소
+		if (p.wallTokenLockTimer > 0f)
+		{
+			p.wallTokenLockTimer -= Time.deltaTime;
+			if (p.wallTokenLockTimer < 0f) p.wallTokenLockTimer = 0f;
+		}
+
+		// 지상에서는 벽 관련 상태 초기화(토큰도 초기화)
+		if (p.isGrounded)
+		{
+			p.wallJumpToken = false;
+			p.wallDir = 0;
+			p.isOnWall = false;
+			return;
+		}
+
+		// 공중에서만 벽 체크
+		if (p.transform == null) return;
+
+		Vector2 origin = (Vector2)p.transform.position + wallCheckOffset;
+
+		// 좌/우 레이 2개
+		bool hitLeft = Physics2D.Raycast(origin, Vector2.left, wallCheckDistance, wallMask);
+		bool hitRight = Physics2D.Raycast(origin, Vector2.right, wallCheckDistance, wallMask);
+
+		p.isOnWall = (hitLeft || hitRight);
+
+		// 벽 방향 저장(우선순위: 둘 다 닿으면 이전 값 유지 or 더 가까운 쪽이 좋지만 일단 간단히)
+		int dir = 0;
+		if (hitLeft) dir = -1;
+		else if (hitRight) dir = 1;
+
+		if (dir != 0)
+			p.wallDir = dir;
+
+		// 토큰 충전 조건:
+		// - 공중
+		// - 벽에 닿음
+		// - 락 타이머 0
+		// - 아직 토큰이 없을 때만(벽에 붙어있는 동안 계속 충전되는 것 방지)
+		if (p.isOnWall && p.wallTokenLockTimer <= 0f && !p.wallJumpToken)
+		{
+			p.wallJumpToken = true;
+		}
+
+		// 디버그(원하면)
+		// Debug.DrawRay(origin, Vector2.left * wallCheckDistance, hitLeft ? Color.red : Color.white);
+		// Debug.DrawRay(origin, Vector2.right * wallCheckDistance, hitRight ? Color.red : Color.white);
+	}
+	private void StartWallJumpBoostFade(int playerIndex, Vector2 baseBoost)
+	{
+		if (!IsValidIndex(playerIndex)) return;
+
+		// 기존 루틴 있으면 중복 방지
+		if (wallJumpBoostRoutineByPlayer[playerIndex] != null)
+		{
+			StopCoroutine(wallJumpBoostRoutineByPlayer[playerIndex]);
+			wallJumpBoostRoutineByPlayer[playerIndex] = null;
+		}
+
+		wallJumpBoostRoutineByPlayer[playerIndex] = StartCoroutine(Co_WallJumpBoostFade(playerIndex, baseBoost));
+	}
+
+	private System.Collections.IEnumerator Co_WallJumpBoostFade(int playerIndex, Vector2 baseBoost)
+	{
+		// baseBoost는 "t=0일 때의 부스트 속도"이고, 시간이 지날수록 0으로 감쇠된다.
+		// 핵심: rb.velocity를 매번 덮어쓰지 않고, "부스트 성분의 변화량(delta)"만큼만 더해준다.
+		// 이렇게 하면 중력/낙하 속도는 자연스럽게 유지된다.
+
+		float duration = Mathf.Max(0.01f, wallJumpBoostDuration);
+		float t = 0f;
+
+		Vector2 lastBoost = baseBoost; // 현재 적용 중인 부스트 성분(속도)
+
+		while (t < duration)
+		{
+			if (!IsValidIndex(playerIndex)) break;
+
+			PlayerStruct p = players[playerIndex];
+			if (p.rb == null) break;
+
+			float t01 = Mathf.Clamp01(t / duration);
+			float k = (wallJumpBoostCurve != null) ? wallJumpBoostCurve.Evaluate(t01) : (1f - t01);
+
+			Vector2 curBoost = baseBoost * k;
+
+			// 부스트 변화량만큼 velocity를 보정
+			Vector2 delta = curBoost - lastBoost;
+			p.rb.linearVelocity = p.rb.linearVelocity + delta;
+
+			lastBoost = curBoost;
+
+			players[playerIndex] = p;
+
+			t += Time.fixedDeltaTime;
+			yield return new WaitForFixedUpdate();
+		}
+
+		// 마지막에 잔여 부스트를 완전히 제거(안전)
+		if (IsValidIndex(playerIndex))
+		{
+			PlayerStruct p = players[playerIndex];
+			if (p.rb != null)
+			{
+				Vector2 delta = Vector2.zero - lastBoost;
+				p.rb.linearVelocity = p.rb.linearVelocity + delta;
+			}
+			players[playerIndex] = p;
+		}
+
+		wallJumpBoostRoutineByPlayer[playerIndex] = null;
+	}
+
+	#endregion
 }
