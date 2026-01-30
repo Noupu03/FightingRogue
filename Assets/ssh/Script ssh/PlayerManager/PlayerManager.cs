@@ -33,10 +33,6 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 	[SerializeField] private float maxRiseSpeed = 60f;
 	[SerializeField] private float riseDamping = 20f;
 	[SerializeField] private float maxJumpHoldTime = 2f;
-	//[SerializeField] private float fastFallForce = 15f;하강 제거
-
-	// 최대 하강 속도(양수로 적고, 내부에서 -로 사용)
-	//private float maxFallSpeed = 30f;하강 제거
 
 	//Cinemachine target설정 구본훈
 	public CinemachineTargetGroup targetGroup;
@@ -60,7 +56,10 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 
 	[Header("이동 가속도")]
 	[SerializeField] private float moveAccel = 80f;   // 가속
-	[SerializeField] private float moveDecel = 100f;  // 감속(입력 없을 때)->위의 이동 변수대신 이 둘 사용
+	[SerializeField] private float moveDecel = 100f;  // 감속(입력 없을 때)
+
+	[Header("이동 반응(출발 최소 속도)")]
+	[SerializeField] private float minStartSpeed = 5f;  // 입력 시작 순간 최소 |vx|
 
 
 	#region Unity Lifecycle
@@ -260,7 +259,6 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 			// 조건: isControlAble==true 이면서, 지상에서, 아래키 홀드 중일 때만 진입/유지
 			// 점프/공격은 가능해야 하므로 입력은 막지 않고, 이동만 막는다
 
-
 			// ===== 이동 적용 (velocity 기반) =====
 			float xMove = isCrouching ? 0f : xInput;
 
@@ -269,7 +267,6 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 			{
 				xMove *= 0.5f;
 			}
-
 
 			// 목표 속도
 			float targetVX = xMove * MaxMoveSpeed;
@@ -296,6 +293,16 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 			// 현재 속도
 			float curVX = p.rb.linearVelocity.x;
 
+			// ===== 추가: 지상 전용 입력 시작 순간 최소 가속 =====
+			// 공중에서는 절대 개입하지 않는다
+			if (p.isGrounded && Mathf.Abs(xMove) > 0.01f && Mathf.Abs(curVX) < 0.01f)
+			{
+				float dir = Mathf.Sign(xMove);
+				if (dir == 0f) dir = 1f;
+
+				curVX = dir * minStartSpeed;
+			}
+
 			// 가속/감속 분리
 			float accel = (Mathf.Abs(targetVX) > 0.01f) ? moveAccel : moveDecel;
 
@@ -316,8 +323,6 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 			// ===== 점프 처리 =====
 			float vertical = 0f;
 			if (jumpHeld) vertical = 1f;
-
-			//else if (downHeld) vertical = -0.5f;//하강속도->하강 제거
 
 			bool jumpStartedThisFrame = HandleJump(ref p, playerIndex, jumpPressed, jumpHeld, vertical);
 
@@ -474,10 +479,6 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 				Mathf.MoveTowards(p.rb.linearVelocity.y, 0f, riseDamping * Time.deltaTime)
 			);
 		}
-		/*if (!p.isGrounded && down)하강제거
-		{
-			p.rb.linearVelocity = new Vector2(p.rb.linearVelocity.x, -fastFallForce);
-		}*/
 
 
 		// 버튼을 떼면 홀드 점프 종료
@@ -724,9 +725,6 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 	// 기존 hitStiffness 누적 임계값 방식 제거
 	private const int COMBO_KNOCKDOWN_THRESHOLD = 10; // 콤보 10 누적 시 넉다운
 	private const float KD_HIT_SHOW_TIME = 0f; // "피격(Hit) 출력(1f) 후 즉시 KnockDown"->사실 그런건 없다. 주석처리함. 이정도 메모리 낭비는 봐줘잉
-
-	// 넉다운 공격(forceKnockDownSkill=true)일 때는 "기존스킬처럼 hit(경직) 재생 후 넉다운"
-	// 넉다운 공격(forceKnockDownSkill=true)일 때는 "기존스킬처럼 hit(경직) 재생 후 넉다운"
 	public void RequestHit(int victimIndex, int attackerIndex, int hitStiffness, float hitSlip, float attackerX, bool forceKnockDownSkill, float knockDownXscale, float knockDownYscale)
 	{
 		if (!IsValidIndex(victimIndex)) return;
@@ -842,15 +840,6 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 		if (p.transform != null)
 		{
 			if (p.animator != null) p.animator.SetTrigger("AttackEnded");
-			/*InputManager im = p.transform.GetComponent<InputManager>();
-            if (im != null)
-            {
-                im.EnableControl();
-            }
-            else
-            {
-                if (p.animator != null) p.animator.SetBool("NowAttack", true);
-            }*/
 		}
 
 		hitRoutineByPlayer[playerIndex] = null;
@@ -1542,70 +1531,5 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 			p.wallJumpToken = false;
 		}
 	}
-
-	/*private void StartWallJumpBoostFade(int playerIndex, Vector2 baseBoost)
-	{
-		if (!IsValidIndex(playerIndex)) return;
-
-		// 기존 루틴 있으면 중복 방지
-		if (wallJumpBoostRoutineByPlayer[playerIndex] != null)
-		{
-			StopCoroutine(wallJumpBoostRoutineByPlayer[playerIndex]);
-			wallJumpBoostRoutineByPlayer[playerIndex] = null;
-		}
-
-		wallJumpBoostRoutineByPlayer[playerIndex] = StartCoroutine(Co_WallJumpBoostFade(playerIndex, baseBoost));
-	}
-
-	private System.Collections.IEnumerator Co_WallJumpBoostFade(int playerIndex, Vector2 baseBoost)
-	{
-		// baseBoost는 "t=0일 때의 부스트 속도"이고, 시간이 지날수록 0으로 감쇠된다.
-		// 핵심: rb.velocity를 매번 덮어쓰지 않고, "부스트 성분의 변화량(delta)"만큼만 더해준다.
-		// 이렇게 하면 중력/낙하 속도는 자연스럽게 유지된다.
-
-		float duration = Mathf.Max(0.01f, wallJumpBoostDuration);
-		float t = 0f;
-
-		Vector2 lastBoost = baseBoost; // 현재 적용 중인 부스트 성분(속도)
-
-		while (t < duration)
-		{
-			if (!IsValidIndex(playerIndex)) break;
-
-			PlayerStruct p = players[playerIndex];
-			if (p.rb == null) break;
-
-			float t01 = Mathf.Clamp01(t / duration);
-			float k = (wallJumpBoostCurve != null) ? wallJumpBoostCurve.Evaluate(t01) : (1f - t01);
-
-			Vector2 curBoost = baseBoost * k;
-
-			// 부스트 변화량만큼 velocity를 보정
-			Vector2 delta = curBoost - lastBoost;
-			p.rb.linearVelocity = p.rb.linearVelocity + delta;
-
-			lastBoost = curBoost;
-
-			players[playerIndex] = p;
-
-			t += Time.fixedDeltaTime;
-			yield return new WaitForFixedUpdate();
-		}
-
-		// 마지막에 잔여 부스트를 완전히 제거(안전)
-		if (IsValidIndex(playerIndex))
-		{
-			PlayerStruct p = players[playerIndex];
-			if (p.rb != null)
-			{
-				Vector2 delta = Vector2.zero - lastBoost;
-				p.rb.linearVelocity = p.rb.linearVelocity + delta;
-			}
-			players[playerIndex] = p;
-		}
-
-		wallJumpBoostRoutineByPlayer[playerIndex] = null;
-	}
-	*/
 	#endregion
 }
