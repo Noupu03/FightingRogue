@@ -99,8 +99,27 @@ public class InputManager : MonoBehaviour
         animator.SetBool("IsControl", false);
         timingContol++;//딜레이 프레임
 
-        //커맨드 보낼 수 있는 상태인지 아닌 상태인지 검사
-        if (/*animator.GetBool("NowAttack") == false &*/ (((bufferkeys.TryGetRear().keyData & (InputState.weekAttack | InputState.StrongAttack | InputState.Shield | InputState.Ultimate | InputState.Burst)) != 0) | actionDelay != 0))
+        AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(0);
+
+
+        //  Debug.Log($"nowState{(int)nowState} InputState {(int)InputState.Shield} &하면 {(int)(nowState&InputState.Shield)}");
+        //가드 발동
+        if(((nowState &InputState.Shield)==InputState.Shield)&(stateInfo.IsName("Idle") | stateInfo.IsName("Crouch") | stateInfo.IsName("Run")))
+        {
+            if(stateInfo.IsName("Crouch"))
+            {
+                animator.SetBool("NowAttack", true);
+                animator.Play("Crouch_Guard");
+            }
+            else
+            {
+                animator.SetBool("NowAttack", true);
+                animator.Play("Guard");
+            }
+        }
+
+        //커맨드 발동
+        if (/*animator.GetBool("NowAttack") == false &*/ (((bufferkeys.TryGetRear().keyData & (InputState.weekAttack | InputState.Shield | InputState.StrongAttack |  InputState.Ultimate | InputState.Burst)) != 0) | actionDelay != 0))
         {
             actionDelay++;
             if (actionDelay >= 3)//3프레임 대기
@@ -110,11 +129,11 @@ public class InputManager : MonoBehaviour
                 ActionSkill();
             }
         }
-        AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(0);
 
-        if ((stateInfo.tagHash != GuardTagHash) && (stateInfo.tagHash != MoveTagHash) && (stateInfo.normalizedTime >= 1.0f)
-        || ((stateInfo.tagHash == GuardTagHash) && (((isNextSkill != null) ? isNextSkill.skillName : "Null") == "GuardDash"))
-         || ( (((isNextSkill != null) ? isNextSkill.skillName : "Null") == "Burst")))
+        //연계 커맨드 발동x
+        if ((stateInfo.tagHash != GuardTagHash) && (stateInfo.tagHash != MoveTagHash) && (stateInfo.normalizedTime >= 1.0f)     //동작이 다 끝났거나
+        || ((stateInfo.tagHash == GuardTagHash) && (((isNextSkill != null) ? isNextSkill.skillName : "Null") == "GuardDash"))   //다음 스킬이 가드 대쉬일때
+        || ( (((isNextSkill != null) ? isNextSkill.skillName : "Null") == "Burst")))                                           //다음 기술이 대쉬일때
         {
             if (isNextSkill != null)
             {
@@ -129,7 +148,12 @@ public class InputManager : MonoBehaviour
                 animator.SetTrigger("AttackEnded");
             }
         }
-        EnableControl();
+        //guard 해제
+        if ((stateInfo.tagHash == GuardTagHash) & ((nowState & InputState.Shield) == 0))
+        {
+            animator.SetBool("NowAttack", false);
+            animator.SetTrigger("AttackEnded");
+        }
     }
 
 
@@ -179,14 +203,9 @@ public class InputManager : MonoBehaviour
     }
 
     //animation clip 끝났을 때 호출
-    public void EnableControl() //원래 모든 애니메이션 종료지점에 있었는데 가드 해제시에만 호출되도록 되어버린 흔적기관
+    public void EnableControl() //원래 모든 애니메이션 종료지점에 있었던 흔적기관
     {
-        AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(0);
-        if ((stateInfo.tagHash == GuardTagHash) & ((nowState & InputState.Shield) == 0))
-        {
-            animator.SetBool("NowAttack", false);
-            animator.SetTrigger("AttackEnded");
-        }
+
     }
 
 
