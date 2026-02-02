@@ -54,13 +54,14 @@ public class hitBox : MonoBehaviour
         boxCollider = GetComponent<BoxCollider2D>();
 
         timeStopManager = FindAnyObjectByType<TimeStopManager>();
-        source = FindAnyObjectByType<CinemachineImpulseSource>();
+        
     }
     
 
     void OnTriggerEnter2D(Collider2D other)//충돌시
     {
         //카메라 흔들기     //duration 지속시간 magnitude 얼마나 크게 흔드느냐 smoothTime 얼마나 부드럽게
+        source = FindAnyObjectByType<CinemachineImpulseSource>();
         source.GenerateImpulse(new Vector3(UnityEngine.Random.Range(-1f, 1f), UnityEngine.Random.Range(-1f, 1f), UnityEngine.Random.Range(-1f, 1f)) * Damage * 0.01f);
         //cameraShake.StartShake(Damage, Damage, Damage);
 
