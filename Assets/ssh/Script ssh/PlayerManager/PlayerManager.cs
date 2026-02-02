@@ -192,6 +192,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 			cost = 0,
 
 			UltimateGauge = 0, // 최대 100
+			GuardGage = 0, //최대 100
 
 			isGrounded = false,
 			isJumping = false,
@@ -1216,6 +1217,22 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 	#endregion
 
 	#region Guard
+
+	public int GetGuardGage(int playerIndex) //가드게이지 get
+	{
+        if (!IsValidIndex(playerIndex)) return 0;
+        return players[playerIndex].GuardGage;
+    }
+	public void SetGuardGage(int playerIndex, int value) //가드게이지 set
+	{
+        if (!IsValidIndex(playerIndex)) return;
+
+        PlayerStruct p = players[playerIndex];
+        p.GuardGage = Mathf.Clamp(value, 0, 100);
+        players[playerIndex] = p;
+    }
+
+
 	public bool IsVictimGuarding(int playerIndex)//가드중인지 를 플레이어한테 돌려줌
 	{
 		Animator anim = GetAnimatorByIndex(playerIndex);

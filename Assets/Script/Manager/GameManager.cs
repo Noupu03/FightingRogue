@@ -40,6 +40,10 @@ public class GameManager : MonoBehaviour//게임 룰들 및 게임 상태 관리
     [SerializeField] private Slider p1UltimateBar;
     [SerializeField] private Slider p2UltimateBar;
 
+    [Header("UI (Guard Bar)")]
+    [SerializeField] private Slider p1GuardGageBar;
+    [SerializeField] private Slider p2GuardGageBar;
+
     private int round;
     public int CurrentRound => round;
 

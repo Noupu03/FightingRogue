@@ -19,6 +19,9 @@ public struct PlayerStruct
     // Ultimate
     public int UltimateGauge; // 최대 100
 
+    //GuardGage
+    public int GuardGage; // 최대 100
+
     // Input
     public InputAction up;
     public InputAction left;
