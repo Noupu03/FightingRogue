@@ -18,6 +18,7 @@ MonoBehaviour:
   - Run
   - Guard
   - Crouch_Guard
+  - OnAir
   command:
   - keyData: 72
     timeData: 5
