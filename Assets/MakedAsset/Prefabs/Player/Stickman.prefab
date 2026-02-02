@@ -2255,6 +2255,7 @@ MonoBehaviour:
     Hp: 0
     cost: 0
     UltimateGauge: 0
+    GuardGage: 0
     up:
       m_Name: Up
       m_Type: 0

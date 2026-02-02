@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 [System.Serializable]
-public struct PlayerStruct
+public class PlayerStruct
 {
     //Name kubonhun add
     public string name;
@@ -20,7 +20,8 @@ public struct PlayerStruct
     public int UltimateGauge; // 최대 100
 
     //GuardGage
-    public int GuardGage; // 최대 100
+    public int GuardGage; // 최대 1000
+    public int guardGageDelayTime; //가드게이지 딜레이 타임
 
     // Input
     public InputAction up;

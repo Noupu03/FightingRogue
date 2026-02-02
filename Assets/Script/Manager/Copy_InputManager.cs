@@ -34,19 +34,19 @@ public class Copy_InputManager : MonoBehaviour
     private void Start()
     {
         playerManager = FindAnyObjectByType<PlayerManager>().GetComponent<PlayerManager>();
-        PlayerStruct? data = playerManager.GetPlayerStruct(gameObject.name);
+
+        playerData = playerManager.GetPlayerStruct(gameObject.name);
         actionMap = playerManager.GetPlayerActionmap(gameObject.name);
 
-        // ===== 추가: 플레이어 인덱스 계산 =====
+        // ===== 플레이어 인덱스 계산 =====
         playerIndex = ResolvePlayerIndex(gameObject.name);
 
-        if (data.HasValue)
+        if (playerData != null)
         {
-            playerData = data.Value;
-            //Anim 이거는 분리해야함
             animator = playerData.animator;
 
             bufferkeys = new CircularDeque<InputKey>();
+
             //버그예외처리필요
             actionMap.Enable();
 
@@ -60,6 +60,7 @@ public class Copy_InputManager : MonoBehaviour
         {
             Debug.LogError("플레이어 데이터를 불러오지 못했습니다.");
         }
+
     }
 
     // ===== 추가: 이름으로 인덱스 추정(P1=0, P2=1) =====
