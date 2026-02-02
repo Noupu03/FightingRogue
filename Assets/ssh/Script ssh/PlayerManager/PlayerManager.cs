@@ -63,6 +63,12 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
     [Header("이동 반응(출발 최소 속도)")]
     [SerializeField] private float minStartSpeed = 5f;  // 입력 시작 순간 최소 |vx|
 
+    [Header("Ultimate Gauge Gain")]
+    [SerializeField, Range(0f, 5f)] private float ultGainOnHitPercent = 0.5f;   // 공격 적중(데미지 50%)
+    [SerializeField, Range(0f, 5f)] private float ultGainOnGuardPercent = 1.0f; // 공격 가드(가드데미지 100%)
+    [SerializeField, Range(0f, 5f)] private float ultGainOnDamagedPercent = 0.1f; // 피격(데미지 10%)
+
+
 
     #region Unity Lifecycle
 
@@ -99,26 +105,30 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 
     private void FixedUpdate()
     {
-        int i = 0;
-        while (i < 2)
+        for (int i = 0; i < 2; i++)
         {
+            // 안전 클램프
+            if (IsValidIndex(i))
+            {
+                int g = players[i].GuardGage;
+                if (g < 0) players[i].GuardGage = 0;
+                else if (g > 1000) players[i].GuardGage = 1000;
+            }
+
             if (IsVictimGuarding(i) == false && players[i].isControlAble == true)
             {
-                if (players[i].guardGageDelayTime > 1000)
+                if (players[i].guardGageDelayTime > 10)
                 {
-                    SetGuardGage(i, GetGuardGage(i)+4);
-
-                    //players[i] = p; //가드게이지 관리용
+                    SetGuardGage(i, GetGuardGage(i) + 4);
                 }
                 else
                 {
                     players[i].guardGageDelayTime++;
-                    //players[i] = p;
                 }
             }
-            i++;
         }
     }
+
 
 
 
@@ -667,7 +677,12 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
             p.rb.linearVelocity = Vector2.zero;
             p.rb.angularVelocity = 0f;
         }
-        p.UltimateGauge = 0;
+
+        // ===== 라운드 시작 규칙 =====
+        p.UltimateGauge = 0;     // 궁게이지 0
+        p.GuardGage = 1000;      // 가드게이지 풀
+        p.guardGageDelayTime = 0; // 라운드 시작 직후 회복 딜레이를 쓰고 싶으면 0, 즉시 회복 허용이면 1000으로
+
         p.Hp = hpMax;
         p.isGrounded = false;
         p.isJumping = false;
@@ -682,6 +697,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
             p.animator.Update(0f);
         }
     }
+
     #endregion
 
     #region Player Lookup / ActionMap/Animator Lookup
@@ -1022,6 +1038,9 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
     // hitBox로부터 충돌 보고를 받아서, 가드 판정/데미지/게이지/경직/넉백/넉다운까지 전부 처리
     public void HandleHitboxCollision(hitBox hb, int victimIndex, int attackerIndex, float attackerX)
     {
+        // 궁극기 피해 여부(궁극기로 인한 피해는 자원 획득 불가)
+        bool isUltDamage = hb.isUltimateSkill; // hitBox에 bool 추가 필요
+
         if (hb == null) return;
         if (!IsValidIndex(victimIndex)) return;
 
@@ -1038,9 +1057,18 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
             int appliedGuardStiffness = Mathf.RoundToInt(hb.Damage * hb.Guard_Stiff_Scale);
             if (appliedGuardStiffness < 1) appliedGuardStiffness = 1;
 
-            // UltimateGauge: 피격, 혹은 공격 적중 시 증가(최대 100)
-            AddUltimateGauge(victimIndex, 20);//맞는거
-            if (attackerIndex >= 0) AddUltimateGauge(attackerIndex, 30);//때리는거
+            // ===== UltimateGauge 획득: 공격자가 획득(가드 데미지 비례 100%) =====
+            // 궁극기 피해로 인한 획득 불가 규칙이 "가드"에도 적용되는지 애매하지만,
+            // 네 문장 그대로면 "궁극기로 인한 피해는 획득 불가"니까 가드에서도 막는게 일관적임.
+            if (attackerIndex >= 0)
+            {
+                if (!isUltDamage)
+                {
+                    int gain = Mathf.FloorToInt(guardedDamage * ultGainOnGuardPercent);
+                    if (gain > 0) AddUltimateGauge(attackerIndex, gain);
+                }
+            }
+
 
             // ===== 가드 경직 요청 =====
             RequestGuardStiffness(victimIndex, appliedGuardStiffness);
@@ -1059,9 +1087,23 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
         Debug.Log($"체력은 {GetHp(victimIndex)}");
         Debug.Log($"{victimIndex} + 가  + {hb.Damage} + 의 데미지를 입었습니다");
 
-        // UltimateGauge: 피격, 혹은 공격 적중 시 증가(최대 100)
-        AddUltimateGauge(victimIndex, 20);//맞는거
-        if (attackerIndex >= 0) AddUltimateGauge(attackerIndex, 30);//때리는거
+        // UltimateGauge: 피격, 혹은 공격 적중 시 증가(최대 1000)
+        // - 궁극기로 인한 피해는 자원 획득 불가
+
+        if (!isUltDamage)
+        {
+            // 피격자(맞는 쪽): 데미지 비례 10%
+            int victimGain = Mathf.FloorToInt(hb.Damage * ultGainOnDamagedPercent);
+            if (victimGain > 0) AddUltimateGauge(victimIndex, victimGain);
+
+            // 공격자(때린 쪽): 데미지 비례 50%
+            if (attackerIndex >= 0)
+            {
+                int atkGain = Mathf.FloorToInt(hb.Damage * ultGainOnHitPercent);
+                if (atkGain > 0) AddUltimateGauge(attackerIndex, atkGain);
+            }
+        }
+
 
         // 피격 연출 요청(조작불가 통제는 PlayerManager가 전담)
         // 넉다운 스케일도 hitBox에서 가져와서 전달
@@ -1210,7 +1252,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
         if (!IsValidIndex(playerIndex)) return;
 
         PlayerStruct p = players[playerIndex];
-        p.UltimateGauge = Mathf.Clamp(value, 0, 100);
+        p.UltimateGauge = Mathf.Clamp(value, 0, 1000);
         players[playerIndex] = p;
     }
 
@@ -1220,9 +1262,10 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
         if (amount == 0) return;
 
         PlayerStruct p = players[playerIndex];
-        p.UltimateGauge = Mathf.Clamp(p.UltimateGauge + amount, 0, 100);
+        p.UltimateGauge = Mathf.Clamp(p.UltimateGauge + amount, 0, 1000);
         players[playerIndex] = p;
     }
+
 
     // - Ultimate 사용 조건(게이지 100일 때만 발동) + 발동 시 0으로 소모
     // - InputManager가 호출할 수 있도록 public 함수 제공
@@ -1234,12 +1277,25 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
         if (!IsValidIndex(playerIndex)) return false;
 
         // 최대일 때만 사용 가능
-        if (players[playerIndex].UltimateGauge < 100)
+        if (players[playerIndex].UltimateGauge < 1000)
             return false;
 
         // 모두 소모
         SetUltimateGauge(playerIndex, 0);
         return true;
+    }
+
+
+    public int GetUltimateStack(int playerIndex)
+    {
+        if (!IsValidIndex(playerIndex)) return 0;
+
+        int g = players[playerIndex].UltimateGauge;
+
+        int stack = g / 200;
+        if (stack < 0) stack = 0;
+        if (stack > 5) stack = 5;
+        return stack;
     }
 
     #endregion
@@ -1585,4 +1641,30 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
         }
     }
     #endregion
+
+    // ==============================
+    // Burst Cost
+    // - 조건: UltimateGauge >= 600
+    // - 소모: UltimateGauge -600, GuardGage = 0(전량 소모)
+    // ==============================
+    public bool TryConsumeForBurst(int playerIndex)
+    {
+        if (!IsValidIndex(playerIndex)) return false;
+
+        PlayerStruct p = players[playerIndex];
+
+        // 조건: Ult 600 이상
+        if (p.UltimateGauge < 600)
+            return false;
+
+        // Ult 600 소모
+        p.UltimateGauge -= 600;
+        if (p.UltimateGauge < 0) p.UltimateGauge = 0;
+
+        // Guard 전량 소모(=0으로)
+        p.GuardGage = 0;
+
+        players[playerIndex] = p;
+        return true;
+    }
 }

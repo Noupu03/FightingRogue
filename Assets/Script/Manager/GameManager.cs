@@ -44,6 +44,11 @@ public class GameManager : MonoBehaviour//게임 룰들 및 게임 상태 관리
     [SerializeField] private Slider p1GuardGageBar;
     [SerializeField] private Slider p2GuardGageBar;
 
+    [Header("UI (Ultimate Stack)")]
+    [SerializeField] private TextMeshProUGUI p1UltStackText;
+    [SerializeField] private TextMeshProUGUI p2UltStackText;
+
+
     private int round;
     public int CurrentRound => round;
 
@@ -61,12 +66,12 @@ public class GameManager : MonoBehaviour//게임 룰들 및 게임 상태 관리
         if (p1UltimateBar != null)
         {
             p1UltimateBar.minValue = 0f;
-            p1UltimateBar.maxValue = 100f;
+            p1UltimateBar.maxValue = 1000f;
         }
         if (p2UltimateBar != null)
         {
             p2UltimateBar.minValue = 0f;
-            p2UltimateBar.maxValue = 100f;
+            p2UltimateBar.maxValue = 1000f;
         }
 
 
@@ -294,6 +299,13 @@ public class GameManager : MonoBehaviour//게임 룰들 및 게임 상태 관리
             if (p1GuardGageBar != null) p1GuardGageBar.value = playerManager.GetGuardGage(0);
             if (p2GuardGageBar != null) p2GuardGageBar.value = playerManager.GetGuardGage(1);
         }
+        // Ultimate Stack(0~5) 갱신
+        if (playerManager != null)
+        {
+            if (p1UltStackText != null) p1UltStackText.text = playerManager.GetUltimateStack(0).ToString();
+            if (p2UltStackText != null) p2UltStackText.text = playerManager.GetUltimateStack(1).ToString();
+        }
+
         UpdateScoreUI();
     }
 

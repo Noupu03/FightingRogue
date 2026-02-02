@@ -32,6 +32,9 @@ public class InputManager : MonoBehaviour
     private int MoveTagHash = Animator.StringToHash("Move");
     private int GuardTagHash = Animator.StringToHash("Guard");
 
+    private bool burstPressed = false; // Burst는 눌린 순간만 발동시키기 위한 플래그
+
+
     private void Start()
     {
         playerManager = FindAnyObjectByType<PlayerManager>().GetComponent<PlayerManager>();
@@ -124,6 +127,36 @@ public class InputManager : MonoBehaviour
                 }
             }
         }
+        // ===== Burst 우선 처리(눌린 순간만) =====
+        if (burstPressed)
+        {
+            burstPressed = false;
+
+            if (playerManager != null && playerIndex >= 0)
+            {
+                // 자원 부족이면 발동 금지
+                if (playerManager.TryConsumeForBurst(playerIndex))
+                {
+                    // 성공: 예약/버퍼 정리 후 실행
+                    ClearBurstInputAndReservation();
+                    animator.CrossFade("Burst", 0.1f);
+                }
+                else
+                {
+                    // 실패: 버스트 입력/예약/버퍼가 남아 재생되는 것 방지
+                    ClearBurstInputAndReservation();
+                }
+            }
+            else
+            {
+                // 인덱스/매니저가 이상하면 버스트 흔적 제거
+                ClearBurstInputAndReservation();
+            }
+
+            // Burst는 다른 커맨드보다 우선이므로 여기서 종료(원하면)
+            return;
+        }
+
 
         //커맨드 발동
         if (/*animator.GetBool("NowAttack") == false &*/ (((bufferkeys.TryGetRear().keyData & (InputState.weekAttack | InputState.Shield | InputState.StrongAttack | InputState.Ultimate | InputState.Burst)) != 0) | actionDelay != 0))
@@ -174,11 +207,18 @@ public class InputManager : MonoBehaviour
         if (Enum.TryParse<InputState>(context.action.name, out InputState data))
         {
             nowState |= data;
+
+            // Burst는 "눌린 순간"만 발동시키기 위해 플래그로 별도 보관
+            if (data == InputState.Burst)
+            {
+                burstPressed = true;
+            }
         }
         BufferClear(timingContol);
         bufferkeys.AddData(new InputKey(nowState, timingContol));
         Debug.Log($"입력 감지됨! 액션 이름: {nowState},{timingContol}");
     }
+
 
     //입력 해제시 호출
     private void canceledInvoked(InputAction.CallbackContext context)
@@ -231,12 +271,13 @@ public class InputManager : MonoBehaviour
             if (playerIndex < 0) return;
             if (unlocked == null) return;
         }
-        //강제버스트 예외처리
         if ((bufferData[0].keyData & InputState.Burst) != 0)
         {
-            animator.CrossFade("Burst", 0.1f);
+            ClearBurstInputAndReservation();
             return;
         }
+
+
 
         foreach (Skill Skill in unlocked)
         {
@@ -371,4 +412,27 @@ public class InputManager : MonoBehaviour
             else actionMap.Enable();
         }
     }
+
+    // ==============================
+    // Burst 실패/성공 시 입력 버퍼/상태 정리
+    // ==============================
+    private void ClearBurstInputAndReservation()
+    {
+        // 예약 발동 제거
+        isNextSkill = null;
+
+        // 상태에서 Burst 비트 제거
+        nowState &= ~InputState.Burst;
+
+        // 버퍼 비우기(버스트 입력이 남아서 재시도/예약되는 걸 방지)
+        actionDelay = 0;
+        timingContol = 0;
+
+        if (bufferkeys != null)
+        {
+            while (!bufferkeys.is_empty())
+                bufferkeys.DeleteFront();
+        }
+    }
+
 }

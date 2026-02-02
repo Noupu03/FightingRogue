@@ -20,6 +20,8 @@ public class hitBox : MonoBehaviour
     private TimeStopManager timeStopManager;
     private CinemachineImpulseSource source;
 
+    public bool isUltimateSkill = false;
+
 
     // ===== 여기부터: 요청한 6가지 스케일 변수를 hitbox에 public으로 저장 =====
 
