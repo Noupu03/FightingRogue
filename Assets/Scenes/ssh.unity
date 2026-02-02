@@ -407,13 +407,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a7b3a9edaaadebf4ea6f278830b5cbe1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraShake
-  durationCorrection: 500
-  magnitudeCorrection: 100
-  smoothTimeCorrection: 10000
-  minimumDurationl: 0.01
-  magnitudeDurationl: 0.01
-  smoothTimeDurationl: 0.01
-  originalPos: {x: 0, y: 0, z: -10}
 --- !u!114 &53942027
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1631,6 +1624,7 @@ MonoBehaviour:
   wallJumpBoostY: 20
   moveAccel: 120
   moveDecel: 100
+  minStartSpeed: 5
   comboTextManager: {fileID: 1283976742}
 --- !u!114 &666414109
 MonoBehaviour:
@@ -4630,7 +4624,7 @@ BoxCollider2D:
   m_Enabled: 1
   serializedVersion: 3
   m_Density: 1
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 6200000, guid: 227bb65d4a295df44851e4e4db68b7e9, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
