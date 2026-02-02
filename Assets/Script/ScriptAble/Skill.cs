@@ -26,12 +26,12 @@ public class Skill : ScriptableObject
     public Skill baseSkill;
 
     //애니메이션과 연결함
-    public void Action()
+    private void Action()
     {
         //실행
     }
 
-    public string SkillName => skillName;
+    private string SkillName => skillName;
     public string[] LastAnime => lastAnime;
     //public string[] Input => lastAnime;
     //public AnimationClip Anim => anim;

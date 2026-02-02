@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 public class GameManager : MonoBehaviour//게임 룰들 및 게임 상태 관리
 {
-    public enum GameState
+    private enum GameState
     {
         Playing,
         ShopOpen,

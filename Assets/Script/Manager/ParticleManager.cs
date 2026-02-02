@@ -9,7 +9,7 @@ public class ParticleManager : MonoBehaviour
 
     #region 정의 및 선언
     [System.Serializable]
-    public class VfxDef
+    private class VfxDef
     {
         public string key;            // "HitSpark", "Hadouken", "Fire", "Electric"
         public GameObject prefab;     // 파티클 프리팹
@@ -53,7 +53,7 @@ public class ParticleManager : MonoBehaviour
         StopAll = 1,
     }
 
-    public static class StickmanSocketPaths
+    private static class StickmanSocketPaths
     {
         public static string ToPath(VfxSocket socket)//계층 경로 지정
         {
@@ -140,7 +140,7 @@ public class ParticleManager : MonoBehaviour
     }
 
     // 월드 좌표 스폰(충돌 위치, 투사체 위치 등)
-    public void PlayAtWorld(string who, VfxId vfxId, Vector3 worldPos, Quaternion worldRot)
+    private void PlayAtWorld(string who, VfxId vfxId, Vector3 worldPos, Quaternion worldRot)
     {
         string vfxKey = vfxId.ToString();
         PlayAtWorld_Internal(who, vfxKey, worldPos, worldRot, false, "");
