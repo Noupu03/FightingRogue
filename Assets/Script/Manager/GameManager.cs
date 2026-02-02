@@ -69,6 +69,17 @@ public class GameManager : MonoBehaviour//게임 룰들 및 게임 상태 관리
             p2UltimateBar.maxValue = 100f;
         }
 
+
+        if (p1GuardGageBar != null)
+        {
+            p1GuardGageBar.minValue = 0f;
+            p1GuardGageBar.maxValue = 1000f;
+        }
+        if (p2GuardGageBar != null)
+        {
+            p2GuardGageBar.minValue = 0f;
+            p2GuardGageBar.maxValue = 1000f;
+        }
         StartRound();
         UpdateUIForce();
     }
@@ -279,8 +290,10 @@ public class GameManager : MonoBehaviour//게임 룰들 및 게임 상태 관리
         {
             if (p1UltimateBar != null) p1UltimateBar.value = playerManager.GetUltimateGauge(0);
             if (p2UltimateBar != null) p2UltimateBar.value = playerManager.GetUltimateGauge(1);
-        }
 
+            if (p1GuardGageBar != null) p1GuardGageBar.value = playerManager.GetGuardGage(0);
+            if (p2GuardGageBar != null) p2GuardGageBar.value = playerManager.GetGuardGage(1);
+        }
         UpdateScoreUI();
     }
 

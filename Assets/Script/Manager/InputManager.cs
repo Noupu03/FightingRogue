@@ -5,6 +5,7 @@ using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using static UnityEditor.Experimental.GraphView.GraphView;
 
 #nullable enable
 
@@ -34,19 +35,19 @@ public class InputManager : MonoBehaviour
     private void Start()
     {
         playerManager = FindAnyObjectByType<PlayerManager>().GetComponent<PlayerManager>();
-        PlayerStruct? data = playerManager.GetPlayerStruct(gameObject.name);
+
+        playerData = playerManager.GetPlayerStruct(gameObject.name);
         actionMap = playerManager.GetPlayerActionmap(gameObject.name);
 
-        // ===== 추가: 플레이어 인덱스 계산 =====
+        // ===== 플레이어 인덱스 계산 =====
         playerIndex = ResolvePlayerIndex(gameObject.name);
 
-        if (data.HasValue)
+        if (playerData != null)
         {
-            playerData = data.Value;
-            //Anim 이거는 분리해야함
             animator = playerData.animator;
 
             bufferkeys = new CircularDeque<InputKey>();
+
             //버그예외처리필요
             actionMap.Enable();
 
@@ -60,6 +61,7 @@ public class InputManager : MonoBehaviour
         {
             Debug.LogError("플레이어 데이터를 불러오지 못했습니다.");
         }
+
     }
 
     // ===== 추가: 이름으로 인덱스 추정(P1=0, P2=1) =====
@@ -104,22 +106,27 @@ public class InputManager : MonoBehaviour
 
         //  Debug.Log($"nowState{(int)nowState} InputState {(int)InputState.Shield} &하면 {(int)(nowState&InputState.Shield)}");
         //가드 발동
-        if(((nowState &InputState.Shield)==InputState.Shield)&(stateInfo.IsName("Idle") | stateInfo.IsName("Crouch") | stateInfo.IsName("Run")))
+        if (playerManager.GetGuardGage(playerData.name == "P1" ? 0 : 1) > 0)
         {
-            if(stateInfo.IsName("Crouch"))
+            if (((nowState & InputState.Shield) == InputState.Shield) & (stateInfo.IsName("Idle") | stateInfo.IsName("Crouch") | stateInfo.IsName("Run")))
             {
-                animator.SetBool("NowAttack", true);
-                animator.Play("Crouch_Guard");
-            }
-            else
-            {
-                animator.SetBool("NowAttack", true);
-                animator.Play("Guard");
+                if (stateInfo.IsName("Crouch"))
+                {
+                    animator.SetBool("NowAttack", true);
+                    animator.Play("Crouch_Guard");
+                    playerManager.players[(playerData.name == "P1" ? 1 : 0)].guardGageDelayTime = 0;
+                }
+
+                else
+                {
+                    animator.SetBool("NowAttack", true);
+                    animator.Play("Guard");
+                }
             }
         }
 
         //커맨드 발동
-        if (/*animator.GetBool("NowAttack") == false &*/ (((bufferkeys.TryGetRear().keyData & (InputState.weekAttack | InputState.Shield | InputState.StrongAttack |  InputState.Ultimate | InputState.Burst)) != 0) | actionDelay != 0))
+        if (/*animator.GetBool("NowAttack") == false &*/ (((bufferkeys.TryGetRear().keyData & (InputState.weekAttack | InputState.Shield | InputState.StrongAttack | InputState.Ultimate | InputState.Burst)) != 0) | actionDelay != 0))
         {
             actionDelay++;
             if (actionDelay >= 3)//3프레임 대기
@@ -133,7 +140,7 @@ public class InputManager : MonoBehaviour
         //연계 커맨드 발동x
         if ((stateInfo.tagHash != GuardTagHash) && (stateInfo.tagHash != MoveTagHash) && (stateInfo.normalizedTime >= 1.0f)     //동작이 다 끝났거나
         || ((stateInfo.tagHash == GuardTagHash) && (((isNextSkill != null) ? isNextSkill.skillName : "Null") == "GuardDash"))   //다음 스킬이 가드 대쉬일때
-        || ( (((isNextSkill != null) ? isNextSkill.skillName : "Null") == "Burst")))                                           //다음 기술이 대쉬일때
+        || ((((isNextSkill != null) ? isNextSkill.skillName : "Null") == "Burst")))                                           //다음 기술이 대쉬일때
         {
             if (isNextSkill != null)
             {
@@ -148,6 +155,8 @@ public class InputManager : MonoBehaviour
                 animator.SetTrigger("AttackEnded");
             }
         }
+
+
         //guard 해제
         if ((stateInfo.tagHash == GuardTagHash) & ((nowState & InputState.Shield) == 0))
         {
@@ -216,14 +225,14 @@ public class InputManager : MonoBehaviour
         Debug.Log(playerData);
         int direction = 0;
         List<Skill> unlocked = playerManager.GetUnlockedSkills(playerIndex);
-        
+
         {
             if (playerManager == null) return;
             if (playerIndex < 0) return;
             if (unlocked == null) return;
         }
         //강제버스트 예외처리
-        if ((bufferData[0].keyData & InputState.Burst)!=0)
+        if ((bufferData[0].keyData & InputState.Burst) != 0)
         {
             animator.CrossFade("Burst", 0.1f);
             return;
@@ -271,14 +280,14 @@ public class InputManager : MonoBehaviour
                                 break;
                         }
 
-                        if(command[count].keyData!=0)
+                        if (command[count].keyData != 0)
                         {
-                        if ((command[count].keyData & changeState) == command[count].keyData)
-                            count--;
+                            if ((command[count].keyData & changeState) == command[count].keyData)
+                                count--;
                         }
                         else
                         {
-                            if(changeState==0)
+                            if (changeState == 0)
                             {
                                 count--;
                             }
