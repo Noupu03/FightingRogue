@@ -527,8 +527,8 @@ LineRenderer:
   m_SortingLayer: 3
   m_SortingOrder: 11
   m_Positions:
-  - {x: 0.41, y: -0.65, z: 0}
-  - {x: -0.53, y: -0.51, z: 0}
+  - {x: 0, y: -0.65, z: 0}
+  - {x: 0, y: 0, z: 0}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 0.175
@@ -1002,9 +1002,9 @@ LineRenderer:
   m_SortingLayer: 3
   m_SortingOrder: 12
   m_Positions:
-  - {x: 0.48990822, y: -0.64755076, z: 0}
-  - {x: 1.0568523, y: -0.6547328, z: 0}
-  - {x: 1.530966, y: -0.8135289, z: 0}
+  - {x: 0.006935348, y: -0.63816357, z: 0}
+  - {x: -0.24119037, y: -1.059767, z: 0}
+  - {x: -0.45546672, y: -1.5115254, z: 0}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 0.175
@@ -1456,9 +1456,9 @@ LineRenderer:
   m_SortingLayer: 3
   m_SortingOrder: 12
   m_Positions:
-  - {x: -0.48505938, y: -0.5349724, z: 0}
-  - {x: 0.038671575, y: -0.7960088, z: 0}
-  - {x: 0.5280295, y: -0.8986186, z: 0}
+  - {x: 0, y: 0, z: 0}
+  - {x: 0.5, y: 0, z: 0}
+  - {x: 1, y: 0, z: 0}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 0.175
@@ -1599,9 +1599,9 @@ LineRenderer:
   m_SortingLayer: 3
   m_SortingOrder: 12
   m_Positions:
-  - {x: 0.51411366, y: -0.6714281, z: 0}
-  - {x: 1.0948306, y: -0.75203836, z: 0}
-  - {x: 1.5829626, y: -0.64374626, z: 0}
+  - {x: -0.006935348, y: -0.63816357, z: 0}
+  - {x: 0.24119037, y: -1.059767, z: 0}
+  - {x: 0.45546672, y: -1.5115254, z: 0}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 0.175
@@ -1661,6 +1661,75 @@ LineRenderer:
   m_UseWorldSpace: 1
   m_Loop: 0
   m_ApplyActiveColorSpace: 1
+--- !u!1 &6647042241175403970
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 782245383605788763}
+  - component: {fileID: 378543757993624832}
+  m_Layer: 0
+  m_Name: SlipBox
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &782245383605788763
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6647042241175403970}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.317, y: -0.94, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2934586537851917350}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!70 &378543757993624832
+CapsuleCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6647042241175403970}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 6200000, guid: 44e6272e88632204b93f17e04ff097ae, type: 2}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_Size: {x: 1.3, y: 1}
+  m_Direction: 0
 --- !u!1 &6830935894380019335
 GameObject:
   m_ObjectHideFlags: 0
@@ -1920,6 +1989,7 @@ Transform:
   - {fileID: 1189847645826577592}
   - {fileID: 6086546239879796026}
   - {fileID: 7226021028273450802}
+  - {fileID: 782245383605788763}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &6217301514838901880
@@ -2555,9 +2625,9 @@ LineRenderer:
   m_SortingLayer: 3
   m_SortingOrder: 12
   m_Positions:
-  - {x: -0.48105726, y: -0.482069, z: 0}
-  - {x: -0.0023181997, y: -0.2503887, z: 0}
-  - {x: 0.46767163, y: -0.42100385, z: 0}
+  - {x: 0, y: 0, z: 0}
+  - {x: -0.5, y: 0, z: 0}
+  - {x: -1, y: 0, z: 0}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 0.175
