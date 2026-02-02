@@ -13,7 +13,7 @@ public class VfxEventProxy : MonoBehaviour
 
     // 1개의 int에 vfxId/socket/policy를 패킹해서 전달
     // packed = vfxId | (socket << 8) | (policy << 16)
-    public void VFX_StartOnSocket_Packed(int packed)
+    private void VFX_StartOnSocket_Packed(int packed)
     {
         if (particleManager == null) return;
 
@@ -23,7 +23,7 @@ public class VfxEventProxy : MonoBehaviour
         particleManager.PlayOnSocket(gameObject.name, vfxId, socket, Vector3.zero, Quaternion.identity);
     }
 
-    public void VFX_StopOnSocket_Packed(int packed)//패킹된 vfx 멈추기
+    private void VFX_StopOnSocket_Packed(int packed)//패킹된 vfx 멈추기
     {
         if (particleManager == null) return;
 
@@ -32,7 +32,7 @@ public class VfxEventProxy : MonoBehaviour
     }
 
     // 투사체 발사: vfxId/socket만 필요하니 policy는 0으로 둬도 됨
-    public void VFX_SpawnProjectile_Packed(int packed)
+    private void VFX_SpawnProjectile_Packed(int packed)
     {
         if (particleManager == null) return;
 
@@ -52,12 +52,12 @@ public class VfxEventProxy : MonoBehaviour
     }
 
     // 에디터에서 숫자 계산이 귀찮으면 아래 헬퍼를 Debug로 찍어서 쓰면 됨
-    public static int Pack(ParticleManager.VfxId vfxId, ParticleManager.VfxSocket socket, ParticleManager.VfxStopPolicy policy)
+    private static int Pack(ParticleManager.VfxId vfxId, ParticleManager.VfxSocket socket, ParticleManager.VfxStopPolicy policy)
     {
         return ((int)vfxId & 0xFF) | (((int)socket & 0xFF) << 8) | (((int)policy & 0xFF) << 16);
     }
     // Idle / Knockdown 복귀용
-    public void VFX_ClearAll()
+    private void VFX_ClearAll()
     {
         if (particleManager == null)
             particleManager = FindAnyObjectByType<ParticleManager>();

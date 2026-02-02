@@ -11,9 +11,9 @@ using UnityEngine;
 public class MoveSkillControl : MonoBehaviour
 {
     [Header("MoveSkill Params (Animation Clip에서 조절)")]
-    [SerializeField] public bool moveEnabled = false;
+    [SerializeField] private bool moveEnabled = false;
     [SerializeField, Range(0f, 360f)] public float angleDeg = 0f;
-    [SerializeField] public float strength = 0f;
+    [SerializeField] private float strength = 0f;
 
     [Header("Rule")]
     [SerializeField] private string moveSkillTagName = "MoveSkill";
