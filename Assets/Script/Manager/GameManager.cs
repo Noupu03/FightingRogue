@@ -48,6 +48,9 @@ public class GameManager : MonoBehaviour//게임 룰들 및 게임 상태 관리
     [SerializeField] private TextMeshProUGUI p1UltStackText;
     [SerializeField] private TextMeshProUGUI p2UltStackText;
 
+    [Header("UI (HP Bar)")]
+    [SerializeField] private Slider p1HpBar;
+    [SerializeField] private Slider p2HpBar;
 
     private int round;
     public int CurrentRound => round;
@@ -85,6 +88,19 @@ public class GameManager : MonoBehaviour//게임 룰들 및 게임 상태 관리
             p2GuardGageBar.minValue = 0f;
             p2GuardGageBar.maxValue = 1000f;
         }
+
+        // HP Bar 초기 세팅
+        if (p1HpBar != null)
+        {
+            p1HpBar.minValue = 0f;
+            p1HpBar.maxValue = roundStartHp;
+        }
+        if (p2HpBar != null)
+        {
+            p2HpBar.minValue = 0f;
+            p2HpBar.maxValue = roundStartHp;
+        }
+
         StartRound();
         UpdateUIForce();
     }
@@ -125,6 +141,10 @@ public class GameManager : MonoBehaviour//게임 룰들 및 게임 상태 관리
         if (playerManager != null)
         {
             playerManager.ResetPlayersForNewRound(roundStartHp);
+
+            // 라운드 HP 최대치가 바뀔 수 있으니 Bar maxValue도 갱신
+            if (p1HpBar != null) p1HpBar.maxValue = roundStartHp;
+            if (p2HpBar != null) p2HpBar.maxValue = roundStartHp;
 
         }
 
@@ -305,6 +325,10 @@ public class GameManager : MonoBehaviour//게임 룰들 및 게임 상태 관리
             if (p1UltStackText != null) p1UltStackText.text = playerManager.GetUltimateStack(0).ToString();
             if (p2UltStackText != null) p2UltStackText.text = playerManager.GetUltimateStack(1).ToString();
         }
+
+        // HP Bar 갱신
+        if (p1HpBar != null) p1HpBar.value = Mathf.Clamp(p1Hp, 0f, p1HpBar.maxValue);
+        if (p2HpBar != null) p2HpBar.value = Mathf.Clamp(p2Hp, 0f, p2HpBar.maxValue);
 
         UpdateScoreUI();
     }
