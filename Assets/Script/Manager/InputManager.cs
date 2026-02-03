@@ -214,7 +214,9 @@ public class InputManager : MonoBehaviour
                 burstPressed = true;
             }
         }
+
         BufferClear(timingContol);
+        TImeAttack(timingContol);
         bufferkeys.AddData(new InputKey(nowState, timingContol));
         Debug.Log($"입력 감지됨! 액션 이름: {nowState},{timingContol}");
     }
@@ -229,6 +231,7 @@ public class InputManager : MonoBehaviour
             nowState &= ~data;
         }
         BufferClear(timingContol);
+        TImeAttack(timingContol);
         bufferkeys.AddData(new InputKey(nowState, timingContol));
         Debug.Log($"입력 감지됨! 액션 이름: {nowState},{timingContol}");
     }
@@ -255,6 +258,15 @@ public class InputManager : MonoBehaviour
     public void EnableControl() //원래 모든 애니메이션 종료지점에 있었던 흔적기관
     {
 
+    }
+
+    public void TImeAttack(int time)//N프레임동안 입력하지 않으면 버퍼 초기화
+    {
+        int i = 3;
+        if(i < time - bufferkeys.TryGetRear().timeData)
+        {
+            ClearBurstInputAndReservation();
+        }
     }
 
 
