@@ -1914,9 +1914,9 @@ MonoBehaviour:
   moveAccel: 120
   moveDecel: 100
   minStartSpeed: 5
-  ultGainOnHitPercent: 2
-  ultGainOnGuardPercent: 1
-  ultGainOnDamagedPercent: 0.1
+  ultGainOnHitPercent: 3
+  ultGainOnGuardPercent: 10
+  ultGainOnDamagedPercent: 0.5
   comboTextManager: {fileID: 1283976742}
 --- !u!114 &666414109
 MonoBehaviour:

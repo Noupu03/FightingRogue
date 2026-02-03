@@ -64,9 +64,9 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
     [SerializeField] private float minStartSpeed = 5f;  // 입력 시작 순간 최소 |vx|
 
     [Header("Ultimate Gauge Gain")]
-    [SerializeField, Range(0f, 5f)] private float ultGainOnHitPercent = 0.5f;   // 공격 적중(데미지 50%)
-    [SerializeField, Range(0f, 5f)] private float ultGainOnGuardPercent = 1.0f; // 공격 가드(가드데미지 100%)
-    [SerializeField, Range(0f, 5f)] private float ultGainOnDamagedPercent = 0.1f; // 피격(데미지 10%)
+    [SerializeField, Range(0f, 20f)] private float ultGainOnHitPercent = 0.5f;   // 공격 적중(데미지 50%)
+    [SerializeField, Range(0f, 20f)] private float ultGainOnGuardPercent = 1.0f; // 공격 가드(가드데미지 100%)
+    [SerializeField, Range(0f, 20f)] private float ultGainOnDamagedPercent = 0.1f; // 피격(데미지 10%)
 
     #region Unity Lifecycle
 
