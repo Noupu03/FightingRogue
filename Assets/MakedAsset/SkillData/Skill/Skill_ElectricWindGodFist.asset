@@ -20,11 +20,7 @@ MonoBehaviour:
   command:
   - keyData: 8
     timeData: 1
-  - keyData: 0
-    timeData: 1
-  - keyData: 2
-    timeData: 1
-  - keyData: 138
+  - keyData: 128
     timeData: 1
   anim: {fileID: 7400000, guid: dc2826b919e55fe448798ee62e074520, type: 2}
   skillCost: 3

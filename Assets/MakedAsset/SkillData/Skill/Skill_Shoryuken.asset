@@ -18,11 +18,7 @@ MonoBehaviour:
   - Run
   - Crouch
   command:
-  - keyData: 8
-    timeData: 3
-  - keyData: 2
-    timeData: 3
-  - keyData: 10
+  - keyData: 1
     timeData: 3
   - keyData: 128
     timeData: 7
