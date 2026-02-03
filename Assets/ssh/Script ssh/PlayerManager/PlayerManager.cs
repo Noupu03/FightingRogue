@@ -64,11 +64,9 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
     [SerializeField] private float minStartSpeed = 5f;  // 입력 시작 순간 최소 |vx|
 
     [Header("Ultimate Gauge Gain")]
-    [SerializeField, Range(0f, 5f)] private float ultGainOnHitPercent = 0.5f;   // 공격 적중(데미지 50%)
-    [SerializeField, Range(0f, 5f)] private float ultGainOnGuardPercent = 1.0f; // 공격 가드(가드데미지 100%)
-    [SerializeField, Range(0f, 5f)] private float ultGainOnDamagedPercent = 0.1f; // 피격(데미지 10%)
-
-
+    [SerializeField, Range(0f, 20f)] private float ultGainOnHitPercent = 0.5f;   // 공격 적중(데미지 50%)
+    [SerializeField, Range(0f, 20f)] private float ultGainOnGuardPercent = 1.0f; // 공격 가드(가드데미지 100%)
+    [SerializeField, Range(0f, 20f)] private float ultGainOnDamagedPercent = 0.1f; // 피격(데미지 10%)
 
     #region Unity Lifecycle
 
@@ -77,7 +75,6 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
         // 리스트로 통합 관리
         players.Clear();
         players.Add(CreatePlayer(p1SpawnPos, 0, "P1"));
-
         players.Add(CreatePlayer(p2SpawnPos, 1, "P2"));
     }
 
@@ -128,9 +125,6 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
             }
         }
     }
-
-
-
 
     #endregion
 
@@ -384,8 +378,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
                 p.animator.SetBool("IsJumping", true);
             }
 
-            // Jump 상태 플래그(애니용): 공중이면 true로 두는 편이 안정적
-            // (Jump/OnAir/Land 트랜지션 구성에 따라 필요 없으면 제거 가능)
+            // Jump 상태 플래그(애니용): 공중이면 true로 둠
             if (!p.isGrounded)
             {
                 p.animator.SetBool("IsJumping", true);
@@ -411,7 +404,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 
         // 앉은 상태에서 "바라보는 방향"은 바뀌어야 함
         // 이동은 막았더라도 입력(xInput)이 있으면 플립은 수행
-        //공격중 플립을 막기 위해 루프에서 뺴둠
+        // 공격중 플립을 막기 위해 루프에서 뺴둠
         if (p.animator.GetBool("IsGrounded") && !(p.animator.GetBool("NowAttack")))//플립(땅일때, 공격중일때)
         {
             if (xInput < -0.01f)
@@ -476,8 +469,6 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
             return true;
         }
 
-
-
         // 점프 시작: 지상에서 눌린 순간에만
         if (jumpPressed && p.isGrounded && !p.isJumping)
         {
@@ -518,7 +509,6 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
                 Mathf.MoveTowards(p.rb.linearVelocity.y, 0f, riseDamping * Time.deltaTime)
             );
         }
-
 
         // 버튼을 떼면 홀드 점프 종료
         if (!jumpHeld)
@@ -822,8 +812,6 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
                 knockDownRoutineByPlayer[victimIndex] = null;
             }
 
-            // 조건1: 누적 넉다운이면 Hit를 1초 보여주고 바로 넉다운
-            // 조건2: 넉다운 스킬이면 즉시 넉다운(0초)
             float preHitTime = forceKnockDownSkill ? 0f : KD_HIT_SHOW_TIME;
 
             knockDownRoutineByPlayer[victimIndex] = StartCoroutine(
@@ -858,8 +846,6 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
         ApplyHitSlip(ref p, hitSlip, attackerFacingDir);
 
         players[playerIndex] = p;
-        //Delete Kunbonhun
-        //SyncBackToP1P2();
 
         // 피격 경직 시간 대기(프레임 기준)
         for (int i = 0; i < hitStiffness; i++)
@@ -1044,6 +1030,10 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
         if (hb == null) return;
         if (!IsValidIndex(victimIndex)) return;
 
+        // ===== 추가: 히트 시 "적이 있는 방향"으로 바라보기 =====
+        FaceVictimTowardAttacker(victimIndex, attackerIndex, attackerX);
+
+
         // 1) Guard 판정
         if (IsVictimGuarding(victimIndex))
         {
@@ -1104,12 +1094,10 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
             }
         }
 
-
         // 피격 연출 요청(조작불가 통제는 PlayerManager가 전담)
         // 넉다운 스케일도 hitBox에서 가져와서 전달
         RequestHit(victimIndex, attackerIndex, appliedStiffness, appliedKnockBack, attackerX, hb.isKnockDownSkill, hb.KnockDownXscale, hb.KnockDownYscale);
     }
-
 
     #endregion
 
@@ -1142,7 +1130,6 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 
         p.rb.linearVelocity = new Vector2(vx, vy);
     }
-
 
     // attackerX(히트박스/공격자 근처 X)를 이용해서 "공격자 플레이어"를 찾고 방향을 반환
     private float GetAttackerFacingDir(int victimIndex, float attackerX)
@@ -1237,6 +1224,43 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
         comboTextManager.SetCombo(combo, endByKnockDown);
     }
 
+    // Face to Enemy (Hit Direction)
+    // - 피격/가드 발생 시 "적이 있는 방향"으로 바라보게 강제
+    // - attackerIndex를 우선 사용하고, 실패하면 attackerX로 보정 가능
+    private void FaceVictimTowardAttacker(int victimIndex, int attackerIndex, float attackerX)
+    {
+        if (!IsValidIndex(victimIndex)) return;
+
+        PlayerStruct v = players[victimIndex];
+        if (v.transform == null) return;
+
+        float dir = 0f;
+
+        // 1) attackerIndex가 유효하면 위치 기반으로 계산
+        if (IsValidIndex(attackerIndex) && players[attackerIndex].transform != null)
+        {
+            float ax = players[attackerIndex].transform.position.x;
+            float vx = v.transform.position.x;
+            dir = Mathf.Sign(ax - vx);
+        }
+        else
+        {
+            // 2) fallback: attackerX(히트박스 루트 X 등)로 계산
+            float vx = v.transform.position.x;
+            dir = Mathf.Sign(attackerX - vx);
+        }
+
+        // 같은 위치면 방향 유지
+        if (Mathf.Abs(dir) < 0.01f) return;
+
+        Vector3 s = v.transform.localScale;
+        if (dir < 0f) s.x = -Mathf.Abs(s.x);
+        else s.x = Mathf.Abs(s.x);
+        v.transform.localScale = s;
+
+        // struct 반영
+        players[victimIndex] = v;
+    }
 
     #endregion
 
@@ -1284,7 +1308,6 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
         SetUltimateGauge(playerIndex, 0);
         return true;
     }
-
 
     public int GetUltimateStack(int playerIndex)
     {
@@ -1559,8 +1582,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
         // ===== 클론 생성 + 커맨드 교체 =====
         Skill clone = ScriptableObject.Instantiate(targetSkill);
 
-        // 원본 추적
-        // targetSkill이 이미 클론이면 baseSkill을 유지, 아니면 자기 자신이 원본
+        // 원본 추적 targetSkill이 이미 클론이면 baseSkill을 유지, 아니면 자기 자신이 원본
         clone.baseSkill = (targetSkill.baseSkill != null) ? targetSkill.baseSkill : targetSkill;
 
         // 커맨드만 줄인 버전으로 교체
@@ -1585,7 +1607,6 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
     // ===== Wall Jump Boost (X is blended into targetVX) =====
     private float[] wallJumpBoostTimerByPlayer = new float[2];
     private float[] wallJumpBoostBaseXByPlayer = new float[2];
-
 
     private void UpdateWallTokenAndDir(ref PlayerStruct p)
     {
@@ -1640,14 +1661,13 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
             p.wallJumpToken = false;
         }
     }
-    #endregion
+	#endregion
 
-    // ==============================
-    // Burst Cost
-    // - 조건: UltimateGauge >= 600
-    // - 소모: UltimateGauge -600, GuardGage = 0(전량 소모)
-    // ==============================
-    public bool TryConsumeForBurst(int playerIndex)
+	#region burst
+	// Burst Cost
+	// - 조건: UltimateGauge >= 600
+	// - 소모: UltimateGauge -600, GuardGage = 0(전량 소모)
+	public bool TryConsumeForBurst(int playerIndex)
     {
         if (!IsValidIndex(playerIndex)) return false;
 
@@ -1667,4 +1687,5 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
         players[playerIndex] = p;
         return true;
     }
+	#endregion
 }
