@@ -17,7 +17,7 @@ MonoBehaviour:
   - Idle
   - Run
   command:
-  - keyData: 4
+  - keyData: 1
     timeData: 3
   - keyData: 16
     timeData: 7
