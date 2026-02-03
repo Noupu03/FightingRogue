@@ -17,10 +17,8 @@ MonoBehaviour:
   - Idle
   - Run
   command:
-  - keyData: 8
+  - keyData: 264
     timeData: 3
-  - keyData: 256
-    timeData: 7
   anim: {fileID: 7400000, guid: 048652861ad5fa3478c2f0c0263c75c6, type: 2}
   skillCost: 5
   baseSkill: {fileID: 0}

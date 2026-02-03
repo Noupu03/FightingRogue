@@ -18,9 +18,7 @@ MonoBehaviour:
   - Run
   - Crouch
   command:
-  - keyData: 8
-    timeData: 1
-  - keyData: 128
+  - keyData: 136
     timeData: 1
   anim: {fileID: 7400000, guid: dc2826b919e55fe448798ee62e074520, type: 2}
   skillCost: 3
