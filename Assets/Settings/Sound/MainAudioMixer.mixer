@@ -251,7 +251,7 @@ AudioMixerSnapshotController:
     02884dadfa61f5446b708696cd104e52: 1
     3296c6ed2bc0a46498d79e9dbf45cc03: 20
     7143796f4b7fe4645af3f95570b47c21: 0
-    4a6d9f9ff4bf1ff42b854d0e7117753b: -20
+    4a6d9f9ff4bf1ff42b854d0e7117753b: -60.9
     77e50eaff85acc4478ca9efa549b4382: 0.1
   m_TransitionOverrides: {}
 --- !u!243 &2095325727973079691
