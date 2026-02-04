@@ -4,6 +4,7 @@ using UnityEngine;
 public class ProjectileObject : MonoBehaviour
 {
     [SerializeField] private float Velocity;
+    private float parent;
 
     private void Start()
     {
