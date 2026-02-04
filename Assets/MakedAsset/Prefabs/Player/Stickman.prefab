@@ -2293,6 +2293,8 @@ MonoBehaviour:
     wallDir: 0
     wallTokenLockTimer: 0
     isOnWall: 0
+    isGuardBroken: 0
+    guardBreakTimer: 0
   nowState: 0
   timingContol: 0
   actionDelay: 0
