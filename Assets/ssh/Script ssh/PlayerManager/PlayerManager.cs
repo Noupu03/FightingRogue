@@ -1337,11 +1337,12 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
         players[playerIndex].GuardGage = Mathf.Clamp(value, 0, 1000);
     }
 
+
     public void GuardBreak(PlayerStruct p, int value)
     {
         if (value == 0)
         {
-            Debug.Log("가드브레이크 발생");
+
         }
     }
 

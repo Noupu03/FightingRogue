@@ -179,6 +179,10 @@ public class InputManager : MonoBehaviour
             {
                 Debug.Log($"도시테!!!!!!!!!!!{isNextSkill.skillName}");
                 animator.Play(isNextSkill.skillName);
+                if (isNextSkill.skillName == "GuardDash")
+                {
+                    playerManager.SetGuardGage(playerIndex, playerManager.GetGuardGage(playerIndex) - 330);
+                }
                 isNextSkill = null;
             }
             else
@@ -384,7 +388,12 @@ public class InputManager : MonoBehaviour
                         // ===== 발동 처리 =====
                         if (animator.GetCurrentAnimatorStateInfo(0).tagHash == MoveTagHash)
                         {
+                            
                             animator.CrossFade(Skill.skillName, 0.1f);
+                            if(Skill.skillName== "GuardDash")
+                            {
+                                playerManager.SetGuardGage(playerIndex, playerManager.GetGuardGage(playerIndex) -330);
+                            }
                         }
                         else
                         {
