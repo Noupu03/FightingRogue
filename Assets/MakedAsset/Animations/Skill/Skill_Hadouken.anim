@@ -6401,6 +6401,13 @@ AnimationClip:
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
+  - time: 0.016666668
+    functionName: CreatePro
+    data: 
+    objectReferenceParameter: {fileID: 11500000, guid: e085f72dd7d517c4f805555fa327a6a3, type: 3}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
   - time: 0.75
     functionName: EnableControl
     data: 

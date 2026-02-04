@@ -62,7 +62,9 @@ public class hitBox : MonoBehaviour
     void OnTriggerEnter2D(Collider2D other)//충돌시
     {
         Transform victimRoot = other.transform.parent;
-        if(whoattack=="null"|| victimRoot.name!= whoattack)
+        Debug.Log($"whoattack는 {whoattack}");
+        Debug.Log($"victimRoot.name {victimRoot.name}");
+        if (whoattack == "null" || victimRoot.name != whoattack)
         {
 
         //카메라 흔들기     //duration 지속시간 magnitude 얼마나 크게 흔드느냐 smoothTime 얼마나 부드럽게

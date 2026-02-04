@@ -4850,6 +4850,9 @@ GameObject:
   - component: {fileID: 6230340143513509139}
   - component: {fileID: 3769610309766183383}
   - component: {fileID: 39081848173748173}
+  - component: {fileID: 3152806024373156600}
+  - component: {fileID: 5658242623865319872}
+  - component: {fileID: 1192253322710856392}
   m_Layer: 10
   m_Name: VFX_Hadouken
   m_TagString: Untagged
@@ -4870,7 +4873,6 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 3983649062374417267}
   - {fileID: 1013545321455538381}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -9819,89 +9821,81 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ParticleAutoDestroy
   autoDestroyWhenFinished: 1
---- !u!1001 &1712748955651521670
-PrefabInstance:
+--- !u!114 &3152806024373156600
+MonoBehaviour:
   m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 5611048435336132491}
-    m_Modifications:
-    - target: {fileID: 1889991968456692945, guid: 6de1d7a9f640cd649ae7da5ba87f7871, type: 3}
-      propertyPath: m_Name
-      value: HitBox
-      objectReference: {fileID: 0}
-    - target: {fileID: 2345297534620180469, guid: 6de1d7a9f640cd649ae7da5ba87f7871, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 1.58
-      objectReference: {fileID: 0}
-    - target: {fileID: 2345297534620180469, guid: 6de1d7a9f640cd649ae7da5ba87f7871, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 1.36
-      objectReference: {fileID: 0}
-    - target: {fileID: 2345297534620180469, guid: 6de1d7a9f640cd649ae7da5ba87f7871, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 1.32
-      objectReference: {fileID: 0}
-    - target: {fileID: 2345297534620180469, guid: 6de1d7a9f640cd649ae7da5ba87f7871, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2345297534620180469, guid: 6de1d7a9f640cd649ae7da5ba87f7871, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2345297534620180469, guid: 6de1d7a9f640cd649ae7da5ba87f7871, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2345297534620180469, guid: 6de1d7a9f640cd649ae7da5ba87f7871, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 2345297534620180469, guid: 6de1d7a9f640cd649ae7da5ba87f7871, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2345297534620180469, guid: 6de1d7a9f640cd649ae7da5ba87f7871, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2345297534620180469, guid: 6de1d7a9f640cd649ae7da5ba87f7871, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2345297534620180469, guid: 6de1d7a9f640cd649ae7da5ba87f7871, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2345297534620180469, guid: 6de1d7a9f640cd649ae7da5ba87f7871, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2345297534620180469, guid: 6de1d7a9f640cd649ae7da5ba87f7871, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2345297534620180469, guid: 6de1d7a9f640cd649ae7da5ba87f7871, type: 3}
-      propertyPath: m_ConstrainProportionsScale
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6904073868522596218, guid: 6de1d7a9f640cd649ae7da5ba87f7871, type: 3}
-      propertyPath: Damage
-      value: 35
-      objectReference: {fileID: 0}
-    - target: {fileID: 6904073868522596218, guid: 6de1d7a9f640cd649ae7da5ba87f7871, type: 3}
-      propertyPath: guard_Damage
-      value: 3
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 6de1d7a9f640cd649ae7da5ba87f7871, type: 3}
---- !u!4 &3983649062374417267 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 2345297534620180469, guid: 6de1d7a9f640cd649ae7da5ba87f7871, type: 3}
-  m_PrefabInstance: {fileID: 1712748955651521670}
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8859051016582553573}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e085f72dd7d517c4f805555fa327a6a3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectileObject
+  Velocity: 10
+  whomake: 
+  whendestroy: 3.3
+--- !u!114 &5658242623865319872
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8859051016582553573}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ebbf226aba3acf04e81e23518b4bcd2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::hitBox
+  Damage: 0
+  guard_Damage: 0
+  guard_stiffness: 0
+  hit_stiffness: 0
+  hitKnockBack: 0
+  isKnockDownSkill: 0
+  isUltimateSkill: 0
+  whoattack: null
+  stiffnessScaleFromDamage: 0.3
+  knockbackScaleFromDamage: 0.3
+  Guard_Damage_Scale: 0.1
+  Guard_Stiff_Scale: 0.6
+  KnockDownYscale: 0.5
+  KnockDownXscale: 1
+  hitSparkMinInterval: 0.02
+--- !u!58 &1192253322710856392
+CircleCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8859051016582553573}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_Radius: 0.78

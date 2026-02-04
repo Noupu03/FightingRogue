@@ -2426,7 +2426,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CreateProjectile
   Projectilearray:
-  - {fileID: 0}
+  - {fileID: 8859051016582553573, guid: 7c9ef6f8909258447a6d4a73ca856883, type: 3}
 --- !u!1 &7676273193721547542
 GameObject:
   m_ObjectHideFlags: 0
