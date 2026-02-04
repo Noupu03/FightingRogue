@@ -70,7 +70,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 
     // ===== Guard Break =====
     private Coroutine[] guardBreakRoutineByPlayer = new Coroutine[2];
-    private const float GUARD_BREAK_SECONDS = 10f;
+    private const float GUARD_BREAK_SECONDS = 3f;
 
 
     #region Unity Lifecycle
