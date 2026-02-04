@@ -2158,14 +2158,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 2bd75b9dca7ce4d41bff7a3fc63f6961, type: 2}
   - {fileID: 11400000, guid: 275d5900578f3d1488ae42aeedb91569, type: 2}
   - {fileID: 11400000, guid: a9df55694bb3094449f7bd427bbaa107, type: 2}
-  - {fileID: 11400000, guid: bf1aae4686671384fb2987b125946b02, type: 2}
-  - {fileID: 11400000, guid: d243c61fd6ae31b4cbe117084ac2be3e, type: 2}
-  - {fileID: 11400000, guid: b8cf4c3ed78e6e74fb6f6db2b7bc2752, type: 2}
-  - {fileID: 11400000, guid: a68c9347b0674b94dbf9bcd62ae40152, type: 2}
-  - {fileID: 11400000, guid: 9cdb8c368498df5429aae11e9f7486a7, type: 2}
-  - {fileID: 11400000, guid: c5e563419d306df49b2162fafa60310e, type: 2}
-  - {fileID: 11400000, guid: 85422a60d21225947b76c17d382aba81, type: 2}
-  - {fileID: 11400000, guid: d1b22bf46f5b2f246acbd6aa47a93a42, type: 2}
   - {fileID: 11400000, guid: d38505bf6a9989c4f9d7a75a593f8f0a, type: 2}
   - {fileID: 11400000, guid: d243c61fd6ae31b4cbe117084ac2be3e, type: 2}
   MaxMoveSpeed: 10
@@ -6027,6 +6019,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a59cfa5577e970e4c8f660b85aeea58b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SkillManager
+  allSkills:
+  - {fileID: 11400000, guid: b8cf4c3ed78e6e74fb6f6db2b7bc2752, type: 2}
+  - {fileID: 11400000, guid: bf1aae4686671384fb2987b125946b02, type: 2}
+  - {fileID: 11400000, guid: 1323a4b1664ef2348ab31150b80bd9d0, type: 2}
+  - {fileID: 11400000, guid: a68c9347b0674b94dbf9bcd62ae40152, type: 2}
+  - {fileID: 11400000, guid: 9cdb8c368498df5429aae11e9f7486a7, type: 2}
+  - {fileID: 11400000, guid: c5e563419d306df49b2162fafa60310e, type: 2}
+  - {fileID: 11400000, guid: d1b22bf46f5b2f246acbd6aa47a93a42, type: 2}
+  - {fileID: 11400000, guid: 85422a60d21225947b76c17d382aba81, type: 2}
   playerManager: {fileID: 666414108}
 --- !u!1 &1677951680
 GameObject:

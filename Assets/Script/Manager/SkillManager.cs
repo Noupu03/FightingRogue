@@ -5,7 +5,7 @@ using UnityEngine;
 public class SkillManager : MonoBehaviour
 {
     //저장용 배열
-    private List<Skill> allSkills;
+    [SerializeField] private List<Skill> allSkills;
 
     //임의의 animaton
     Animation animatiton;
