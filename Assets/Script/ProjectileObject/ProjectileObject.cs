@@ -6,7 +6,7 @@ public class ProjectileObject : MonoBehaviour
     [SerializeField] private float Velocity;
     public string whomake;
     public float whendestroy;
-
+    public bool right;
     private void Start()
     {
 
@@ -14,7 +14,14 @@ public class ProjectileObject : MonoBehaviour
     void Update()
     {
         if (GetComponent<Collider2D>().isActiveAndEnabled)
-            transform.Translate(Vector2.right * Velocity * Time.deltaTime);
+            if (right == true)
+            {
+                transform.Translate(Vector2.right * Velocity * Time.deltaTime);
+            }
+            else
+            {
+                transform.Translate(Vector2.left * Velocity * Time.deltaTime);
+            }
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
