@@ -60,5 +60,9 @@ public class PlayerStruct
     public int wallDir;                // -1: left wall, +1: right wall, 0: none
     public float wallTokenLockTimer;   // 벽점프 직후 재충전 방지 타이머
     public bool isOnWall;              // 디버그/애니용(원하면 안써도 됨)
+                                       // ===== Guard Break =====
+    public bool isGuardBroken;        // 가드 브레이크 상태인지
+    public float guardBreakTimer;     // 남은 시간(초)
+
 }
 
