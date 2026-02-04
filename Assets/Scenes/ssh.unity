@@ -761,6 +761,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 1283976739}
   - {fileID: 227836046}
   - {fileID: 631897413}
   - {fileID: 2104283051}
@@ -2147,20 +2148,18 @@ MonoBehaviour:
   KnockDownXscale: 1
   players: []
   DefaultSkills:
-  - {fileID: 11400000, guid: 3f0b88d21959bfe4ba7627a90ef0acbe, type: 2}
   - {fileID: 11400000, guid: 3db86f72da6eb4d42bc2198757075bcf, type: 2}
   - {fileID: 11400000, guid: e998a13e22c29fd4fa72ef2f1d685181, type: 2}
   - {fileID: 11400000, guid: 2c934da7eee177a47922cc75448bb280, type: 2}
   - {fileID: 11400000, guid: 249ef10fda3acc24d9fc68be5d8e7a7a, type: 2}
   - {fileID: 11400000, guid: 0c8cd601e5464c441824e3664a73dd56, type: 2}
   - {fileID: 11400000, guid: ed0263c0a0b94dd48847ac9d04e2e95c, type: 2}
-  - {fileID: 11400000, guid: 204267a809067fa4c991084006a21286, type: 2}
   - {fileID: 11400000, guid: 9e21ef9436b4e3344a56fa6a00436abe, type: 2}
   - {fileID: 11400000, guid: 2bd75b9dca7ce4d41bff7a3fc63f6961, type: 2}
   - {fileID: 11400000, guid: 275d5900578f3d1488ae42aeedb91569, type: 2}
   - {fileID: 11400000, guid: a9df55694bb3094449f7bd427bbaa107, type: 2}
   - {fileID: 11400000, guid: bf1aae4686671384fb2987b125946b02, type: 2}
-  - {fileID: 11400000, guid: 1323a4b1664ef2348ab31150b80bd9d0, type: 2}
+  - {fileID: 11400000, guid: d243c61fd6ae31b4cbe117084ac2be3e, type: 2}
   - {fileID: 11400000, guid: b8cf4c3ed78e6e74fb6f6db2b7bc2752, type: 2}
   - {fileID: 11400000, guid: a68c9347b0674b94dbf9bcd62ae40152, type: 2}
   - {fileID: 11400000, guid: 9cdb8c368498df5429aae11e9f7486a7, type: 2}
@@ -4658,16 +4657,16 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1283976738}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.5, y: 1, z: 1}
+  m_LocalScale: {x: 4000, y: 4000, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1802877508}
+  m_Father: {fileID: 150331510}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -0.0132, y: 0}
+  m_AnchoredPosition: {x: -45, y: -87}
   m_SizeDelta: {x: 1, y: 1}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1283976740
@@ -4811,7 +4810,7 @@ MeshRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -831733949
   m_SortingLayer: 1
-  m_SortingOrder: -10
+  m_SortingOrder: 100
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!114 &1283976742
 MonoBehaviour:
@@ -4835,7 +4834,7 @@ MonoBehaviour:
   knockDownColor:
     serializedVersion: 2
     rgba: 4278190335
-  minAlpha: 1
+  minAlpha: 0
   alphaPerComboStep: 10
   fadeCurve:
     serializedVersion: 2
@@ -6362,7 +6361,6 @@ Transform:
   m_LocalScale: {x: 50, y: 50, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1283976739}
   - {fileID: 1226144542}
   - {fileID: 1921030865}
   m_Father: {fileID: 0}

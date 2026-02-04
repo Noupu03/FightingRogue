@@ -21,7 +21,7 @@ public class ComboTextManager : MonoBehaviour
     [SerializeField] private Color32 knockDownColor = new Color32(255, 0, 0, 255);
 
     [Header("Alpha Rules")]
-    [SerializeField, Range(0, 25)] private int minAlpha = 1;
+    [SerializeField, Range(0, 25)] private int minAlpha = 0;
     [SerializeField, Range(0, 50)] private int alphaPerComboStep = 5;
 
     [Header("Fade Curve")]
