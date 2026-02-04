@@ -26,8 +26,17 @@ public class ProjectileObject : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        Debug.Log($"충돌한 객체 이름 : {collision.transform.parent.name}, 발사체 만든 객체 이름 : {whomake}"); ;
-        if (whomake != collision.transform.parent.name)
+        bool destory = false;
+        //Debug.Log($"충돌한 객체 이름 : {collision.transform.parent.name}, 발사체 만든 객체 이름 : {whomake}"); ;
+        if(collision.transform.parent!=null)
+        {
+            if (whomake != collision.transform.parent.name)
+            {
+                destory = true;
+            }
+        }
+
+        if (destory || collision.name=="Wall")   
         {
             GetComponent<Collider2D>().enabled = false;
             StartCoroutine(Disappear());
@@ -38,7 +47,7 @@ public class ProjectileObject : MonoBehaviour
     IEnumerator Disappear()
     {
 
-        yield return whendestroy;
+        yield return 0.5;//나중에 동적으로 변경
         //파티클 지울 타이밍
         Destroy(gameObject);
     }
