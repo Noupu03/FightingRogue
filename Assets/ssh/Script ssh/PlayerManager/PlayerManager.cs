@@ -68,6 +68,11 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
     [SerializeField, Range(0f, 20f)] private float ultGainOnGuardPercent = 1.0f; // 공격 가드(가드데미지 100%)
     [SerializeField, Range(0f, 20f)] private float ultGainOnDamagedPercent = 0.1f; // 피격(데미지 10%)
 
+    // ===== Guard Break =====
+    private Coroutine[] guardBreakRoutineByPlayer = new Coroutine[2];
+    private const float GUARD_BREAK_SECONDS = 10f;
+
+
     #region Unity Lifecycle
 
     void Awake()
@@ -112,11 +117,18 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
                 else if (g > 1000) players[i].GuardGage = 1000;
             }
 
+            // ===== Guard Break 중: 가드게이지 0 유지 + 회복 금지 =====
+            if (IsValidIndex(i) && players[i].isGuardBroken)
+            {
+                players[i].GuardGage = 0;
+                continue;
+            }
+
             if (IsVictimGuarding(i) == false && players[i].isControlAble == true)
             {
                 if (players[i].guardGageDelayTime > 10)
                 {
-                    SetGuardGage(i, GetGuardGage(i) + 4);
+                    SetGuardGage(i, GetGuardGage(i) + 4);//가드게이지 자동 회복
                 }
                 else
                 {
@@ -125,6 +137,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
             }
         }
     }
+
 
     #endregion
 
@@ -1337,14 +1350,98 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
         players[playerIndex].GuardGage = Mathf.Clamp(value, 0, 1000);
     }
 
-
-    public void GuardBreak(PlayerStruct p, int value)
+    private void StartGuardBreak(int victimIndex)//가드브레이크 시작
     {
-        if (value == 0)
-        {
+        if (!IsValidIndex(victimIndex)) return;
 
+        // 이미 가드브레이크 중이면 3초 갱신
+        if (guardBreakRoutineByPlayer[victimIndex] != null)
+        {
+            StopCoroutine(guardBreakRoutineByPlayer[victimIndex]);
+            guardBreakRoutineByPlayer[victimIndex] = null;
         }
+
+        PlayerStruct p = players[victimIndex];
+
+        p.isGuardBroken = true;
+        p.guardBreakTimer = GUARD_BREAK_SECONDS;
+
+        // 3초간 조작 불가
+        p.isControlAble = false;
+
+        // 가드게이지는 0으로 고정
+        p.GuardGage = 0;
+
+        // 가드 회복 딜레이도 초기화(끝나자마자 바로 차는 느낌 방지)
+        p.guardGageDelayTime = 0;
+
+        // 애니: 임시로 넉다운 클립 사용(단, isKnockDown은 건드리지 않음 / HurtBox도 끄지 않음)
+        if (p.animator != null)
+        {
+            p.animator.SetBool("NowAttack", false);
+            p.animator.CrossFade(CLIP_KD, 0f);
+        }
+
+        players[victimIndex] = p;
+
+        guardBreakRoutineByPlayer[victimIndex] = StartCoroutine(Co_GuardBreak(victimIndex));
     }
+
+    private System.Collections.IEnumerator Co_GuardBreak(int victimIndex)
+    {
+        float t = GUARD_BREAK_SECONDS;
+
+        while (t > 0f)
+        {
+            if (!IsValidIndex(victimIndex)) yield break;
+
+            PlayerStruct p = players[victimIndex];
+
+            // 상태 유지
+            p.isGuardBroken = true;
+            p.isControlAble = false;
+            p.GuardGage = 0;
+
+            p.guardBreakTimer = t;
+
+            // 애니가 다른 곳에서 바뀌어도 KD 유지(원치 않으면 이 블록은 제거 가능)
+            if (p.animator != null)
+            {
+                p.animator.SetBool("NowAttack", false);
+            }
+
+            players[victimIndex] = p;
+
+            t -= Time.deltaTime;
+            yield return null;
+        }
+
+        if (!IsValidIndex(victimIndex)) yield break;
+
+        // ===== 종료: GoIdle =====
+        {
+            PlayerStruct p = players[victimIndex];
+
+            p.isGuardBroken = false;
+            p.guardBreakTimer = 0f;
+
+            // 조작 가능 복귀
+            p.isControlAble = true;
+
+            // GoIdle
+            if (p.animator != null)
+            {
+                p.animator.SetBool("GoIdle", true);
+                p.animator.SetBool("NowAttack", false);
+                p.animator.CrossFade("Idle", 0.05f);
+            }
+
+            players[victimIndex] = p;
+        }
+
+        guardBreakRoutineByPlayer[victimIndex] = null;
+    }
+
 
     public bool IsVictimGuarding(int playerIndex)//가드중인지 를 플레이어한테 돌려줌
     {
@@ -1359,14 +1456,24 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
     // 가드 경직 요청 
     public void RequestGuardStiffness(int victimIndex, int guardStiffness)
     {
-
-        SetGuardGage(victimIndex, GetGuardGage(victimIndex) - (guardStiffness * 10));
-
         if (!IsValidIndex(victimIndex)) return;
         if (guardStiffness < 1) guardStiffness = 1;
+
+        // 가드게이지 감소
+        SetGuardGage(victimIndex, GetGuardGage(victimIndex) - (guardStiffness * 10));//가드게이지 깎이는 수치
+
+        // ===== Guard Break 조건: 가드게이지가 0이 된 순간 =====
+        if (GetGuardGage(victimIndex) <= 0)
+        {
+            SetGuardGage(victimIndex, 0);
+            StartGuardBreak(victimIndex);
+            return;
+        }
+
+        // 가드브레이크가 아니라면 기존 가드 경직
         StartCoroutine(Co_GuardStun(victimIndex, guardStiffness));
-        GuardBreak(players[victimIndex], GetGuardGage(victimIndex));
     }
+
 
     private System.Collections.IEnumerator Co_GuardStun(int victimIndex, int guardStiffness)
     {
