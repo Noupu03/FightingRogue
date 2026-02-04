@@ -2491,6 +2491,9 @@ MonoBehaviour:
   - key: Wind
     prefab: {fileID: 575340515450615664, guid: b8f1eb0da7afcc44f9df0f02a16a8ef6, type: 3}
     isLoop: 0
+  - key: GuardBreak
+    prefab: {fileID: 207714963784106799, guid: 130f2ab5a3ac6b14c9f94c94fec2c2e3, type: 3}
+    isLoop: 0
   PlayerPosition: []
 --- !u!1 &730179272
 GameObject:

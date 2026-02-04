@@ -5936,10 +5936,24 @@ AnimationClip:
     floatParameter: 0
     intParameter: 9
     messageOptions: 0
+  - time: 0
+    functionName: VFX_StartOnSocket_Packed
+    data: 
+    objectReferenceParameter: {fileID: 0}
+    floatParameter: 0
+    intParameter: 1807
+    messageOptions: 0
   - time: 2
     functionName: EnableControl
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
+    messageOptions: 0
+  - time: 2
+    functionName: VFX_StopOnSocket_Packed
+    data: 
+    objectReferenceParameter: {fileID: 0}
+    floatParameter: 0
+    intParameter: 1807
     messageOptions: 0
