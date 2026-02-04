@@ -2148,7 +2148,6 @@ MonoBehaviour:
   players: []
   DefaultSkills:
   - {fileID: 11400000, guid: 3f0b88d21959bfe4ba7627a90ef0acbe, type: 2}
-  - {fileID: 11400000, guid: 0d3aef5778bc2a2439bb0d96bb928bd8, type: 2}
   - {fileID: 11400000, guid: 3db86f72da6eb4d42bc2198757075bcf, type: 2}
   - {fileID: 11400000, guid: e998a13e22c29fd4fa72ef2f1d685181, type: 2}
   - {fileID: 11400000, guid: 2c934da7eee177a47922cc75448bb280, type: 2}

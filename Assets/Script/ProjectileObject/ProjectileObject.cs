@@ -4,22 +4,27 @@ using UnityEngine;
 public class ProjectileObject : MonoBehaviour
 {
     [SerializeField] private float Velocity;
-    private float parent;
+    public string whomake;
+    public int whendestroy;
 
     private void Start()
     {
-         
+
     }
     void Update()
     {
-        if(GetComponent<Collider2D>().isActiveAndEnabled)
-        transform.Translate(Vector2.right * Velocity * Time.deltaTime);
+        if (GetComponent<Collider2D>().isActiveAndEnabled)
+            transform.Translate(Vector2.right * Velocity * Time.deltaTime);
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        GetComponent<Collider2D>().enabled = false;
-        StartCoroutine(Disappear());
+        if (whomake != collision.transform.name)
+        {
+            GetComponent<Collider2D>().enabled = false;
+            StartCoroutine(Disappear());
+        }
+
     }
 
     IEnumerator Disappear()

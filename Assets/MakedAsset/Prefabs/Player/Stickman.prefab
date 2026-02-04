@@ -99,6 +99,7 @@ MonoBehaviour:
   hitKnockBack: 0
   isKnockDownSkill: 0
   isUltimateSkill: 0
+  whoattack: null
   stiffnessScaleFromDamage: 0.3
   knockbackScaleFromDamage: 0.3
   Guard_Damage_Scale: 0.1
@@ -1892,6 +1893,7 @@ GameObject:
   - component: {fileID: 1879510505981810013}
   - component: {fileID: 6143183142345421090}
   - component: {fileID: 7054088332367928020}
+  - component: {fileID: 1626663339421087420}
   m_Layer: 0
   m_Name: Stickman
   m_TagString: Untagged
@@ -2411,6 +2413,20 @@ MonoBehaviour:
   useFacingFlip: 1
   stopVelocityOnExit: 1
   stopAngularOnExit: 1
+--- !u!114 &1626663339421087420
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7122583484222597031}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b62491c2555d2f4b92ddc62a3344a2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CreateProjectile
+  Projectilearray:
+  - {fileID: 0}
 --- !u!1 &7676273193721547542
 GameObject:
   m_ObjectHideFlags: 0

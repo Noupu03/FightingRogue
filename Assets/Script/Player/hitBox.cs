@@ -22,6 +22,7 @@ public class hitBox : MonoBehaviour
 
     public bool isUltimateSkill = false;
 
+    public string whoattack="null";
 
     // ===== 여기부터: 요청한 6가지 스케일 변수를 hitbox에 public으로 저장 =====
 
@@ -60,6 +61,10 @@ public class hitBox : MonoBehaviour
 
     void OnTriggerEnter2D(Collider2D other)//충돌시
     {
+        Transform victimRoot = other.transform.parent;
+        if(whoattack=="null"|| victimRoot.name!= whoattack)
+        {
+
         //카메라 흔들기     //duration 지속시간 magnitude 얼마나 크게 흔드느냐 smoothTime 얼마나 부드럽게
         source = FindAnyObjectByType<CinemachineImpulseSource>();
         source.GenerateImpulse(new Vector3(UnityEngine.Random.Range(-1f, 1f), UnityEngine.Random.Range(-1f, 1f), UnityEngine.Random.Range(-1f, 1f)) * Damage * 0.01f);
@@ -67,7 +72,6 @@ public class hitBox : MonoBehaviour
 
         //송성현 : p1 p2 둘다 적용되게 뜯어고침
         //+복잡해서 피격 함수화해둠
-        Transform victimRoot = other.transform.parent;
         if (victimRoot == null) return;
 
         Debug.Log($"{victimRoot.name}충돌감지");
@@ -83,7 +87,7 @@ public class hitBox : MonoBehaviour
 
         // 같은 플레이어를 때리는 경우(자기 히트박스 충돌 등) 방지
         if (attackerIndex == victimIndex) return;
-
+            
         // ===== HitSpark: 충돌 위치에 1회성 이펙트 재생 =====
         TrySpawnHitSpark(attackerIndex, victimIndex, other);
 
@@ -94,6 +98,7 @@ public class hitBox : MonoBehaviour
 
         //float shakemagnitude = Mathf.Max(1f,Damage);
         //StartShake(1, 1, 1);'
+        }
     }
 
 
