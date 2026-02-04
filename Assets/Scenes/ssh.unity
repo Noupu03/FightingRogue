@@ -4834,7 +4834,7 @@ MonoBehaviour:
   knockDownColor:
     serializedVersion: 2
     rgba: 4278190335
-  minAlpha: 1
+  minAlpha: 0
   alphaPerComboStep: 10
   fadeCurve:
     serializedVersion: 2
