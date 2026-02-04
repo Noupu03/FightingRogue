@@ -9833,7 +9833,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e085f72dd7d517c4f805555fa327a6a3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectileObject
-  Velocity: 10
+  Velocity: 15
   whomake: 
   whendestroy: 3.3
 --- !u!114 &5658242623865319872
@@ -9848,7 +9848,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ebbf226aba3acf04e81e23518b4bcd2a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::hitBox
-  Damage: 0
+  Damage: 50
   guard_Damage: 0
   guard_stiffness: 0
   hit_stiffness: 0
