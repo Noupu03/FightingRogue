@@ -768,6 +768,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
     private const string CLIP_KD_MIDAIR = "KnockDown_MidAir";
     private const string CLIP_KD_FLOOR = "KnockDown_OnFloor";
     private const string CLIP_WAKEUP = "WakeUp";
+    private const string CLIP_GB = "GuardBreak";
 
     // ===== KnockDown Params =====
     // 기존 hitStiffness 누적 임계값 방식 제거
@@ -1379,7 +1380,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
         if (p.animator != null)
         {
             p.animator.SetBool("NowAttack", false);
-            p.animator.CrossFade(CLIP_KD, 0f);
+            p.animator.CrossFade(CLIP_GB, 0f);
         }
 
         players[victimIndex] = p;
