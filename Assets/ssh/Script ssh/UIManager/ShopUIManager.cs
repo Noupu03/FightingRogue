@@ -128,7 +128,7 @@ public class ShopUIManager : MonoBehaviour//상점 UI 관련 전반
 
         if (now - prev <= DOUBLE_CLICK_THRESHOLD)
         {
-            TryBuyOffer(offer);
+            if (TryBuyOffer(offer)) btn.interactable = false;
             lastClickTime[btn] = -999f;
             return;
         }
@@ -136,14 +136,14 @@ public class ShopUIManager : MonoBehaviour//상점 UI 관련 전반
         lastClickTime[btn] = now;
     }
 
-    private void TryBuyOffer(ShopOffer offer)
+    private bool TryBuyOffer(ShopOffer offer)
     {
-        if (offer == null) return;
+        if (offer == null) return false;
 
         int needCost = offer.cost;
 
         // 코스트 부족이면 구매 불가
-        if (ownerCost < needCost) return;
+        if (ownerCost < needCost) return false;
 
         // 구매 처리(효과 적용)
         bool ok = false;
@@ -155,9 +155,12 @@ public class ShopUIManager : MonoBehaviour//상점 UI 관련 전반
         // 성공시에만 차감
         if (ok)
         {
+            skillManager.SpendCost(ownerIndex, needCost);
             ownerCost -= needCost;
             RefreshCostUI(ownerCost);
         }
+
+        return ok;
     }
 
     // ================= Preview =================

@@ -59,6 +59,8 @@ public class GameManager : MonoBehaviour//게임 룰들 및 게임 상태 관리
     private int p2Win;
 
     private GameState state = GameState.Playing;
+    private MatchMenu matchMenu; // pause menu and result screen
+
     private int shopOwner = -1; // 패자(상점 오픈 대상)
 
     void Start()
@@ -100,6 +102,8 @@ public class GameManager : MonoBehaviour//게임 룰들 및 게임 상태 관리
             p2HpBar.minValue = 0f;
             p2HpBar.maxValue = roundStartHp;
         }
+
+        if (playerManager != null) matchMenu = MatchMenu.Create(playerManager);
 
         StartRound();
         UpdateUIForce();
@@ -281,6 +285,7 @@ public class GameManager : MonoBehaviour//게임 룰들 및 게임 상태 관리
         {
             state = GameState.MatchEnded;
             Debug.Log("MATCH WINNER: P1");
+            if (matchMenu != null) matchMenu.ShowResult(0, p1Win, p2Win);
             return true;
         }
 
@@ -288,6 +293,7 @@ public class GameManager : MonoBehaviour//게임 룰들 및 게임 상태 관리
         {
             state = GameState.MatchEnded;
             Debug.Log("MATCH WINNER: P2");
+            if (matchMenu != null) matchMenu.ShowResult(1, p1Win, p2Win);
             return true;
         }
 

@@ -20,6 +20,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
     [SerializeField] private float KnockDownXscale = 1f;
 
     private bool shopLocked = false;
+    private bool menuLocked = false; // 일시정지/결과 화면
 
     // 동적 관리 리스트
     public List<PlayerStruct> players = new List<PlayerStruct>();
@@ -85,7 +86,7 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
 
     void Update()
     {
-        if (shopLocked)
+        if (shopLocked || menuLocked)
             return;
         // 순회 업데이트(중복 제거)
         for (int i = 0; i < players.Count; i++)
@@ -647,6 +648,9 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
     #region Round Reset
     public void ResetPlayersForNewRound(float hpMax)
     {
+        // 지난 라운드의 피격/넉다운/가드브레이크 루틴이 새 라운드로 넘어오지 않게 정리
+        ResetCombatRoutines();
+
         // ===== 콤보 UI 즉시 리셋(라운드 완전 리셋 상황) =====
         if (comboTextManager != null)
         {
@@ -668,8 +672,33 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
     }
 
 
+    private void ResetCombatRoutines()
+    {
+        StopAllCoroutines();
+
+        for (int i = 0; i < 2; i++)
+        {
+            hitRoutineByPlayer[i] = null;
+            knockDownRoutineByPlayer[i] = null;
+            guardBreakRoutineByPlayer[i] = null;
+            wallJumpBoostRoutineByPlayer[i] = null;
+            wallJumpBoostTimerByPlayer[i] = 0f;
+        }
+
+        foreach (ProjectileObject projectile in FindObjectsByType<ProjectileObject>(FindObjectsSortMode.None))
+        {
+            Destroy(projectile.gameObject);
+        }
+    }
+
     private void ResetOne(ref PlayerStruct p, Vector3 spawnPos, float hpMax)//새라운드시 초기화할것들
     {
+        p.isKnockDown = false;
+        p.isGuardBroken = false;
+        p.guardBreakTimer = 0f;
+        p.comboHitCount = 0;
+        SetHurtBoxesEnabled(ref p, true);
+
         if (p.transform != null)
         {
             p.transform.position = spawnPos;
@@ -729,16 +758,28 @@ public class PlayerManager : MonoBehaviour//플레이어 이동 및 애니메이
     #endregion
 
     #region Shop Lock / Input Lock
+    // 일시정지/결과 화면 잠금. 상점 잠금과 따로 관리하고 속도는 건드리지 않는다.
+    public void SetMenuLock(bool locked)
+    {
+        menuLocked = locked;
+        ApplyInputLock();
+    }
+
+    private void ApplyInputLock()
+    {
+        InputManager[] ims = FindObjectsByType<InputManager>(FindObjectsSortMode.None);
+        for (int i = 0; i < ims.Length; i++)
+        {
+            ims[i].SetInputLock(shopLocked || menuLocked);
+        }
+    }
+
     public void SetShopLock(bool locked)//상점열때 플레이어 정지하기 
     {
         shopLocked = locked;
 
         // 상점 락이면 입력 매니저도 같이 잠금(참조 누락 방지)
-        InputManager[] ims = FindObjectsByType<InputManager>(FindObjectsSortMode.None);
-        for (int i = 0; i < ims.Length; i++)
-        {
-            ims[i].SetInputLock(locked);
-        }
+        ApplyInputLock();
 
         // 잠글 때는 즉시 관성 제거 + 물리 정지(원하면)
         if (locked)

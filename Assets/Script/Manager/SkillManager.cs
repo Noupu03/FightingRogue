@@ -54,4 +54,10 @@ public class SkillManager : MonoBehaviour
         return false;
     }
 
+    // Deducts the shop cost from the player after a purchase
+    public bool SpendCost(int playerIndex, int amount)
+    {
+        return playerManager != null && playerManager.TrySpendCost(playerIndex, amount);
+    }
+
 }
