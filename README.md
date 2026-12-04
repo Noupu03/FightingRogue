@@ -11,9 +11,13 @@
 
 ![타이틀 화면](docs/images/title.jpg)
 
-| 대전 | 결과 |
+| 필살기 맞대결 | 불꽃과 전격의 난타전 |
 |---|---|
-| ![대전 화면](docs/images/match.jpg) | ![결과 화면](docs/images/result.jpg) |
+| ![두 캐릭터가 동시에 필살기를 쓰는 장면](docs/images/clash.jpg) | ![화염권과 풍신권이 맞부딪치는 장면](docs/images/exchange.jpg) |
+| **패자의 상점** | **승패 결과** |
+| ![상점에서 기술을 고르는 화면](docs/images/shop.jpg) | ![결과 화면](docs/images/result.jpg) |
+
+<sub>대전과 상점 화면은 개편 중인 `refactor` 브랜치에서 찍었습니다.</sub>
 
 ## 기술 스택
 
@@ -30,7 +34,7 @@ Unity 6 (6000.2.15f1) · URP 2D · C# · Input System · Cinemachine · Scriptab
 
 | 범위 | 내용 |
 |---|---|
-| [v1.0.0](https://github.com/Noupu03/FightingRogue/releases/latest) | 타이틀부터 결과까지 한 판이 돌아가는 배포본 (위 화면) |
+| [v1.0.0](https://github.com/Noupu03/FightingRogue/releases/latest) | 타이틀부터 결과까지 한 판이 돌아가는 배포본 |
 | [`refactor`](../../tree/refactor) | 전투 코드 분리와 버그 수정, 원래 커맨드 복원, 잡기, 키 설정, 상점·라운드 연출 개선. 플레이 확인 후 병합 예정 |
 | 지원하지 않음 | 게임패드, 온라인 대전 |
 
