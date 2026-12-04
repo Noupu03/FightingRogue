@@ -22,18 +22,18 @@ public class UltimateGaugeTicks : MonoBehaviour
 
     [Header("Stack Rule")]
     [SerializeField] private int maxGauge = 1000;
-    [SerializeField] private int stackCount = 5; // 5Ä­
-    [SerializeField] private bool highlightByCurrentValue = true; // true¸é ÇöÀç °ÔÀÌÁö¿¡ µû¶ó Æ½ »öÀ» ÄÔ/²û
+    [SerializeField] private int stackCount = 5; // 5ì¹¸
+    [SerializeField] private bool highlightByCurrentValue = true; // trueë©´ í˜„ì¬ ê²Œì´ì§€ì— ë”°ë¼ í‹± ìƒ‰ì„ ì¼¬/ë”
 
     private readonly List<Image> tickImages = new List<Image>(4);
 
     void Reset()
     {
-        // ÀÚµ¿ ¼¼ÆÃ ½Ãµµ
+        // ìë™ ì„¸íŒ… ì‹œë„
         if (targetSlider == null) targetSlider = GetComponent<Slider>();
         if (tickRoot == null && targetSlider != null)
         {
-            // Fill Area°¡ ÀÖÀ¸¸é ±×°É ¿ì¼± »ç¿ë
+            // Fill Areaê°€ ìˆìœ¼ë©´ ê·¸ê±¸ ìš°ì„  ì‚¬ìš©
             Transform fillArea = targetSlider.transform.Find("Fill Area");
             if (fillArea != null) tickRoot = fillArea.GetComponent<RectTransform>();
             if (tickRoot == null) tickRoot = targetSlider.GetComponent<RectTransform>();
@@ -79,18 +79,18 @@ public class UltimateGaugeTicks : MonoBehaviour
         if (targetSlider == null) return;
         if (tickRoot == null) return;
 
-        // 5Ä­ÀÌ¸é Æ½Àº 4°³
+        // 5ì¹¸ì´ë©´ í‹±ì€ 4ê°œ
         int tickCount = Mathf.Max(0, stackCount - 1);
         if (tickCount == 0) return;
 
-        // ÀÌ¹Ì ¸¸µé¾îÁ® ÀÖÀ¸¸é Àç»ç¿ë
+        // ì´ë¯¸ ë§Œë“¤ì–´ì ¸ ìˆìœ¼ë©´ ì¬ì‚¬ìš©
         if (tickImages.Count == tickCount && tickImages[0] != null)
         {
             LayoutTicks();
             return;
         }
 
-        // ±âÁ¸ »ı¼º¹° Á¦°Å(¾ÈÀü)
+        // ê¸°ì¡´ ìƒì„±ë¬¼ ì œê±°(ì•ˆì „)
         for (int i = tickRoot.childCount - 1; i >= 0; i--)
         {
             Transform c = tickRoot.GetChild(i);
@@ -127,15 +127,15 @@ public class UltimateGaugeTicks : MonoBehaviour
         int tickCount = Mathf.Max(0, stackCount - 1);
         if (tickImages.Count != tickCount) return;
 
-        // tickRootÀÇ Æø ±âÁØÀ¸·Î ¹èÄ¡
+        // tickRootì˜ í­ ê¸°ì¤€ìœ¼ë¡œ ë°°ì¹˜
         float w = tickRoot.rect.width;
         if (w <= 0f)
         {
-            // ·¹ÀÌ¾Æ¿ô °»½Å ÈÄ ´Ù½Ã ½ÃµµÇÒ ¼öµµ ÀÖÁö¸¸, ¿©±â¼± ±×³É ¸®ÅÏ
+            // ë ˆì´ì•„ì›ƒ ê°±ì‹  í›„ ë‹¤ì‹œ ì‹œë„í•  ìˆ˜ë„ ìˆì§€ë§Œ, ì—¬ê¸°ì„  ê·¸ëƒ¥ ë¦¬í„´
             return;
         }
 
-        // 5Ä­ÀÌ¸é 1/5,2/5,3/5,4/5 À§Ä¡
+        // 5ì¹¸ì´ë©´ 1/5,2/5,3/5,4/5 ìœ„ì¹˜
         for (int i = 1; i <= tickCount; i++)
         {
             float t = (float)i / (float)stackCount; // 0.2,0.4,0.6,0.8
@@ -158,12 +158,12 @@ public class UltimateGaugeTicks : MonoBehaviour
 
         int currentValue = Mathf.RoundToInt(targetSlider.value);
 
-        // 0~4 ½ºÅÃÀ¸·Î °è»ê(1000/5=200)
+        // 0~4 ìŠ¤íƒìœ¼ë¡œ ê³„ì‚°(1000/5=200)
         int stackSize = Mathf.Max(1, maxGauge / Mathf.Max(1, stackCount));
         int currentStack = currentValue / stackSize;
         currentStack = Mathf.Clamp(currentStack, 0, stackCount - 1);
 
-        // Æ½ i´Â "i½ºÅÃ¿¡ µµ´ŞÇß´Â°¡"·Î ÄÔ (Æ½1=200, Æ½2=400...)
+        // í‹± iëŠ” "iìŠ¤íƒì— ë„ë‹¬í–ˆëŠ”ê°€"ë¡œ ì¼¬ (í‹±1=200, í‹±2=400...)
         for (int i = 1; i <= tickCount; i++)
         {
             bool on = (currentStack >= i);
@@ -171,7 +171,7 @@ public class UltimateGaugeTicks : MonoBehaviour
         }
     }
 
-    // ¿ÜºÎ¿¡¼­ °­Á¦·Î °»½ÅÇÏ°í ½ÍÀ» ¶§(¿¹: GameManager¿¡¼­ ¶ó¿îµå ½ÃÀÛ ½Ã)
+    // ì™¸ë¶€ì—ì„œ ê°•ì œë¡œ ê°±ì‹ í•˜ê³  ì‹¶ì„ ë•Œ(ì˜ˆ: GameManagerì—ì„œ ë¼ìš´ë“œ ì‹œì‘ ì‹œ)
     public void RefreshNow()
     {
         LayoutTicks();

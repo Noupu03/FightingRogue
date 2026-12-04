@@ -1,19 +1,44 @@
 using UnityEngine;
-using System.Collections;
+
+// 타격 순간의 시간 정지(히트스톱). 겹치면 가장 늦게 끝나는 시점까지, 가장 느린 속도로 유지한다.
 public class TimeStopManager : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    public void StartHitStop(int Damage, float timeScaleValue = 0)
+    private const float MinSeconds = 0.2f;
+    private const float DamagePerSecond = 300f;
+
+    public static TimeStopManager Current { get; private set; }
+
+    private bool stopping;
+    private float resumeAt;
+
+    private void Awake()
     {
-        StartCoroutine(HitStop(Damage, timeScaleValue));
+        Current = this;
     }
 
-    IEnumerator HitStop(int Damage, float timeScaleValue)
+    private void OnDestroy()
     {
-        float hitStopTime = Damage / 300f;
-        hitStopTime = Mathf.Max(hitStopTime, 0.2f); // �ּ� ������ 1 ����
-        Time.timeScale = timeScaleValue;
-        yield return new WaitForSecondsRealtime(hitStopTime);
-        Time.timeScale = 1.0f;
+        if (Current == this) Current = null;
+    }
+
+    public void StartHitStop(int damage, float timeScale = 0f)
+    {
+        float until = Time.unscaledTime + Mathf.Max(damage / DamagePerSecond, MinSeconds);
+
+        resumeAt = stopping ? Mathf.Max(resumeAt, until) : until;
+        Time.timeScale = stopping ? Mathf.Min(Time.timeScale, timeScale) : timeScale;
+        stopping = true;
+    }
+
+    public void Cancel()
+    {
+        stopping = false;
+        Time.timeScale = 1f;
+    }
+
+    private void Update()
+    {
+        // 일시정지 중이라면 MatchMenu 가 같은 프레임 끝에 다시 멈춘다.
+        if (stopping && Time.unscaledTime >= resumeAt) Cancel();
     }
 }

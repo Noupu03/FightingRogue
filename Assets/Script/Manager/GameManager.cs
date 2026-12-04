@@ -1,13 +1,15 @@
-using UnityEngine;
 using TMPro;
-using System.Collections.Generic;
+using UnityEngine;
 using UnityEngine.UI;
 
-public class GameManager : MonoBehaviour//∞‘¿” ∑ÍµÈ π◊ ∞‘¿” ªÛ≈¬ ∞¸∏Æ
+// ÎùºÏö¥Îìú ÏßÑÌñâÍ≥º ÏäπÌå® ÌåêÏ†ï, ÎåÄÏ†Ñ ÌôîÎ©¥Ïùò Ï≤¥Î†•¬∑Í≤åÏù¥ÏßÄ ÌëúÏãú
+public class GameManager : MonoBehaviour
 {
     private enum GameState
     {
+        Intro,     // ROUND n / FIGHT
         Playing,
+        RoundOver, // ÎùºÏö¥Îìú Í≤∞Í≥º Ïó∞Ï∂ú
         ShopOpen,
         MatchEnded
     }
@@ -18,8 +20,6 @@ public class GameManager : MonoBehaviour//∞‘¿” ∑ÍµÈ π◊ ∞‘¿” ªÛ≈¬ ∞¸∏Æ
 
     [Header("Shop Rule")]
     [SerializeField] private int loserCostGain = 3;
-    [SerializeField] private int offerCount = 6;
-
 
     [Header("Rule")]
     [SerializeField] private int winsToWinMatch = 3;
@@ -27,7 +27,6 @@ public class GameManager : MonoBehaviour//∞‘¿” ∑ÍµÈ π◊ ∞‘¿” ªÛ≈¬ ∞¸∏Æ
 
     [Header("Round Timer")]
     [SerializeField] private float roundDurationSeconds = 60f;
-    private float remainTime;
 
     [Header("UI (TMP)")]
     [SerializeField] private TextMeshProUGUI p1HpText;
@@ -52,304 +51,148 @@ public class GameManager : MonoBehaviour//∞‘¿” ∑ÍµÈ π◊ ∞‘¿” ªÛ≈¬ ∞¸∏Æ
     [SerializeField] private Slider p1HpBar;
     [SerializeField] private Slider p2HpBar;
 
-    private int round;
-    public int CurrentRound => round;
+    private readonly int[] wins = new int[2];
+    private int round = 1;
+    private float remainTime;
+    private GameState state;
+    private MatchMenu matchMenu; // ÏùºÏãúÏ†ïÏßÄÏôÄ Í≤∞Í≥º ÌôîÎ©¥
+    private MatchHud hud;        // ÎùºÏö¥Îìú Ïó∞Ï∂úÍ≥º ÏΩ§Î≥¥ ÌëúÏãú
 
-    private int p1Win;
-    private int p2Win;
-
-    private GameState state = GameState.Playing;
-    private MatchMenu matchMenu; // pause menu and result screen
-
-    private int shopOwner = -1; // ∆–¿⁄(ªÛ¡° ø¿«¬ ¥ÎªÛ)
-
-    void Start()
+    private void Start()
     {
-        round = 1;
+        SetRange(p1UltimateBar, PlayerManager.MaxGauge);
+        SetRange(p2UltimateBar, PlayerManager.MaxGauge);
+        SetRange(p1GuardGageBar, PlayerManager.MaxGauge);
+        SetRange(p2GuardGageBar, PlayerManager.MaxGauge);
+        SetRange(p1HpBar, roundStartHp);
+        SetRange(p2HpBar, roundStartHp);
 
-        // UltimateGauge Bar √ ±‚ ºº∆√
-        if (p1UltimateBar != null)
-        {
-            p1UltimateBar.minValue = 0f;
-            p1UltimateBar.maxValue = 1000f;
-        }
-        if (p2UltimateBar != null)
-        {
-            p2UltimateBar.minValue = 0f;
-            p2UltimateBar.maxValue = 1000f;
-        }
-
-
-        if (p1GuardGageBar != null)
-        {
-            p1GuardGageBar.minValue = 0f;
-            p1GuardGageBar.maxValue = 1000f;
-        }
-        if (p2GuardGageBar != null)
-        {
-            p2GuardGageBar.minValue = 0f;
-            p2GuardGageBar.maxValue = 1000f;
-        }
-
-        // HP Bar √ ±‚ ºº∆√
-        if (p1HpBar != null)
-        {
-            p1HpBar.minValue = 0f;
-            p1HpBar.maxValue = roundStartHp;
-        }
-        if (p2HpBar != null)
-        {
-            p2HpBar.minValue = 0f;
-            p2HpBar.maxValue = roundStartHp;
-        }
-
-        if (playerManager != null) matchMenu = MatchMenu.Create(playerManager);
+        matchMenu = MatchMenu.Create(playerManager);
+        hud = MatchHud.Create(playerManager);
 
         StartRound();
-        UpdateUIForce();
     }
 
-    void Update()
+    private void Update()
     {
+        if (state == GameState.Playing)
+        {
+            remainTime = Mathf.Max(0f, remainTime - Time.deltaTime);
+        }
+        UpdateUI();
+
         if (state != GameState.Playing) return;
-        if (playerManager == null) return;
 
-        remainTime -= Time.deltaTime;
-        if (remainTime < 0f) remainTime = 0f;
-
-        float p1Hp = playerManager.GetHp(0);
-        float p2Hp = playerManager.GetHp(1);
-
-        UpdateUI(p1Hp, p2Hp, remainTime);
-
-        if (p1Hp <= 0f || p2Hp <= 0f)
+        float p1 = playerManager.GetHp(0);
+        float p2 = playerManager.GetHp(1);
+        if (p1 <= 0f || p2 <= 0f)
         {
-            EndRoundByHp(p1Hp, p2Hp);
-            return;
+            // ÎëòÏù¥ ÎèôÏãúÏóê Ïì∞Îü¨ÏßÄÎ©¥ Î¨¥ÏäπÎ∂Ä
+            EndRound(p1 > 0f ? 0 : p2 > 0f ? 1 : -1, false);
         }
-
-        if (remainTime <= 0f)
+        else if (remainTime <= 0f)
         {
-            EndRoundByTimeOver(p1Hp, p2Hp);
-            return;
+            EndRound(Mathf.Approximately(p1, p2) ? -1 : p1 > p2 ? 0 : 1, true);
         }
     }
 
-    private void StartRound()//∂ÛøÓµÂ Ω√¿€
+    private void StartRound()
     {
-        state = GameState.Playing;
+        state = GameState.Intro;
+        TimeStopManager.Current?.Cancel();
         Time.timeScale = 1f;
-
         remainTime = roundDurationSeconds;
 
-        if (playerManager != null)
-        {
-            playerManager.ResetPlayersForNewRound(roundStartHp);
+        playerManager.SetRoundLock(true);
+        playerManager.ResetPlayersForNewRound(roundStartHp);
+        UpdateUI();
 
-            // ∂ÛøÓµÂ HP √÷¥Îƒ°∞° πŸ≤ ºˆ ¿÷¿∏¥œ Bar maxValueµµ ∞ªΩ≈
-            if (p1HpBar != null) p1HpBar.maxValue = roundStartHp;
-            if (p2HpBar != null) p2HpBar.maxValue = roundStartHp;
-
-        }
-
-        shopOwner = -1;
-        Debug.Log($"Round {round} Start");
+        hud.PlayRoundIntro(round, BeginFight);
     }
 
-    private void EndRoundByHp(float p1Hp, float p2Hp)//√º∑¬¡ŸæÓº≠ ∂ÛøÓµÂ ≥°≥Ø∂ß
+    private void BeginFight()
     {
-        bool p1Dead = (p1Hp <= 0f);
-        bool p2Dead = (p2Hp <= 0f);
+        if (state != GameState.Intro) return;
+        state = GameState.Playing;
+        playerManager.SetRoundLock(false);
+    }
 
-        if (p1Dead && p2Dead)
+    // winner: 0 = P1, 1 = P2, -1 = Î¨¥ÏäπÎ∂Ä
+    private void EndRound(int winner, bool timeOver)
+    {
+        state = GameState.RoundOver;
+        playerManager.SetRoundLock(true);
+        if (winner >= 0) wins[winner]++;
+        UpdateUI();
+
+        if (winner >= 0 && wins[winner] >= winsToWinMatch)
         {
-            StartNextRoundImmediate();
+            state = GameState.MatchEnded;
+            hud.Clear();
+            matchMenu.ShowResult(winner, wins[0], wins[1]);
             return;
         }
 
-        if (p2Dead)
+        string title = timeOver ? "TIME OVER" : winner < 0 ? "DOUBLE K.O." : "K.O.";
+        hud.PlayRoundEnd(title, winner, () =>
         {
-            p1Win++;
-            shopOwner = 1; // ∆–¿⁄=P2
-        }
-        else if (p1Dead)
-        {
-            p2Win++;
-            shopOwner = 0; // ∆–¿⁄=P1
-        }
-
-        UpdateScoreUI();
-
-        if (CheckMatchEnd()) return;
-
-        OpenShop(shopOwner);
+            if (winner < 0) StartNextRound();
+            else OpenShop(1 - winner);
+        });
     }
 
-    private void EndRoundByTimeOver(float p1Hp, float p2Hp)//≈∏¿”ø¿πˆ∑Œ ∂ÛøÓµÂ ≥°≥Ø∂ß
-    {
-        if (Mathf.Approximately(p1Hp, p2Hp))
-        {
-            StartNextRoundImmediate();
-            return;
-        }
-
-        if (p1Hp > p2Hp)
-        {
-            p1Win++;
-            shopOwner = 1;
-        }
-        else
-        {
-            p2Win++;
-            shopOwner = 0;
-        }
-
-        UpdateScoreUI();
-
-        if (CheckMatchEnd()) return;
-
-        OpenShop(shopOwner);
-    }
-
-    private void OpenShop(int loserIndex)//ªÛ¡° ø≠±‚
+    private void OpenShop(int loser)
     {
         state = GameState.ShopOpen;
-
-        // «√∑π¿ÃæÓ∏∏ ªÛ¡° ¿·±›
-        if (playerManager != null)
-        {
-            playerManager.SetShopLock(true);
-        }
-
-        // ∆–¿⁄ ƒ⁄Ω∫∆Æ +3
-        playerManager.AddCost(loserIndex, loserCostGain);
-
-        int cost = playerManager.GetCost(loserIndex);
-
-        // Ω∫≈≥ º±≈√¿∫ ShopUI + SkillManager∞° ¿¸¥„
-        if (shopUI != null)
-        {
-            shopUI.Open(round, loserIndex, cost, OnShopOk);
-        }
+        hud.Clear();
+        playerManager.SetShopLock(true);
+        playerManager.AddCost(loser, loserCostGain);
+        shopUI.Open(round, loser, OnShopClosed);
     }
 
-    private void OnBuyRequested(int loserIndex, Skill skill)//buy ø‰√ª¿Ã µÈæÓø‘¿ª∂ß.
+    private void OnShopClosed()
     {
-        if (state != GameState.ShopOpen) return;
-        if (loserIndex != shopOwner) return;
-        if (skill == null) return;
-
-        // ƒ⁄Ω∫∆Æ º“∏
-        bool paid = playerManager.TrySpendCost(loserIndex, skill.skillCost);
-        if (!paid)
-        {
-            shopUI.RefreshCostUI(playerManager.GetCost(loserIndex));
-            return;
-        }
-
-        // ±∏∏≈=«ÿ±›
-        bool unlocked = playerManager.UnlockSkill(loserIndex, skill);
-        if (!unlocked)
-        {
-            // ¿ÃπÃ «ÿ±›µ» Ω∫≈≥¿Ã∏È ∫ÒøÎ ∑—πÈ
-            playerManager.AddCost(loserIndex, skill.skillCost);
-        }
-
-        shopUI.RefreshCostUI(playerManager.GetCost(loserIndex));
+        playerManager.SetShopLock(false);
+        StartNextRound();
     }
 
-    private void OnShopOk()//shop¿« okπˆ∆∞ ¥©∏¶Ω√
-    {
-        if (playerManager != null)
-        {
-            playerManager.SetShopLock(false);
-        }
-        state = GameState.Playing;
-
-        round++;
-        StartRound();
-        UpdateUIForce();
-
-    }
-
-    private void StartNextRoundImmediate()//¥Ÿ¿Ω∂ÛøÓµÂ ∞≠¡¶ Ω√¿€
+    private void StartNextRound()
     {
         round++;
         StartRound();
-        UpdateUIForce();
     }
 
-    private bool CheckMatchEnd()//∏≈ƒ° ≥°≥µ¿ª∂ß √º≈©
+    // ===== ÌôîÎ©¥ ÌëúÏãú =====
+
+    private static void SetRange(Slider bar, float max)
     {
-        if (p1Win >= winsToWinMatch)
-        {
-            state = GameState.MatchEnded;
-            Debug.Log("MATCH WINNER: P1");
-            if (matchMenu != null) matchMenu.ShowResult(0, p1Win, p2Win);
-            return true;
-        }
-
-        if (p2Win >= winsToWinMatch)
-        {
-            state = GameState.MatchEnded;
-            Debug.Log("MATCH WINNER: P2");
-            if (matchMenu != null) matchMenu.ShowResult(1, p1Win, p2Win);
-            return true;
-        }
-
-        return false;
+        if (bar == null) return;
+        bar.minValue = 0f;
+        bar.maxValue = max;
     }
 
-    // ===== UI =====
-    private void UpdateUI(float p1Hp, float p2Hp, float time)//√º∑¬, Ω√∞£ æ˜µ•¿Ã∆Æ.(√ﬂ»ƒ UI ∞≥º±Ω√ ºˆ¡§«ÿæﬂ«‘)
+    private void UpdateUI()
     {
-        if (p1HpText != null) p1HpText.text = Mathf.CeilToInt(p1Hp).ToString();
-        if (p2HpText != null) p2HpText.text = Mathf.CeilToInt(p2Hp).ToString();
+        ShowPlayer(0, p1HpText, p1HpBar, p1UltimateBar, p1GuardGageBar, p1UltStackText);
+        ShowPlayer(1, p2HpText, p2HpBar, p2UltimateBar, p2GuardGageBar, p2UltStackText);
 
         if (timeText != null)
         {
-            int t = Mathf.CeilToInt(time);
-            int m = t / 60;
-            int s = t % 60;
-            timeText.text = $"{m:00}:{s:00}";
+            int seconds = Mathf.CeilToInt(remainTime);
+            timeText.text = $"{seconds / 60:00}:{seconds % 60:00}";
         }
-
         if (roundText != null) roundText.text = $"Round {round}";
-
-        // UltimateGauge Bar ∞ªΩ≈
-        if (playerManager != null)
-        {
-            if (p1UltimateBar != null) p1UltimateBar.value = playerManager.GetUltimateGauge(0);
-            if (p2UltimateBar != null) p2UltimateBar.value = playerManager.GetUltimateGauge(1);
-
-            if (p1GuardGageBar != null) p1GuardGageBar.value = playerManager.GetGuardGage(0);
-            if (p2GuardGageBar != null) p2GuardGageBar.value = playerManager.GetGuardGage(1);
-        }
-        // Ultimate Stack(0~5) ∞ªΩ≈
-        if (playerManager != null)
-        {
-            if (p1UltStackText != null) p1UltStackText.text = playerManager.GetUltimateStack(0).ToString();
-            if (p2UltStackText != null) p2UltStackText.text = playerManager.GetUltimateStack(1).ToString();
-        }
-
-        // HP Bar ∞ªΩ≈
-        if (p1HpBar != null) p1HpBar.value = Mathf.Clamp(p1Hp, 0f, p1HpBar.maxValue);
-        if (p2HpBar != null) p2HpBar.value = Mathf.Clamp(p2Hp, 0f, p2HpBar.maxValue);
-
-        UpdateScoreUI();
+        if (scoreText != null) scoreText.text = $"{wins[0]} : {wins[1]}";
     }
 
-    private void UpdateScoreUI()//¡°ºˆ UI æ˜µ•¿Ã∆Æ
+    private void ShowPlayer(int index, TMP_Text hpText, Slider hpBar, Slider ultimateBar, Slider guardBar,
+        TMP_Text stackText)
     {
-        if (scoreText != null) scoreText.text = $"{p1Win} : {p2Win}";
-    }
-
-    private void UpdateUIForce()//UI ∞≠¡¶¿¸»Ø
-    {
-        if (playerManager == null) return;
-
-        float p1Hp = playerManager.GetHp(0);
-        float p2Hp = playerManager.GetHp(1);
-        UpdateUI(p1Hp, p2Hp, remainTime);
+        float hp = playerManager.GetHp(index);
+        if (hpText != null) hpText.text = Mathf.CeilToInt(hp).ToString();
+        if (hpBar != null) hpBar.value = hp;
+        if (ultimateBar != null) ultimateBar.value = playerManager.GetUltimateGauge(index);
+        if (guardBar != null) guardBar.value = playerManager.GetGuardGage(index);
+        if (stackText != null) stackText.text = playerManager.GetUltimateStack(index).ToString();
     }
 }

@@ -14,3 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FlowAssets
   mixer: {fileID: 24100000, guid: b79e3fc6618877d48b22baf596426602, type: 2}
   font: {fileID: 11400000, guid: f5084dc479667e24c97597d0b68b35d1, type: 2}
+  input: {fileID: -944628639613478452, guid: eb2ee3bc17dc8ac4998d81b6d57f01d9, type: 3}

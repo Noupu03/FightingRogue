@@ -1,457 +1,313 @@
 using System;
-using System.Collections;
-using System.Collections.Generic;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-#nullable enable
-
+// í”Œë ˆì´ì–´ í•œ ëª…ì˜ í‚¤ ì…ë ¥ì„ ë°›ì•„ ê¸°ë¡í•˜ê³ , ê°€ë“œÂ·ê¸°ìˆ  ë°œë™Â·í›„ì†íƒ€ ì˜ˆì•½ì„ ê²°ì •í•œë‹¤. (ìŠ¤í‹±ë§¨ í”„ë¦¬íŒ¹)
 public class InputManager : MonoBehaviour
 {
-    public PlayerStruct playerData;//ÇÃ·¹ÀÌ¾î µ¥ÀÌÅÍ
+    // ì‹œê°„ ë‹¨ìœ„ëŠ” FixedUpdate í”„ë ˆì„(50Hz)
+    private const int ChordFrames = 3;   // ì´ ì•ˆì— ëˆŒë¦° ë²„íŠ¼ì€ ë™ì‹œ ì…ë ¥ìœ¼ë¡œ ë³¸ë‹¤.
+    private const int BufferFrames = 10; // ì§€ê¸ˆ ëª» ë‚˜ê°€ëŠ” ê¸°ìˆ ì„ ì´ë§Œí¼ ê¸°ë‹¤ë ¤ ì¤€ë‹¤.
+    private const int GuardDashCost = 330;
+    private const int NoFrame = -1000;
 
-    InputActionMap actionMap; //Å° ¼³Á¤ ¸Ê
-    public CircularDeque<InputKey> bufferkeys; //Å°ÀÔ·Â ¹öÆÛ
-    public InputState nowState; //¹öÆÛÀúÀå¿ë enumData
+    private const string GuardDash = "GuardDash";
 
-    public int timingContol; //Ä¿¸Çµå ½Ã°£°è»ê¿ä
-    public int actionDelay = 0;//Action Á÷Àü ±â´Ş¸®±â¿ë
+    private static readonly int MoveTag = Animator.StringToHash("Move");
+    private static readonly int GuardTag = Animator.StringToHash("Guard");
 
-    private Animator animator;//¾Ö´Ô µ¥ÀÌÅÍ
+    private readonly CommandBuffer history = new CommandBuffer();
 
-    private bool inputLocked = false; //¼Û¼ºÇö : »óÁ¡ µî¿¡¼­ ÀÔ·Â/½ºÅ³ Àá±İ
-
-    // ===== Ãß°¡: PlayerManager ÂüÁ¶ + ÇÃ·¹ÀÌ¾î ÀÎµ¦½º =====
-    private PlayerManager playerManager;
+    private PlayerManager players;
+    private Animator animator;
+    private InputActionMap actionMap;
     private int playerIndex = -1;
 
-    private Skill? isNextSkill; //¸ğ¼Ç ¹öÆÛ
-    private int MoveTagHash = Animator.StringToHash("Move");
-    private int GuardTagHash = Animator.StringToHash("Guard");
+    private InputState held;
+    private int frame;
+    private bool frozen;     // ìƒì Â·ì¼ì‹œì •ì§€: ì•„ë¬´ê²ƒë„ ì²˜ë¦¬í•˜ì§€ ì•ŠëŠ”ë‹¤.
+    private bool ignoring;   // ë¼ìš´ë“œ ì‹œì‘Â·ì¢…ë£Œ ì—°ì¶œ: ì…ë ¥ë§Œ ë¬´ì‹œí•˜ê³  ë™ì‘ì€ ë§ˆì € ëë‚¸ë‹¤.
+    private bool burstRequested;
+    private int triggerFrame = NoFrame;
+    private int weakPressFrame = NoFrame;
+    private int strongPressFrame = NoFrame;
 
-    private bool burstPressed = false; // Burst´Â ´­¸° ¼ø°£¸¸ ¹ßµ¿½ÃÅ°±â À§ÇÑ ÇÃ·¡±×
+    private Skill queued;        // ì§€ê¸ˆ ë™ì‘ì´ ëë‚˜ë©´ ì´ì–´ì„œ ë‚¼ ê¸°ìˆ 
+    private int queuedFromState; // ì˜ˆì•½í•  ë•Œì˜ ì• ë‹ˆë©”ì´í„° ìƒíƒœ
+    private int playedRenderFrame = -1;
 
+    public int Frame => frame;
 
-    private void Start()
+    private bool ShieldHeld => !ignoring && (held & InputState.Shield) != 0;
+
+    public void Bind(PlayerManager owner, int index, InputActionMap map)
     {
-        playerManager = FindAnyObjectByType<PlayerManager>().GetComponent<PlayerManager>();
+        players = owner;
+        playerIndex = index;
+        animator = GetComponent<Animator>();
+        actionMap = map;
 
-        playerData = playerManager.GetPlayerStruct(gameObject.name);
-        actionMap = playerManager.GetPlayerActionmap(gameObject.name);
-
-        // ===== ÇÃ·¹ÀÌ¾î ÀÎµ¦½º °è»ê =====
-        playerIndex = ResolvePlayerIndex(gameObject.name);
-
-        if (playerData != null)
+        foreach (InputAction action in actionMap)
         {
-            animator = playerData.animator;
-
-            bufferkeys = new CircularDeque<InputKey>();
-
-            //¹ö±×¿¹¿ÜÃ³¸®ÇÊ¿ä
-            actionMap.Enable();
-
-            foreach (var action in actionMap)
-            {
-                action.performed += performInvoked;
-                action.canceled += canceledInvoked;
-            }
+            action.performed += OnPerformed;
+            action.canceled += OnCanceled;
         }
-        else
-        {
-            Debug.LogError("ÇÃ·¹ÀÌ¾î µ¥ÀÌÅÍ¸¦ ºÒ·¯¿ÀÁö ¸øÇß½À´Ï´Ù.");
-        }
-
     }
 
-    // ===== Ãß°¡: ÀÌ¸§À¸·Î ÀÎµ¦½º ÃßÁ¤(P1=0, P2=1) =====
-    private int ResolvePlayerIndex(string objName)
+    private void OnDestroy()
     {
-        if (string.Equals(objName, "P1", StringComparison.OrdinalIgnoreCase)) return 0;
-        if (string.Equals(objName, "P2", StringComparison.OrdinalIgnoreCase)) return 1;
-
-        for (int i = 0; i < objName.Length; i++)
-        {
-            if (char.IsDigit(objName[i]))
-            {
-                int n = objName[i] - '0';
-                if (n >= 1) return n - 1;
-            }
-        }
-
-        return -1;
-    }
-
-    void OnDestroy()
-    {
-        actionDelay = 0;
-        //¹ö±×¿¹¿ÜÃ³¸®ÇÊ¿ä
         if (actionMap == null) return;
 
-        foreach (var action in actionMap)
+        foreach (InputAction action in actionMap)
         {
-            action.performed -= performInvoked;
-            action.canceled -= canceledInvoked;
+            action.performed -= OnPerformed;
+            action.canceled -= OnCanceled;
         }
     }
 
-    private void FixedUpdate()
+    // ===== ì ê¸ˆ =====
+
+    public void SetLock(bool freeze, bool ignore)
     {
-        if (!actionMap.enabled) return;
-        animator.SetBool("IsControl", false);
-        timingContol++;//µô·¹ÀÌ ÇÁ·¹ÀÓ
+        bool wasBlocked = frozen || ignoring;
+        frozen = freeze;
+        ignoring = ignore;
+        bool blocked = frozen || ignoring;
+        if (blocked == wasBlocked) return;
 
-        AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(0);
+        burstRequested = false;
+        triggerFrame = NoFrame;
+        queued = null;
 
+        history.Clear();
+        if (!blocked) history.Record(held & InputStates.Directions, frame);
+    }
 
-        //  Debug.Log($"nowState{(int)nowState} InputState {(int)InputState.Shield} &ÇÏ¸é {(int)(nowState&InputState.Shield)}");
-        //°¡µå ¹ßµ¿
-        if (playerManager.GetGuardGage(playerData.name == "P1" ? 0 : 1) > 0)
+    public void ResetForRound()
+    {
+        queued = null;
+        burstRequested = false;
+        triggerFrame = NoFrame;
+        weakPressFrame = NoFrame;
+        strongPressFrame = NoFrame;
+        history.Clear();
+    }
+
+    // í”¼ê²© ë“±ìœ¼ë¡œ ë™ì‘ì´ ëŠê¸°ë©´ ì˜ˆì•½í•´ ë‘” í›„ì†íƒ€ë¥¼ ë²„ë¦°ë‹¤.
+    public void CancelQueued()
+    {
+        queued = null;
+    }
+
+    // since í”„ë ˆì„ ì´í›„ì— ì•½ê³µê²©ê³¼ ê°•ê³µê²©ì„ ëª¨ë‘ ëˆŒë €ëŠ”ì§€ (ì¡ê¸° í’€ê¸°)
+    public bool PressedBothAttacksSince(int since)
+    {
+        return weakPressFrame >= since && strongPressFrame >= since;
+    }
+
+    // ===== í‚¤ ì…ë ¥ =====
+
+    private void OnPerformed(InputAction.CallbackContext context)
+    {
+        if (!Enum.TryParse(context.action.name, out InputState key)) return;
+
+        held |= key;
+        if (key == InputState.weekAttack) weakPressFrame = frame;
+        if (key == InputState.StrongAttack) strongPressFrame = frame;
+        if (frozen || ignoring) return;
+
+        history.Record(held, frame);
+
+        if (key == InputState.Burst)
         {
-            if (((nowState & InputState.Shield) == InputState.Shield) & (stateInfo.IsName("Idle") | stateInfo.IsName("Crouch") | stateInfo.IsName("Run")))
-            {
-                if (stateInfo.IsName("Crouch"))
-                {
-                    animator.SetBool("NowAttack", true);
-                    animator.Play("Crouch_Guard");
-                    playerManager.players[(playerData.name == "P1" ? 1 : 0)].guardGageDelayTime = 0;
-                }
-
-                else
-                {
-                    animator.SetBool("NowAttack", true);
-                    animator.Play("Guard");
-                }
-            }
-        }
-        // ===== Burst ¿ì¼± Ã³¸®(´­¸° ¼ø°£¸¸) =====
-        if (burstPressed)
-        {
-            burstPressed = false;
-
-            if (playerManager != null && playerIndex >= 0)
-            {
-                // ÀÚ¿ø ºÎÁ·ÀÌ¸é ¹ßµ¿ ±İÁö
-                if (playerManager.TryConsumeForBurst(playerIndex))
-                {
-                    // ¼º°ø: ¿¹¾à/¹öÆÛ Á¤¸® ÈÄ ½ÇÇà
-                    ClearBurstInputAndReservation();
-                    animator.CrossFade("Burst", 0.1f);
-                }
-                else
-                {
-                    // ½ÇÆĞ: ¹ö½ºÆ® ÀÔ·Â/¿¹¾à/¹öÆÛ°¡ ³²¾Æ Àç»ıµÇ´Â °Í ¹æÁö
-                    ClearBurstInputAndReservation();
-                }
-            }
-            else
-            {
-                // ÀÎµ¦½º/¸Å´ÏÀú°¡ ÀÌ»óÇÏ¸é ¹ö½ºÆ® ÈçÀû Á¦°Å
-                ClearBurstInputAndReservation();
-            }
-
-            // Burst´Â ´Ù¸¥ Ä¿¸Çµåº¸´Ù ¿ì¼±ÀÌ¹Ç·Î ¿©±â¼­ Á¾·á(¿øÇÏ¸é)
+            burstRequested = true;
             return;
         }
 
+        bool button = (key & InputStates.Buttons) != 0;
+        // ë°©ì–´ë¥¼ ëˆ„ë¥¸ ì±„ ì¢Œìš°ë¥¼ ëˆ„ë¥´ëŠ” ê²ƒ(ê°€ë“œ ëŒ€ì‹œ)ë„ íŒì •ì„ ì‹œì‘í•œë‹¤.
+        bool dash = (key & (InputState.Left | InputState.Right)) != 0 && (held & InputState.Shield) != 0;
+        if (button || dash) Trigger();
+    }
 
-        //Ä¿¸Çµå ¹ßµ¿
-        if (/*animator.GetBool("NowAttack") == false &*/ (((bufferkeys.TryGetRear().keyData & (InputState.weekAttack | InputState.Shield | InputState.StrongAttack | InputState.Ultimate | InputState.Burst)) != 0) | actionDelay != 0))
+    private void OnCanceled(InputAction.CallbackContext context)
+    {
+        if (!Enum.TryParse(context.action.name, out InputState key)) return;
+
+        held &= ~key;
+        if (!frozen && !ignoring) history.Record(held, frame);
+    }
+
+    private void Trigger()
+    {
+        // ë™ì‹œ ì…ë ¥ì„ ê¸°ë‹¤ë¦¬ëŠ” ì¤‘ì´ë©´ ì²˜ìŒ ëˆ„ë¥¸ ì‹œì ì„ ìœ ì§€í•œë‹¤.
+        if (triggerFrame == NoFrame || frame - triggerFrame >= ChordFrames) triggerFrame = frame;
+    }
+
+    // ===== ì²˜ë¦¬ =====
+
+    private void FixedUpdate()
+    {
+        frame++;
+        if (frozen || playerIndex < 0) return;
+
+        animator.SetBool("IsControl", false);
+
+        StartGuard();
+
+        if (burstRequested)
         {
-            actionDelay++;
-            if (actionDelay >= 3)//3ÇÁ·¹ÀÓ ´ë±â
-            {
-                actionDelay = 0;
-                timingContol = 0;
-                ActionSkill();
-            }
+            burstRequested = false;
+            StartBurst();
+            return;
         }
 
-        //¿¬°è Ä¿¸Çµå ¹ßµ¿x
-        if ((stateInfo.tagHash != GuardTagHash) && (stateInfo.tagHash != MoveTagHash) && (stateInfo.normalizedTime >= 1.0f)     //µ¿ÀÛÀÌ ´Ù ³¡³µ°Å³ª
-        || ((stateInfo.tagHash == GuardTagHash) && (((isNextSkill != null) ? isNextSkill.skillName : "Null") == "GuardDash"))   //´ÙÀ½ ½ºÅ³ÀÌ °¡µå ´ë½¬ÀÏ¶§
-        || ((((isNextSkill != null) ? isNextSkill.skillName : "Null") == "Burst")))                                           //´ÙÀ½ ±â¼úÀÌ ´ë½¬ÀÏ¶§
+        StartTriggeredSkill();
+
+        // ë°©ê¸ˆ ìƒˆ ë™ì‘ì„ ì§€ì‹œí–ˆë‹¤ë©´ ì• ë‹ˆë©”ì´í„°ê°€ ë°˜ì˜í•  ë•Œê¹Œì§€ ì´ì „ ìƒíƒœë¥¼ ë³´ê³  íŒë‹¨í•˜ì§€ ì•ŠëŠ”ë‹¤.
+        if (playedRenderFrame == Time.frameCount) return;
+
+        FinishAnimation();
+        ReleaseGuard();
+    }
+
+    private void StartGuard()
+    {
+        if (!ShieldHeld || !players.CanControl(playerIndex) || players.GetGuardGage(playerIndex) <= 0) return;
+
+        AnimatorStateInfo state = UpcomingState();
+        bool crouching = state.IsName("Crouch");
+        if (!crouching && !state.IsName("Idle") && !state.IsName("Run")) return;
+
+        animator.SetBool("NowAttack", true);
+        animator.Play(crouching ? "Crouch_Guard" : "Guard");
+    }
+
+    private void StartBurst()
+    {
+        if (!players.TryBurst(playerIndex)) return;
+
+        queued = null;
+        triggerFrame = NoFrame;
+        history.Consume(held, frame);
+        animator.CrossFade("Burst", 0.1f);
+        playedRenderFrame = Time.frameCount;
+    }
+
+    private void StartTriggeredSkill()
+    {
+        if (triggerFrame == NoFrame) return;
+
+        int age = frame - triggerFrame;
+        if (age < ChordFrames) return;
+        if (TryStartSkill() || age >= BufferFrames) triggerFrame = NoFrame;
+    }
+
+    private bool TryStartSkill()
+    {
+        bool canControl = players.CanControl(playerIndex);
+        bool guardStunned = players.IsGuardStunned(playerIndex);
+        if (!canControl && !guardStunned) return false;
+
+        AnimatorStateInfo state = UpcomingState();
+        Skill skill = CommandMatcher.Select(players.GetUnlockedSkills(playerIndex), state, history, triggerFrame,
+            // ê°€ë“œ ê²½ì§ ì¤‘ì—ëŠ” ê°€ë“œ ëŒ€ì‹œë¡œë§Œ ë¹ ì ¸ë‚˜ì˜¬ ìˆ˜ ìˆë‹¤.
+            s => (canControl || s.skillName == GuardDash) && players.CanAfford(playerIndex, s));
+        if (skill == null) return false;
+
+        history.Consume(held, frame);
+
+        if (state.tagHash == MoveTag)
         {
-            if (isNextSkill != null)
-            {
-                Debug.Log($"µµ½ÃÅ×!!!!!!!!!!!{isNextSkill.skillName}");
-                animator.Play(isNextSkill.skillName);
-                if (isNextSkill.skillName == "GuardDash")
-                {
-                    playerManager.SetGuardGage(playerIndex, playerManager.GetGuardGage(playerIndex) - 330);
-                }
-                isNextSkill = null;
-            }
-            else
-            {
-                Debug.Log("!!!!!!!!!!!Å×½Ãµµ");
-                animator.SetBool("NowAttack", false);
-                animator.SetTrigger("AttackEnded");
-            }
+            Execute(skill, true);
+        }
+        else if (queued == null)
+        {
+            queued = skill;
+            queuedFromState = state.fullPathHash;
+        }
+        return true;
+    }
+
+    private void Execute(Skill skill, bool blend)
+    {
+        if (skill.UsesUltimate && !players.TryConsumeUltimateAndActivate(playerIndex)) return;
+
+        if (skill.skillName == GuardDash)
+        {
+            players.SetGuardGage(playerIndex, players.GetGuardGage(playerIndex) - GuardDashCost);
+            players.EndGuardStun(playerIndex);
         }
 
+        if (blend) animator.CrossFade(skill.skillName, 0.1f);
+        else animator.Play(skill.skillName);
+        playedRenderFrame = Time.frameCount;
+    }
 
-        //guard ÇØÁ¦
-        if ((stateInfo.tagHash == GuardTagHash) & ((nowState & InputState.Shield) == 0))
+    // ë™ì‘ì´ ëë‚˜ë©´ ì˜ˆì•½í•œ í›„ì†íƒ€ë¥¼ ë‚´ê±°ë‚˜ ëŒ€ê¸° ìƒíƒœë¡œ ëŒë ¤ë³´ë‚¸ë‹¤.
+    private void FinishAnimation()
+    {
+        if (animator.IsInTransition(0)) return;
+
+        AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
+        if (queued != null && state.fullPathHash != queuedFromState) queued = null;
+
+        if (state.tagHash == GuardTag)
+        {
+            // ê°€ë“œ ì¤‘ì— ì˜ˆì•½ë˜ëŠ” ê²ƒì€ ê°€ë“œ ëŒ€ì‹œë¿ì´ë©° ë°”ë¡œ ë‚˜ê°„ë‹¤.
+            if (queued != null) ExecuteQueued();
+            return;
+        }
+
+        // ê²½ì§Â·ë„‰ë‹¤ìš´Â·ê°€ë“œ ë¸Œë ˆì´í¬ ì¤‘ì˜ ìƒíƒœ ì „í™˜ì€ PlayerManager ê°€ ë§¡ëŠ”ë‹¤.
+        if (!players.CanControl(playerIndex)) return;
+        if (state.tagHash == MoveTag || state.normalizedTime < 1f) return;
+
+        if (queued != null)
+        {
+            ExecuteQueued();
+        }
+        else
         {
             animator.SetBool("NowAttack", false);
             animator.SetTrigger("AttackEnded");
         }
     }
 
-
-    //ÀÔ·Â °¨Áö½Ã È£Ãâ
-    private void performInvoked(InputAction.CallbackContext context)
+    private void ExecuteQueued()
     {
-        if (inputLocked) return; //¼Û¼ºÇö :¶ôÀÌ¸é ¹öÆÛ¿¡ Àı´ë ½×Áö ¾ÊÀ½
-
-        if (Enum.TryParse<InputState>(context.action.name, out InputState data))
-        {
-            nowState |= data;
-
-            // Burst´Â "´­¸° ¼ø°£"¸¸ ¹ßµ¿½ÃÅ°±â À§ÇØ ÇÃ·¡±×·Î º°µµ º¸°ü
-            if (data == InputState.Burst)
-            {
-                burstPressed = true;
-            }
-        }
-
-        BufferClear(timingContol);
-        TImeAttack(timingContol);
-        bufferkeys.AddData(new InputKey(nowState, timingContol));
-        Debug.Log($"ÀÔ·Â °¨ÁöµÊ! ¾×¼Ç ÀÌ¸§: {nowState},{timingContol}");
+        Skill skill = queued;
+        queued = null;
+        Execute(skill, false);
     }
 
-
-    //ÀÔ·Â ÇØÁ¦½Ã È£Ãâ
-    private void canceledInvoked(InputAction.CallbackContext context)
+    private void ReleaseGuard()
     {
-        if (inputLocked) return; //¼Û¼ºÇö :¶ôÀÌ¸é ¹öÆÛ¿¡ Àı´ë ½×Áö ¾ÊÀ½
-        if (Enum.TryParse<InputState>(context.action.name, out InputState data))
-        {
-            nowState &= ~data;
-        }
-        BufferClear(timingContol);
-        TImeAttack(timingContol);
-        bufferkeys.AddData(new InputKey(nowState, timingContol));
-        Debug.Log($"ÀÔ·Â °¨ÁöµÊ! ¾×¼Ç ÀÌ¸§: {nowState},{timingContol}");
+        if (playedRenderFrame == Time.frameCount) return;
+        if (ShieldHeld || players.IsGuardStunned(playerIndex)) return;
+        if (animator.GetCurrentAnimatorStateInfo(0).tagHash != GuardTag) return;
+
+        animator.SetBool("NowAttack", false);
+        animator.SetTrigger("AttackEnded");
     }
 
-
-    //¹öÆÛ¿¡ µî·ÏµÉ ¶§¸¶´Ù 15ÇÁ·¹ÀÓ Áö³­ ÀÔ·ÂµéÀº »èÁ¦
-    void BufferClear(int time)
+    // ì „í™˜ ì¤‘ì´ë©´ ë„ì°©í•  ìƒíƒœë¥¼ ê¸°ì¤€ìœ¼ë¡œ íŒë‹¨í•œë‹¤. (ë§‰ ì‹œì‘í•œ ê¸°ìˆ ì„ ë‹¤ë¥¸ ê¸°ìˆ ì´ ë®ì–´ì“°ì§€ ì•Šê²Œ)
+    private AnimatorStateInfo UpcomingState()
     {
-        while ((15 < (time - bufferkeys.TryGetFront().timeData)) & (!bufferkeys.is_empty()))
-        {
-            Debug.Log($"ÇöÀç½Ã°£ {time}, Áö±İ½Ã°£{bufferkeys.TryGetRear().timeData}, {time - bufferkeys.TryGetRear().timeData}");
-            bufferkeys.DeleteFront();
-        }
+        return animator.IsInTransition(0)
+            ? animator.GetNextAnimatorStateInfo(0)
+            : animator.GetCurrentAnimatorStateInfo(0);
     }
 
+    // ===== ì• ë‹ˆë©”ì´ì…˜ ì´ë²¤íŠ¸ (í´ë¦½ì´ ì´ë¦„ìœ¼ë¡œ í˜¸ì¶œí•œë‹¤) =====
 
-    //animation clip ½ÃÀÛÇÒ ¶§ È£Ãâ
     public void DisableControl()
     {
         animator.SetBool("NowAttack", true);
     }
 
-    //animation clip ³¡³µÀ» ¶§ È£Ãâ
-    public void EnableControl() //¿ø·¡ ¸ğµç ¾Ö´Ï¸ŞÀÌ¼Ç Á¾·áÁöÁ¡¿¡ ÀÖ¾ú´ø ÈçÀû±â°ü
+    // ì—¬ëŸ¬ í´ë¦½ì˜ ëì— ê±¸ë ¤ ìˆì–´ ë‚¨ê²¨ ë‘”ë‹¤. ë™ì‘ ì¢…ë£ŒëŠ” FinishAnimation ì´ ì²˜ë¦¬í•œë‹¤.
+    public void EnableControl()
     {
-
     }
-
-    public void TImeAttack(int time)//NÇÁ·¹ÀÓµ¿¾È ÀÔ·ÂÇÏÁö ¾ÊÀ¸¸é ¹öÆÛ ÃÊ±âÈ­
-    {
-        int i = 3;
-        if(i < time - bufferkeys.TryGetRear().timeData)
-        {
-            ClearBurstInputAndReservation();
-        }
-    }
-
-
-    public void ActionSkill()
-    {
-        List<InputKey> bufferData = bufferkeys.ToList();
-        bool found = false;
-        Debug.Log(playerData);
-        int direction = 0;
-        List<Skill> unlocked = playerManager.GetUnlockedSkills(playerIndex);
-
-        {
-            if (playerManager == null) return;
-            if (playerIndex < 0) return;
-            if (unlocked == null) return;
-        }
-        if ((bufferData[0].keyData & InputState.Burst) != 0)
-        {
-            ClearBurstInputAndReservation();
-            return;
-        }
-
-
-
-        foreach (Skill Skill in unlocked)
-        {
-            if (Skill == null) continue;
-
-            List<InputKey> command = Skill.command;
-            if (command == null || command.Count == 0) continue;
-
-            for (int i = 0; i < Skill.LastAnime.Length; i++)
-            {
-                if ((animator.GetCurrentAnimatorStateInfo(0).IsName(Skill.LastAnime[i])))
-                {
-                    int count = command.Count - 1;
-
-                    for (int j = 0; j <= bufferData.Count - 1; j++)
-                    {
-                        InputState changeState = bufferData[j].keyData;
-
-                        switch (direction)
-                        {
-                            case 0:
-                                if ((bufferData[j].keyData & InputState.Right) != 0)
-                                {
-                                    direction = 1;
-                                    goto case 1;
-                                }
-                                else if ((bufferData[j].keyData & InputState.Left) != 0)
-                                {
-                                    direction = 2;
-                                    goto case 2;
-                                }
-                                break;
-
-                            case 1:
-                                break;
-
-                            case 2:
-                                changeState = changeState & ~(InputState.Right | InputState.Left);
-                                changeState = (bufferData[j].keyData & InputState.Right) != 0 ? changeState | InputState.Left : changeState;
-                                changeState = (bufferData[j].keyData & InputState.Left) != 0 ? changeState | InputState.Right : changeState;
-                                break;
-                        }
-
-                        if (command[count].keyData != 0)
-                        {
-                            if ((command[count].keyData & changeState) == command[count].keyData)
-                                count--;
-                        }
-                        else
-                        {
-                            if (changeState == 0)
-                            {
-                                count--;
-                            }
-                        }
-
-                        if (count < 0)
-                        {
-                            found = true;
-                            break;
-                        }
-                    }
-
-
-                    if (found)
-                    {
-                        // ===== Ult ÅÂ±× ½ºÅ³ÀÌ¸é "°ÔÀÌÁö 100ÀÏ ¶§¸¸" ¹ßµ¿ + ¹ßµ¿ ½Ã 0 ¼Ò¸ğ =====
-                        bool isUltSkill = false;
-                        if (command != null && command.Count > 0)
-                        {
-                            // Ä¿¸Çµå¿¡ Ultimate ÀÔ·ÂÀÌ Æ÷ÇÔµÇ¾î ÀÖÀ¸¸é Ult ½ºÅ³·Î °£ÁÖ
-                            // (InputKey´Â µ¿½ÃÅ¸ ºñÆ®µµ °¡´ÉÇÏ¹Ç·Î &·Î °Ë»ç)
-                            for (int k = 0; k < command.Count; k++)
-                            {
-                                if ((command[k].keyData & InputState.Ultimate) != 0)
-                                {
-                                    isUltSkill = true;
-                                    break;
-                                }
-                            }
-                        }
-
-                        if (isUltSkill)
-                        {
-                            // °ÔÀÌÁö ºÎÁ·ÀÌ¸é ¹ßµ¿/¿¹¾à ¸ğµÎ ±İÁö
-                            if (!playerManager.TryConsumeUltimateAndActivate(playerIndex))
-                            {
-                                return;
-                            }
-                        }
-
-                        // ===== ¹ßµ¿ Ã³¸® =====
-                        if (animator.GetCurrentAnimatorStateInfo(0).tagHash == MoveTagHash)
-                        {
-                            
-                            animator.CrossFade(Skill.skillName, 0.1f);
-                            if(Skill.skillName== "GuardDash")
-                            {
-                                playerManager.SetGuardGage(playerIndex, playerManager.GetGuardGage(playerIndex) -330);
-                            }
-                        }
-                        else
-                        {
-                            if (isNextSkill == null)
-                            {
-                                isNextSkill = Skill;
-                                Debug.Log($"isNextSkill¿¡ {Skill.name}À» ÀúÀåÇß½À´Ï´Ù.");
-                            }
-                        }
-                        return;
-                    }
-                }
-            }
-        }
-    }
-    public void SetInputLock(bool locked)//¼Û¼ºÇö:»óÁ¡¶ô
-    {
-        inputLocked = locked;
-
-        //¶ô °É¸± ¶§ ³²¾ÆÀÖ´Â ¿¹¾à ¹ßµ¿À» ²÷¾î¾ß ÇÔ
-        actionDelay = 0;
-        timingContol = 0;
-        nowState = 0;
-
-        if (bufferkeys != null)
-        {
-            while (!bufferkeys.is_empty())
-            {
-                bufferkeys.DeleteFront();
-            }
-        }
-
-        // actionMap.Disable()Àº º¸Á¶ ¼ö´Ü(ÀÖÀ¸¸é ÁÁ°í, ¾ø¾îµµ À§ °¡µå·Î ¿Ïº® Â÷´Ü)
-        if (actionMap != null)
-        {
-            if (locked) actionMap.Disable();
-            else actionMap.Enable();
-        }
-    }
-
-    // ==============================
-    // Burst ½ÇÆĞ/¼º°ø ½Ã ÀÔ·Â ¹öÆÛ/»óÅÂ Á¤¸®
-    // ==============================
-    private void ClearBurstInputAndReservation()
-    {
-        // ¿¹¾à ¹ßµ¿ Á¦°Å
-        isNextSkill = null;
-
-        // »óÅÂ¿¡¼­ Burst ºñÆ® Á¦°Å
-        nowState &= ~InputState.Burst;
-
-        // ¹öÆÛ ºñ¿ì±â(¹ö½ºÆ® ÀÔ·ÂÀÌ ³²¾Æ¼­ Àç½Ãµµ/¿¹¾àµÇ´Â °É ¹æÁö)
-        actionDelay = 0;
-        timingContol = 0;
-
-        if (bufferkeys != null)
-        {
-            while (!bufferkeys.is_empty())
-                bufferkeys.DeleteFront();
-        }
-    }
-
 }

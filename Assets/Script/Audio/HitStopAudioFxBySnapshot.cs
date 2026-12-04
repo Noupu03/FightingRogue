@@ -2,9 +2,9 @@ using UnityEngine;
 using UnityEngine.Audio;
 
 /// <summary>
-/// Time.timeScaleÀÌ ÀÓ°è°ª ÀÌÇÏÀÌ¸é HitStop ½º³À¼¦À¸·Î ÀüÈ¯,
-/// Á¤»ó(ÀÓ°è°ª ÃÊ°ú)À¸·Î º¹±ÍÇÏ¸é Normal ½º³À¼¦À¸·Î º¹±Í.
-/// (TimeStopManager ±³Ã¼ ¾øÀÌ µ¿ÀÛ)
+/// Time.timeScaleì´ ì„ê³„ê°’ ì´í•˜ì´ë©´ HitStop ìŠ¤ëƒ…ìƒ·ìœ¼ë¡œ ì „í™˜,
+/// ì •ìƒ(ì„ê³„ê°’ ì´ˆê³¼)ìœ¼ë¡œ ë³µê·€í•˜ë©´ Normal ìŠ¤ëƒ…ìƒ·ìœ¼ë¡œ ë³µê·€.
+/// (TimeStopManager êµì²´ ì—†ì´ ë™ì‘)
 /// </summary>
 [DisallowMultipleComponent]
 public class HitStopAudioFxBySnapshot : MonoBehaviour
@@ -14,21 +14,21 @@ public class HitStopAudioFxBySnapshot : MonoBehaviour
     [SerializeField] private AudioMixerSnapshot hitStopSnapshot;
 
     [Header("Transition (seconds)")]
-    [Tooltip("timeScaleÀÌ ¸Å¿ì ³·À» ¶§ Áï½Ã Àû¿ëÇÏ·Á¸é 0 ±ÇÀå.")]
+    [Tooltip("timeScaleì´ ë§¤ìš° ë‚®ì„ ë•Œ ì¦‰ì‹œ ì ìš©í•˜ë ¤ë©´ 0 ê¶Œì¥.")]
     [SerializeField] private float hitStopTransitionTime = 0f;
 
-    [Tooltip("º¹±Í´Â Âª°Ô ÆäÀÌµå ÁÖ°í ½ÍÀ¸¸é 0.02~0.1 Á¤µµ.")]
+    [Tooltip("ë³µê·€ëŠ” ì§§ê²Œ í˜ì´ë“œ ì£¼ê³  ì‹¶ìœ¼ë©´ 0.02~0.1 ì •ë„.")]
     [SerializeField] private float normalTransitionTime = 0.05f;
 
     [Header("Detect by Time.timeScale")]
-    [Tooltip("Time.timeScaleÀÌ ÀÌ °ª ÀÌÇÏÀÌ¸é 'È÷Æ®½ºÅé/½½·Î¸ğ È¿°ú'·Î °£ÁÖ.")]
+    [Tooltip("Time.timeScaleì´ ì´ ê°’ ì´í•˜ì´ë©´ 'íˆíŠ¸ìŠ¤í†±/ìŠ¬ë¡œëª¨ íš¨ê³¼'ë¡œ ê°„ì£¼.")]
     [SerializeField, Range(0f, 5f)] private float timeScaleThreshold = 0.0001f;
 
-    [Tooltip("true¸é Time.timeScaleÀ» °¨½ÃÇØ¼­ ÀÚµ¿ Àû¿ë(ÃßÃµ).")]
+    [Tooltip("trueë©´ Time.timeScaleì„ ê°ì‹œí•´ì„œ ìë™ ì ìš©(ì¶”ì²œ).")]
     [SerializeField] private bool autoDetectByTimeScale = true;
 
     [Header("Optional: Manual Override")]
-    [Tooltip("ÀÚµ¿ °¨Áö¿Í º°°³·Î, ¼öµ¿ Æ®¸®°Å°¡ °É·ÁÀÖ´Â µ¿¾ÈÀº È÷Æ®½ºÅé È¿°ú¸¦ À¯Áö.")]
+    [Tooltip("ìë™ ê°ì§€ì™€ ë³„ê°œë¡œ, ìˆ˜ë™ íŠ¸ë¦¬ê±°ê°€ ê±¸ë ¤ìˆëŠ” ë™ì•ˆì€ íˆíŠ¸ìŠ¤í†± íš¨ê³¼ë¥¼ ìœ ì§€.")]
     [SerializeField] private bool allowManualHold = true;
 
     private bool _applied;
@@ -36,7 +36,7 @@ public class HitStopAudioFxBySnapshot : MonoBehaviour
 
     private void OnEnable()
     {
-        // ½ÃÀÛ »óÅÂ µ¿±âÈ­
+        // ì‹œì‘ ìƒíƒœ ë™ê¸°í™”
         if (autoDetectByTimeScale)
             SyncByTimeScale();
         else
@@ -51,7 +51,7 @@ public class HitStopAudioFxBySnapshot : MonoBehaviour
 
     private void SyncByTimeScale()
     {
-        // "ÇöÀç ½Ã°£ ¼Óµµ"°¡ threshold ÀÌÇÏÀÎÁö·Î ÆÇ´Ü
+        // "í˜„ì¬ ì‹œê°„ ì†ë„"ê°€ threshold ì´í•˜ì¸ì§€ë¡œ íŒë‹¨
         float currentTimeScale = Time.timeScale;
 
         bool isBelowThreshold = currentTimeScale <= timeScaleThreshold;
@@ -82,10 +82,10 @@ public class HitStopAudioFxBySnapshot : MonoBehaviour
     }
 
     // -------------------------
-    // (¼±ÅÃ) ¼öµ¿ Á¦¾î API
+    // (ì„ íƒ) ìˆ˜ë™ ì œì–´ API
     // -------------------------
 
-    /// <summary>È÷Æ®½ºÅé È¿°ú¸¦ °­Á¦·Î À¯Áö ½ÃÀÛ(Ä«¿îÆ® ¹æ½Ä).</summary>
+    /// <summary>íˆíŠ¸ìŠ¤í†± íš¨ê³¼ë¥¼ ê°•ì œë¡œ ìœ ì§€ ì‹œì‘(ì¹´ìš´íŠ¸ ë°©ì‹).</summary>
     public void ManualHoldBegin()
     {
         if (!allowManualHold) return;
@@ -93,7 +93,7 @@ public class HitStopAudioFxBySnapshot : MonoBehaviour
         ApplyHitStopIfNeeded();
     }
 
-    /// <summary>È÷Æ®½ºÅé È¿°ú °­Á¦ À¯Áö Á¾·á.</summary>
+    /// <summary>íˆíŠ¸ìŠ¤í†± íš¨ê³¼ ê°•ì œ ìœ ì§€ ì¢…ë£Œ.</summary>
     public void ManualHoldEnd()
     {
         if (!allowManualHold) return;

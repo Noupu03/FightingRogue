@@ -178,7 +178,7 @@ public class StickmanPBDRig : MonoBehaviour
             _p[_spineTop] = spineTopPos;
             _p[_spineBottom] = spineBottomPos;
 
-            // weak glue (your "¾àÇÑ IK ¿¬°á")
+            // weak glue (your "ì•½í•œ IK ì—°ê²°")
             SoftFollow(_lShoulder, lShoulderPos, shoulderFollow);
             SoftFollow(_rShoulder, rShoulderPos, shoulderFollow);
             SoftFollow(_lHip, lHipPos, hipFollow);

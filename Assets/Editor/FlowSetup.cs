@@ -3,6 +3,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Audio;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 // 타이틀 씬, 메뉴용 에셋, 빌드 씬 목록을 만든다.
@@ -41,6 +42,7 @@ public static class FlowSetup
 
         assets.mixer = AssetDatabase.LoadAssetAtPath<AudioMixer>("Assets/Settings/Sound/MainAudioMixer.mixer");
         assets.font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Font/DOSIyagiBoldface SDF.asset");
+        assets.input = AssetDatabase.LoadAssetAtPath<InputActionAsset>("Assets/MakedAsset/InputData/InputData.inputactions");
         EditorUtility.SetDirty(assets);
         AssetDatabase.SaveAssets();
     }

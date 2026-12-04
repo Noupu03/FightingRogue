@@ -1,63 +1,48 @@
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
+// ìƒì ì´ íŒŒëŠ” ê¸°ìˆ  ëª©ë¡ê³¼ êµ¬ë§¤ ì²˜ë¦¬
 public class SkillManager : MonoBehaviour
 {
-    //ÀúÀå¿ë ¹è¿­
-    [SerializeField] private List<Skill> allSkills;
+    private const int ReduceCost = 3;
 
-    //ÀÓÀÇÀÇ animaton
-    Animation animatiton;
+    [SerializeField] private List<Skill> allSkills;
 
     [Header("Refs")]
     [SerializeField] private PlayerManager playerManager;
 
-    private int perkPrice;
+    public PlayerManager Players => playerManager;
 
-    // UIManager°¡ ÀüÃ¼ ½ºÅ³ µ¥ÀÌÅÍ¸¦ ¹Ş¾Æ°¡¾ß ÇÔ
-    public List<Skill> GetAllSkills()
+    // ì§€ê¸ˆ ê·¸ í”Œë ˆì´ì–´ì—ê²Œ íŒ” ìˆ˜ ìˆëŠ” ìƒí’ˆ ì „ë¶€
+    public List<ShopOffer> GetAvailableOffers(int playerIndex)
     {
-        return allSkills;
-    }
+        var offers = new List<ShopOffer>();
 
-    // ¼Û¼ºÇö Ãß°¡³»¿ë : ShopUIManager°¡ ownerIndexÀÇ "ÀÌ¹Ì º¸À¯ÇÑ ½ºÅ³"À» Á¦¿ÜÇÏ±â À§ÇØ »ç¿ë
-    public List<Skill> GetUnlockedSkills(int playerIndex)
-    {
-        if (playerManager == null) return null;
-        return playerManager.GetUnlockedSkills(playerIndex);
-    }
-
-    // Ä¿¸Çµå ÁÙÀÌ±â ÈÄº¸ Á¶È¸(»óÁ¡ ³ëÃâ¿ë)
-    public List<Skill> GetReducibleSkillsForShop(int playerIndex)
-    {
-        if (playerManager == null) return new List<Skill>();
-        return playerManager.GetReducibleSkillsForShop(playerIndex);
-    }
-
-    // »óÁ¡ ¿ÀÆÛ Àû¿ë(UnlockSkill / ReduceCommand)
-    public bool TryApplyOffer(int playerIndex, ShopOffer offer)
-    {
-        if (offer == null) return false;
-        if (playerManager == null) return false;
-
-        if (offer.type == ShopOffer.OfferType.UnlockSkill)
+        foreach (Skill skill in allSkills)
         {
-            return playerManager.UnlockSkill(playerIndex, offer.skill);
+            if (skill == null || playerManager.OwnsSkill(playerIndex, skill)) continue;
+            // ì—°ê³„ê¸°ëŠ” ì• ê¸°ìˆ ì„ ìµíŒ ë’¤ì— íŒë‹¤.
+            if (skill.requires != null && !playerManager.OwnsSkill(playerIndex, skill.requires)) continue;
+            offers.Add(ShopOffer.Unlock(skill));
         }
 
-        if (offer.type == ShopOffer.OfferType.ReduceCommand)
+        foreach (Skill skill in playerManager.GetReducibleSkillsForShop(playerIndex))
         {
-            return playerManager.ApplyReduceCommand(playerIndex, offer.targetSkill);
+            offers.Add(ShopOffer.Reduce(skill, ReduceCost));
         }
 
-        return false;
+        return offers;
     }
 
-    // Deducts the shop cost from the player after a purchase
-    public bool SpendCost(int playerIndex, int amount)
+    // ì½”ìŠ¤íŠ¸ê°€ ì¶©ë¶„í•˜ê³  ì ìš©ì— ì„±ê³µí•˜ë©´ ì½”ìŠ¤íŠ¸ë¥¼ ì“´ë‹¤.
+    public bool TryBuy(int playerIndex, ShopOffer offer)
     {
-        return playerManager != null && playerManager.TrySpendCost(playerIndex, amount);
-    }
+        if (offer == null || playerManager.GetCost(playerIndex) < offer.cost) return false;
 
+        bool applied = offer.type == ShopOffer.OfferType.UnlockSkill
+            ? playerManager.UnlockSkill(playerIndex, offer.skill)
+            : playerManager.ApplyReduceCommand(playerIndex, offer.skill);
+
+        return applied && playerManager.TrySpendCost(playerIndex, offer.cost);
+    }
 }

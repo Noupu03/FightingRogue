@@ -1,41 +1,69 @@
+using System.Collections.Generic;
 using UnityEngine;
 
+// ê¸°ìˆ  í•˜ë‚˜ì˜ ë°ì´í„°
 [CreateAssetMenu]
 public class Skill : ScriptableObject
 {
-    [SerializeField]
+    [Tooltip("ì• ë‹ˆë©”ì´í„° ìƒíƒœ ì´ë¦„ê³¼ ê°™ì•„ì•¼ í•œë‹¤.")]
     public string skillName;
 
-    [SerializeField]
-    private string[] lastAnime;
+    [Tooltip("ì• ë‹ˆë©”ì´í„°ê°€ ì´ ìƒíƒœ ì¤‘ í•˜ë‚˜ì¼ ë•Œë§Œ ë‚˜ê°„ë‹¤.")]
+    [SerializeField] private string[] lastAnime;
 
-    [SerializeField]
-    public System.Collections.Generic.List<InputKey> command;
+    [Tooltip("ì•ì—ì„œë¶€í„° ì°¨ë¡€ë¡œ ì…ë ¥í•œë‹¤. ë§ˆì§€ë§‰ ë‹¨ê³„ì—ëŠ” ë²„íŠ¼ì´ ìˆì–´ì•¼ í•œë‹¤.")]
+    public List<InputKey> command;
 
-    //À­ Ä¿¸Çµå »óÅÂÀÏ¶§ Å¸ÀÌ¹Ö Á¶°Ç
-    [SerializeField]
+    [Tooltip("ìƒì  ë¯¸ë¦¬ë³´ê¸°ì—ì„œ ì¬ìƒí•˜ëŠ” í´ë¦½")]
     public AnimationClip anim;
 
-    [SerializeField]
-    public int skillCost;//½ºÅ³ ¿ä±¸ ÄÚ½ºÆ®
+    public int skillCost;
 
-    // ===== Command Customize¿ë (·±Å¸ÀÓ¿¡¼­¸¸ »ç¿ë) =====
-    // ÀÌ ½ºÅ³ÀÌ ¾î¶² "¿øº» ½ºÅ³ ¿¡¼Â"¿¡¼­ ÆÄ»ı(Å¬·Ğ)µÇ¾ú´ÂÁö ÃßÀû¿ë.
-    // ¿øº» ¿¡¼ÂÀÌ¸é null, Å¬·ĞÀÌ¸é ¿øº»À» °¡¸®Å´.
-    [SerializeField]
+    [Header("ìƒì Â·ê¸°ìˆ í‘œ í‘œì‹œ")]
+    public string displayName;
+    [TextArea] public string description;
+
+    [Tooltip("ì´ ê¸°ìˆ ì„ ë¨¼ì € ìµí˜€ì•¼ ìƒì ì— ë‚˜ì˜¨ë‹¤.")]
+    public Skill requires;
+
+    [Tooltip("ì»¤ë§¨ë“œë¥¼ ì¤„ì¸ ë³µì œë³¸ì´ ê°€ë¦¬í‚¤ëŠ” ì›ë³¸. ì›ë³¸ ì—ì…‹ì—ì„œëŠ” ë¹„ì›Œ ë‘”ë‹¤.")]
     public Skill baseSkill;
 
-    //¾Ö´Ï¸ŞÀÌ¼Ç°ú ¿¬°áÇÔ
-    private void Action()
+    public string[] LastAnime => lastAnime;
+    public Skill Root => baseSkill != null ? baseSkill : this;
+    public string Label => string.IsNullOrEmpty(displayName) ? skillName : displayName;
+
+    public bool UsesUltimate
     {
-        //½ÇÇà
+        get
+        {
+            if (command == null) return false;
+            foreach (InputKey step in command)
+            {
+                if ((step.keyData & InputState.Ultimate) != 0) return true;
+            }
+            return false;
+        }
     }
 
-    private string SkillName => skillName;
-    public string[] LastAnime => lastAnime;
-    //public string[] Input => lastAnime;
-    //public AnimationClip Anim => anim;
-    //public SkillKey GetKey()
-    //{
-    //    return new SkillKey(lastAnime, lastAnime);
+    public bool CanStartFrom(AnimatorStateInfo state)
+    {
+        if (lastAnime == null) return false;
+        foreach (string name in lastAnime)
+        {
+            if (!string.IsNullOrEmpty(name) && state.IsName(name)) return true;
+        }
+        return false;
+    }
+
+    // ë‘ ê¸°ìˆ ì´ ê°™ì€ ìƒíƒœì—ì„œ ë‚˜ê°ˆ ìˆ˜ ìˆëŠ”ì§€
+    public bool SharesStartState(Skill other)
+    {
+        if (lastAnime == null || other.lastAnime == null) return false;
+        foreach (string name in lastAnime)
+        {
+            if (System.Array.IndexOf(other.lastAnime, name) >= 0) return true;
+        }
+        return false;
+    }
 }

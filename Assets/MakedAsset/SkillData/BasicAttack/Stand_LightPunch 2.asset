@@ -17,6 +17,9 @@ MonoBehaviour:
   - Stand_LightPunch
   command:
   - keyData: 16
-    timeData: 1
   anim: {fileID: 7400000, guid: 7b6ce603d25bb1a4c84e2066a4496aa9, type: 2}
   skillCost: 0
+  displayName: "\uc57d \ud380\uce58 2\ud0c0"
+  description: ""
+  requires: {fileID: 0}
+  baseSkill: {fileID: 0}

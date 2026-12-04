@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -14,6 +15,10 @@ public class MenuPage
     private readonly GameObject root;
 
     public Transform Content => root.transform;
+
+    public Action Opened;             // 화면을 열 때마다 내용을 새로 채운다.
+    public Action CustomNavigation;   // 세로 한 줄이 아닌 화면의 방향키 연결
+    public Selectable DefaultItem;    // 처음 선택할 항목. 없으면 첫 항목
 
     public MenuPage(Transform parent, string name, float spacing = 18f)
     {
@@ -53,12 +58,12 @@ public class MenuPage
     public void Show()
     {
         root.SetActive(true);
-        LinkNavigation();
+        Opened?.Invoke();
 
-        EventSystem events = EventSystem.current;
-        if (events == null || items.Count == 0) return;
-        events.SetSelectedGameObject(null);
-        events.SetSelectedGameObject(items[0].gameObject);
+        if (CustomNavigation != null) CustomNavigation();
+        else LinkNavigation();
+
+        SelectFirst(true);
     }
 
     public void Hide()
@@ -70,12 +75,22 @@ public class MenuPage
     public void KeepSelection()
     {
         EventSystem events = EventSystem.current;
-        if (events == null || events.alreadySelecting || items.Count == 0) return;
+        if (events == null || events.alreadySelecting) return;
 
         GameObject selected = events.currentSelectedGameObject;
         if (selected != null && selected.transform.IsChildOf(Content)) return;
 
-        events.SetSelectedGameObject(items[0].gameObject);
+        SelectFirst(false);
+    }
+
+    private void SelectFirst(bool reset)
+    {
+        EventSystem events = EventSystem.current;
+        Selectable first = DefaultItem != null ? DefaultItem : items.Count > 0 ? items[0] : null;
+        if (events == null || first == null) return;
+
+        if (reset) events.SetSelectedGameObject(null);
+        events.SetSelectedGameObject(first.gameObject);
     }
 
     // 방향키 이동이 이 메뉴 밖(뒤에 가려진 화면)으로 나가지 않게 연결을 직접 지정한다.

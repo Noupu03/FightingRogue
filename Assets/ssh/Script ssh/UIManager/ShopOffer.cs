@@ -1,49 +1,25 @@
-using System;
-using UnityEngine;
-
-[Serializable]
-public class ShopOffer//»óÁ¡¿¡ ¾î¶² À¯ÇüÀÇ »óÇ°À» Á¦°øÇÒ°ÇÁö °áÁ¤.
+// ìƒì  ìƒí’ˆ í•˜ë‚˜
+public class ShopOffer
 {
     public enum OfferType
     {
-        UnlockSkill,
-        ReduceCommand
+        UnlockSkill,  // ìƒˆ ê¸°ìˆ 
+        ReduceCommand // ìµížŒ ê¸°ìˆ ì˜ ì»¤ë§¨ë“œ ë‹¨ì¶•
     }
 
     public OfferType type;
-
-    // °øÅë Ç¥½Ã¿ë
-    public string displayName;
+    public Skill skill; // ë‹¨ì¶• ìƒí’ˆì´ë©´ ì¤„ì¼ ëŒ€ìƒ
     public int cost;
 
-    // UnlockSkillÀÏ ¶§ »ç¿ë
-    public Skill skill;
+    public string Title => type == OfferType.UnlockSkill ? skill.Label : $"{skill.Label} ë‹¨ì¶•";
 
-    // ReduceCommandÀÏ ¶§ »ç¿ë(´ë»ó ½ºÅ³)
-    public Skill targetSkill;
-
-    public static ShopOffer MakeUnlock(Skill s)
+    public static ShopOffer Unlock(Skill skill)
     {
-        return new ShopOffer
-        {
-            type = OfferType.UnlockSkill,
-            skill = s,
-            targetSkill = null,
-            displayName = (s != null) ? s.skillName : "NULL",
-            cost = (s != null) ? s.skillCost : 0
-        };
+        return new ShopOffer { type = OfferType.UnlockSkill, skill = skill, cost = skill.skillCost };
     }
 
-    public static ShopOffer MakeReduce(Skill target, int reduceCost)
+    public static ShopOffer Reduce(Skill skill, int cost)
     {
-        string name = (target != null) ? target.skillName : "NULL";
-        return new ShopOffer
-        {
-            type = OfferType.ReduceCommand,
-            skill = null,
-            targetSkill = target,
-            displayName = $"{name} (Command -2)",
-            cost = reduceCost
-        };
+        return new ShopOffer { type = OfferType.ReduceCommand, skill = skill, cost = cost };
     }
 }

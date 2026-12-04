@@ -17,6 +17,9 @@ MonoBehaviour:
   - Crouch
   command:
   - keyData: 130
-    timeData: 1
   anim: {fileID: 7400000, guid: a8817ab668f245c498a0dd86b00f1788, type: 2}
   skillCost: 0
+  displayName: "\uc549\uc544 \uac15"
+  description: ""
+  requires: {fileID: 0}
+  baseSkill: {fileID: 0}

@@ -15,8 +15,12 @@ MonoBehaviour:
   skillName: Stand_LightPunch
   lastAnime:
   - Idle
+  - Run
   command:
   - keyData: 16
-    timeData: 1
   anim: {fileID: 7400000, guid: 45dc5f24054e7c6419fad7b276e39f9c, type: 2}
   skillCost: 0
+  displayName: "\uc57d \ud380\uce58"
+  description: "\uc57d \u2192 \uc57d \u2192 \uac15 \uc73c\ub85c \uc774\uc5b4\uc9d1\ub2c8\ub2e4."
+  requires: {fileID: 0}
+  baseSkill: {fileID: 0}

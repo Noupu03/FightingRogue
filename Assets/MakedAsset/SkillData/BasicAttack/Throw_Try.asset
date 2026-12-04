@@ -15,8 +15,12 @@ MonoBehaviour:
   skillName: Throw_Try
   lastAnime:
   - Idle
+  - Run
   command:
   - keyData: 144
-    timeData: 1
   anim: {fileID: 7400000, guid: e2b3235a04350e54d8d6d115247e83c5, type: 2}
   skillCost: 0
+  displayName: "\uc7a1\uae30"
+  description: "\uac00\uae4c\uc6b4 \uc0c1\ub300\ub97c \uac00\ub4dc\uc640 \uc0c1\uad00\uc5c6\uc774 \uc7a1\uc2b5\ub2c8\ub2e4. \uc7a1\ud788\uba74 \ubc14\ub85c \uc57d+\uac15\uc73c\ub85c \ud489\ub2c8\ub2e4."
+  requires: {fileID: 0}
+  baseSkill: {fileID: 0}

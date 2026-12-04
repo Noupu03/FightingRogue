@@ -16,7 +16,6 @@ MonoBehaviour:
   lastAnime: []
   command:
   - keyData: 32
-    timeData: 1
   anim: {fileID: 7400000, guid: 4f4e3dadf2a35fd4faad03fce22edd83, type: 2}
   skillCost: 0
   baseSkill: {fileID: 0}

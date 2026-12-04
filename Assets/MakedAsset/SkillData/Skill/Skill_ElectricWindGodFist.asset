@@ -18,8 +18,13 @@ MonoBehaviour:
   - Run
   - Crouch
   command:
-  - keyData: 136
-    timeData: 1
+  - keyData: 8
+  - keyData: 0
+  - keyData: 2
+  - keyData: 138
   anim: {fileID: 7400000, guid: dc2826b919e55fe448798ee62e074520, type: 2}
   skillCost: 3
+  displayName: "\ud48d\uc2e0\uad8c"
+  description: "\uc9e7\uace0 \ube60\ub978 \ud55c \ubc29\uc785\ub2c8\ub2e4."
+  requires: {fileID: 0}
   baseSkill: {fileID: 0}

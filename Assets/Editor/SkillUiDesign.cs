@@ -1,51 +1,13 @@
 using UnityEditor;
-using UnityEngine.UIElements;
 using UnityEditor.UIElements;
-using UnityEngine;
+using UnityEngine.UIElements;
 
+// ê¸°ìˆ ì˜ ì»¤ë§¨ë“œ ëª©ë¡ì—ì„œ í•œ ë‹¨ê³„ê°€ í•œ ì¤„ë¡œ ë³´ì´ê²Œ í•œë‹¤.
 [CustomPropertyDrawer(typeof(InputKey))]
-public class StatusEntryDrawer : PropertyDrawer
+public class InputKeyDrawer : PropertyDrawer
 {
     public override VisualElement CreatePropertyGUI(SerializedProperty property)
     {
-        // 1. ÀüÃ¼ Çà ÄÁÅ×ÀÌ³Ê »ı¼º
-        var container = new VisualElement();
-
-        // --- USS ½ºÅ¸ÀÏÀ» ÄÚµå·Î Á÷Á¢ ¼³Á¤ ---
-        container.style.flexDirection = FlexDirection.Row; // °¡·Î ¹èÄ¡
-        container.style.paddingTop = 2;
-        container.style.paddingBottom = 2;
-        container.style.justifyContent = Justify.SpaceBetween;
-
-        // 2. Enum ÇÊµå »ı¼º (¿ŞÂÊ)
-        var typeField = new PropertyField(property.FindPropertyRelative("keyData"));
-        typeField.style.flexGrow = 1;      // ³Êºñ ºñÀ² 1
-        typeField.style.flexBasis = 0;    // Á¤È®ÇÑ ºñÀ² °è»êÀ» À§ÇØ ±âÁØÁ¡ 0
-        typeField.style.marginRight = 5;  // µÎ ÇÊµå »çÀÌ °£°İ
-
-        // 3. Double ÇÊµå »ı¼º (¿À¸¥ÂÊ)
-        var valueField = new PropertyField(property.FindPropertyRelative("timeData"));
-        valueField.style.flexGrow = 1;      // ³Êºñ ºñÀ² 1 (¶È°°ÀÌ ¹èºĞ)
-        valueField.style.flexBasis = 0;
-
-        // 4. ÇÊµå ³»ºÎÀÇ ¶óº§(Type, Value ±ÛÀÚ) ¼û±â±â
-        // UI ToolkitÀÇ ±âº» ÇÊµå´Â ¶óº§À» Æ÷ÇÔÇÏ¹Ç·Î, °¡·Î ¹èÄ¡¸¦ À§ÇØ ¶óº§À» Á¦°ÅÇÕ´Ï´Ù.
-        typeField.RegisterCallback<GeometryChangedEvent>(evt =>
-        {
-            var label = typeField.Q<Label>();
-            if (label != null) label.style.display = DisplayStyle.None;
-        });
-
-        valueField.RegisterCallback<GeometryChangedEvent>(evt =>
-        {
-            var label = valueField.Q<Label>();
-            if (label != null) label.style.display = DisplayStyle.None;
-        });
-
-        // 5. ÄÁÅ×ÀÌ³Ê¿¡ Ãß°¡
-        container.Add(typeField);
-        container.Add(valueField);
-
-        return container;
+        return new PropertyField(property.FindPropertyRelative("keyData"), "");
     }
 }

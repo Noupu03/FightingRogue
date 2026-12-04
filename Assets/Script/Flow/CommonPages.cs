@@ -8,7 +8,7 @@ using UnityEngine.UI;
 // 타이틀과 일시정지 메뉴가 함께 쓰는 설정 화면과 조작법 화면
 public static class CommonPages
 {
-    public static MenuPage Settings(Transform parent, UnityAction onBack)
+    public static MenuPage Settings(Transform parent, UnityAction onKeys, UnityAction onBack)
     {
         var page = new MenuPage(parent, "Settings");
         page.Text("설정", 72f, Color.white, 120f);
@@ -41,6 +41,7 @@ public static class CommonPages
             Refresh();
         });
 
+        page.Button("키 설정", onKeys);
         page.Button("뒤로", onBack);
         Refresh();
         return page;
@@ -48,21 +49,51 @@ public static class CommonPages
 
     public static MenuPage Controls(Transform parent, UnityAction onBack)
     {
-        var page = new MenuPage(parent, "Controls", 6f);
-        page.Text("조작법", 72f, Color.white, 120f);
+        var page = new MenuPage(parent, "Controls", 4f);
+        page.Text("조작법", 64f, Color.white, 96f);
 
         KeyRow(page, "동작", "PLAYER 1", "PLAYER 2", FlowUI.Subtle);
-        KeyRow(page, "이동 / 앉기", "W A S D", "방향키", Color.white);
-        KeyRow(page, "점프", "K", "숫자패드 2", Color.white);
-        KeyRow(page, "약공격", "J", "숫자패드 1", Color.white);
-        KeyRow(page, "강공격", "U", "숫자패드 4", Color.white);
-        KeyRow(page, "방어", "L", "숫자패드 3", Color.white);
-        KeyRow(page, "궁극기", "I", "숫자패드 5", Color.white);
-        KeyRow(page, "버스트", "O", "숫자패드 6", Color.white);
 
-        page.Text("잡기: 약공격 + 강공격    가드 대시: 좌/우 + 방어    일시정지: ESC", 30f, FlowUI.Subtle, 90f);
+        int rows = KeyBindings.Actions.Length;
+        var cells = new TextMeshProUGUI[rows, 2];
+        for (int i = 0; i < rows; i++)
+        {
+            RectTransform row = Row(page, 40f);
+            Cell(row, KeyBindings.Actions[i].label, 0f, 0.34f, 28f, Color.white);
+            cells[i, 0] = Cell(row, "", 0.34f, 0.67f, 28f, FlowUI.P1);
+            cells[i, 1] = Cell(row, "", 0.67f, 1f, 28f, FlowUI.P2);
+        }
+
+        page.Text("잡기: 약 + 강 (잡히면 바로 약 + 강으로 풀기)    가드 대시: ←/→ + 방어\n" +
+                  "약 펀치 연타: 약 → 약 → 강    파동권: ↓ ↘ → 강    궁극기 난무: 궁극기    일시정지: ESC",
+            26f, FlowUI.Subtle, 110f);
         page.Button("뒤로", onBack);
+
+        page.Opened = () =>
+        {
+            for (int i = 0; i < rows; i++)
+            {
+                for (int side = 0; side < 2; side++)
+                {
+                    cells[i, side].text = KeyBindings.Label(KeyBindings.Maps[side], KeyBindings.Actions[i].action);
+                }
+            }
+        };
         return page;
+    }
+
+    public static RectTransform Row(MenuPage page, float height)
+    {
+        RectTransform row = FlowUI.CreateRect("Row", page.Content);
+        row.sizeDelta = new Vector2(1000f, height);
+        return row;
+    }
+
+    public static TextMeshProUGUI Cell(RectTransform row, string content, float from, float to, float size, Color color)
+    {
+        TextMeshProUGUI text = FlowUI.CreateText(row, content, size, color, Vector2.zero);
+        FlowUI.SetAnchors(text.rectTransform, new Vector2(from, 0f), new Vector2(to, 1f));
+        return text;
     }
 
     private static void Label(Button button, string text)
@@ -88,24 +119,10 @@ public static class CommonPages
 
     private static void KeyRow(MenuPage page, string action, string p1, string p2, Color color)
     {
-        RectTransform row = Row(page, 52f);
-        Cell(row, action, 0f, 0.34f, 32f, color);
-        Cell(row, p1, 0.34f, 0.67f, 32f, FlowUI.P1);
-        Cell(row, p2, 0.67f, 1f, 32f, FlowUI.P2);
-    }
-
-    private static RectTransform Row(MenuPage page, float height)
-    {
-        RectTransform row = FlowUI.CreateRect("Row", page.Content);
-        row.sizeDelta = new Vector2(1000f, height);
-        return row;
-    }
-
-    private static TextMeshProUGUI Cell(RectTransform row, string content, float from, float to, float size, Color color)
-    {
-        TextMeshProUGUI text = FlowUI.CreateText(row, content, size, color, Vector2.zero);
-        FlowUI.SetAnchors(text.rectTransform, new Vector2(from, 0f), new Vector2(to, 1f));
-        return text;
+        RectTransform row = Row(page, 40f);
+        Cell(row, action, 0f, 0.34f, 28f, color);
+        Cell(row, p1, 0.34f, 0.67f, 28f, FlowUI.P1);
+        Cell(row, p2, 0.67f, 1f, 28f, FlowUI.P2);
     }
 
     private static string Percent(int step)

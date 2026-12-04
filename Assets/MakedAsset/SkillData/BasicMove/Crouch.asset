@@ -16,5 +16,4 @@ MonoBehaviour:
   lastAnime: Idle
   command:
   - keyData: 2
-    timeData: 1
   anim: {fileID: 7400000, guid: 417c82d4f16ff874b9df42f2a28e8869, type: 2}

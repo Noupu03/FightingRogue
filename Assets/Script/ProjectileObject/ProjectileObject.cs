@@ -1,54 +1,57 @@
 using System.Collections;
 using UnityEngine;
 
+// ë‚ ì•„ê°€ëŠ” ë°œì‚¬ì²´. ìƒëŒ€ë‚˜ ë²½ì— ë‹¿ê±°ë‚˜ ìˆ˜ëª…ì´ ë‹¤í•˜ë©´ ì‚¬ë¼ì§„ë‹¤.
 public class ProjectileObject : MonoBehaviour
 {
     [SerializeField] private float Velocity;
     public string whomake;
-    public float whendestroy;
+    public float whendestroy; // ìˆ˜ëª…(ì´ˆ)
     public bool right;
-    private void Start()
-    {
 
-    }
-    void Update()
+    private Collider2D body;
+    private float age;
+
+    public float Direction => right ? 1f : -1f;
+
+    private void Awake()
     {
-        if (GetComponent<Collider2D>().isActiveAndEnabled)
-            if (right == true)
-            {
-                transform.Translate(Vector2.right * Velocity * Time.deltaTime);
-            }
-            else
-            {
-                transform.Translate(Vector2.left * Velocity * Time.deltaTime);
-            }
+        body = GetComponent<Collider2D>();
     }
 
-    private void OnTriggerEnter2D(Collider2D collision)
+    private void Update()
     {
-        bool destory = false;
-        //Debug.Log($"Ãæµ¹ÇÑ °´Ã¼ ÀÌ¸§ : {collision.transform.parent.name}, ¹ß»çÃ¼ ¸¸µç °´Ã¼ ÀÌ¸§ : {whomake}"); ;
-        if(collision.transform.parent!=null)
+        age += Time.deltaTime;
+        if (whendestroy > 0f && age >= whendestroy)
         {
-            if (whomake != collision.transform.parent.name)
-            {
-                destory = true;
-            }
+            Destroy(gameObject);
+            return;
         }
 
-        if (destory || collision.name=="Wall")   
+        // íŒì •ì´ ì¼œì§„ ë’¤ë¶€í„° ë‚ ì•„ê°„ë‹¤.
+        if (body.isActiveAndEnabled)
         {
-            GetComponent<Collider2D>().enabled = false;
-            StartCoroutine(Disappear());
+            transform.Translate(Vector2.right * (Direction * Velocity * Time.deltaTime));
         }
-            
     }
 
-    IEnumerator Disappear()
+    private void OnTriggerEnter2D(Collider2D other)
     {
+        Transform parent = other.transform.parent;
+        PlayerManager players = PlayerManager.Current;
+        bool hitOpponent = parent != null && players != null
+            && players.IndexOf(parent.name) >= 0 && parent.name != whomake;
+        bool hitWall = other.gameObject.layer == LayerMask.NameToLayer("Wall");
+        if (!hitOpponent && !hitWall) return;
 
-        yield return 0.5;//³ªÁß¿¡ µ¿ÀûÀ¸·Î º¯°æ
-        //ÆÄÆ¼Å¬ Áö¿ï Å¸ÀÌ¹Ö
+        body.enabled = false;
+        StartCoroutine(Disappear());
+    }
+
+    // ê°™ì€ ì¶©ëŒì„ hitBox ë„ ì²˜ë¦¬í•  ìˆ˜ ìˆê²Œ í•œ í”„ë ˆì„ ë’¤ì— ì—†ì•¤ë‹¤.
+    private IEnumerator Disappear()
+    {
+        yield return null;
         Destroy(gameObject);
     }
 }

@@ -1,22 +1,23 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+
 public class ParticleManager : MonoBehaviour
 {
-    // ====== Enum ±â¹İ VFX ½Ã½ºÅÛ ======
-    // VFXData.key ´Â VfxId enum ÀÌ¸§°ú µ¿ÀÏÇØ¾ß ÇÔ (¿¹: "HitSpark")
-    // ¼ÒÄÏÀº VfxSocket -> StickmanSocketPaths.ToPath ·Î °æ·Î ¸ÅÇÎ
+    // ====== Enum ê¸°ë°˜ VFX ì‹œìŠ¤í…œ ======
+    // VFXData.key ëŠ” VfxId enum ì´ë¦„ê³¼ ë™ì¼í•´ì•¼ í•¨ (ì˜ˆ: "HitSpark")
+    // ì†Œì¼“ì€ VfxSocket -> StickmanSocketPaths.ToPath ë¡œ ê²½ë¡œ ë§¤í•‘
 
-    #region Á¤ÀÇ ¹× ¼±¾ğ
+    #region ì •ì˜ ë° ì„ ì–¸
     [System.Serializable]
     private class VfxDef
     {
         public string key;            // "HitSpark", "Hadouken", "Fire", "Electric"
-        public GameObject prefab;     // ÆÄÆ¼Å¬ ÇÁ¸®ÆÕ
-        public bool isLoop;           // À¯ÁöÇü(loop)ÀÌ¸é true(Stop ÇÊ¿ä °¡´É)
+        public GameObject prefab;     // íŒŒí‹°í´ í”„ë¦¬íŒ¹
+        public bool isLoop;           // ìœ ì§€í˜•(loop)ì´ë©´ true(Stop í•„ìš” ê°€ëŠ¥)
     }
 
-    public enum VfxId//ÀÌÆåÆ®¿¡ ¾µ ID
+    public enum VfxId//ì´í™íŠ¸ì— ì“¸ ID
     {
         None = 0,
         Burst = 1,
@@ -36,7 +37,7 @@ public class ParticleManager : MonoBehaviour
         GuardBreak=15,
     }
 
-    public enum VfxSocket//½ºÆ½¸Ç ÀÚ½Ä ºÎÀ§¿¡ ¾µ ¼ÒÄÏ ID
+    public enum VfxSocket//ìŠ¤í‹±ë§¨ ìì‹ ë¶€ìœ„ì— ì“¸ ì†Œì¼“ ID
     {
         Root = 0,
         Head = 1,
@@ -56,7 +57,7 @@ public class ParticleManager : MonoBehaviour
 
     private static class StickmanSocketPaths
     {
-        public static string ToPath(VfxSocket socket)//°èÃş °æ·Î ÁöÁ¤
+        public static string ToPath(VfxSocket socket)//ê³„ì¸µ ê²½ë¡œ ì§€ì •
         {
             switch (socket)
             {
@@ -74,39 +75,51 @@ public class ParticleManager : MonoBehaviour
     }
 
     [SerializeField]
-    List<VfxDef> VFXData;//¸®½ºÆ®·Î ÆÄÆ¼Å¬µé ´Ù ¹Ş¾ÆµÒ->ÃßÈÄ ¾Ö´Ï¸ŞÀÌ¼Ç Å¬¸³ ³»¿¡¼­ ¹º ÆÄÆ¼Å¬À» °¡Á®¿ÃÁö °áÁ¤
+    List<VfxDef> VFXData;//ë¦¬ìŠ¤íŠ¸ë¡œ íŒŒí‹°í´ë“¤ ë‹¤ ë°›ì•„ë‘ ->ì¶”í›„ ì• ë‹ˆë©”ì´ì…˜ í´ë¦½ ë‚´ì—ì„œ ë­” íŒŒí‹°í´ì„ ê°€ì ¸ì˜¬ì§€ ê²°ì •
 
     [SerializeField]
-    List<Transform> PlayerPosition;//ÇÃ·¹ÀÌ¾î ÁÂÇ¥
+    List<Transform> PlayerPosition;//í”Œë ˆì´ì–´ ì¢Œí‘œ
 
-	// ÁßÃ¸ Çã¿ë: °°Àº Å°·Î ¿©·¯ °³°¡ »ı±æ ¼ö ÀÖÀ¸¹Ç·Î List·Î °ü¸®
+	// ì¤‘ì²© í—ˆìš©: ê°™ì€ í‚¤ë¡œ ì—¬ëŸ¬ ê°œê°€ ìƒê¸¸ ìˆ˜ ìˆìœ¼ë¯€ë¡œ Listë¡œ ê´€ë¦¬
 	private readonly Dictionary<VfxKey, List<ParticleAutoDestroy>> spawned = new Dictionary<VfxKey, List<ParticleAutoDestroy>>();
     #endregion
 
-    // who(¹®ÀÚ¿­)·Î ·çÆ®¸¦ ºü¸£°Ô Ã£±â À§ÇÑ Ä³½Ã
+    public static ParticleManager Current { get; private set; }
+
+    // who(ë¬¸ìì—´)ë¡œ ë£¨íŠ¸ë¥¼ ë¹ ë¥´ê²Œ ì°¾ê¸° ìœ„í•œ ìºì‹œ
     private readonly Dictionary<string, Transform> whoToRoot = new Dictionary<string, Transform>();
 
 
-    #region À¯´ÏÆ¼ ¶óÀÌÇÁ»çÀÌÅ¬
+    #region ìœ ë‹ˆí‹° ë¼ì´í”„ì‚¬ì´í´
+    private void Awake()
+    {
+        Current = this;
+    }
+
+    private void OnDestroy()
+    {
+        if (Current == this) Current = null;
+    }
+
     private void Start()
     {
-        // ¸®½ºÆ® ¹æ¾î
+        // ë¦¬ìŠ¤íŠ¸ ë°©ì–´
         if (PlayerPosition == null) PlayerPosition = new List<Transform>();
         PlayerPosition.Clear();
 
-        // ½ºÆ½¸Ç ÁÂÇ¥ °¡Á®¿À´Â°Å.
+        // ìŠ¤í‹±ë§¨ ì¢Œí‘œ ê°€ì ¸ì˜¤ëŠ”ê±°.
         StickmanPBDRig[] rigs = FindObjectsByType<StickmanPBDRig>(FindObjectsSortMode.None);
         for (int i = 0; i < rigs.Length; i++)
-            PlayerPosition.Add(rigs[i].transform);//À§Ä¡
+            PlayerPosition.Add(rigs[i].transform);//ìœ„ì¹˜
     }
 	#endregion
 
-	#region ¿ÜºÎ
+	#region ì™¸ë¶€
 	// ======================
-	// Public API (Enum)¿ÜºÎ¿¡¼­ »ç¿ëÇÏ´Â ¿ÜºÎ api
+	// Public API (Enum)ì™¸ë¶€ì—ì„œ ì‚¬ìš©í•˜ëŠ” ì™¸ë¶€ api
 	// ======================
 
-	// ¼ÒÄÏ¿¡ ºÎÂø(»óÅÂ/¹öÇÁ/¼ÕºÒ²É/Àü±â µî)
+	// ì†Œì¼“ì— ë¶€ì°©(ìƒíƒœ/ë²„í”„/ì†ë¶ˆê½ƒ/ì „ê¸° ë“±)
 	public void PlayOnSocket(string who, VfxId vfxId, VfxSocket socket, Vector3 localPos, Quaternion localRot)
     {
         string vfxKey = vfxId.ToString();
@@ -114,7 +127,7 @@ public class ParticleManager : MonoBehaviour
         PlayOnSocket_Internal(who, vfxKey, path, localPos, localRot);
     }
 
-    // ¼ÒÄÏ VFX ²ô±â(policy)
+    // ì†Œì¼“ VFX ë„ê¸°(policy)
     public void StopOnSocket(string who, VfxId vfxId, VfxSocket socket, VfxStopPolicy policy)
     {
         string vfxKey = vfxId.ToString();
@@ -126,7 +139,7 @@ public class ParticleManager : MonoBehaviour
             StopLast_Internal(who, vfxKey, path);
     }
 
-    // Åõ»çÃ¼¸¦ ¼ÒÄÏ À§Ä¡¿¡¼­ ¿ùµå ½ºÆù
+    // íˆ¬ì‚¬ì²´ë¥¼ ì†Œì¼“ ìœ„ì¹˜ì—ì„œ ì›”ë“œ ìŠ¤í°
     public void SpawnProjectileFromSocket(string who, VfxId vfxId, Transform root, VfxSocket socket)
     {
         if (root == null) return;
@@ -140,14 +153,14 @@ public class ParticleManager : MonoBehaviour
         PlayAtWorld_Internal(who, vfxKey, t.position, t.rotation, false, "");
     }
 
-    // ¿ùµå ÁÂÇ¥ ½ºÆù(Ãæµ¹ À§Ä¡, Åõ»çÃ¼ À§Ä¡ µî)
-    private void PlayAtWorld(string who, VfxId vfxId, Vector3 worldPos, Quaternion worldRot)
+    // ì›”ë“œ ì¢Œí‘œ ìŠ¤í°(ì¶©ëŒ ìœ„ì¹˜, íˆ¬ì‚¬ì²´ ìœ„ì¹˜ ë“±)
+    public void PlayAtWorld(string who, VfxId vfxId, Vector3 worldPos, Quaternion worldRot)
     {
         string vfxKey = vfxId.ToString();
         PlayAtWorld_Internal(who, vfxKey, worldPos, worldRot, false, "");
     }
 
-    // Äİ¶óÀÌ´õ Ãæµ¹ À§Ä¡ VFX
+    // ì½œë¼ì´ë” ì¶©ëŒ ìœ„ì¹˜ VFX
     public void PlayAtCollision(string attackerWho, VfxId vfxId, Collider2D hit, Collider2D hurt, float z = 0f)
     {
         if (hit == null || hurt == null) return;
@@ -158,7 +171,7 @@ public class ParticleManager : MonoBehaviour
         PlayAtWorld(attackerWho, vfxId, pos, Quaternion.identity);
     }
 
-    // ÇÃ·¹ÀÌ¾î ÀüÃ¼ vfx Á¾·á(¶ó¿îµå ¸®¼Â µî¿¡ »ç¿ë)
+    // í”Œë ˆì´ì–´ ì „ì²´ vfx ì¢…ë£Œ(ë¼ìš´ë“œ ë¦¬ì…‹ ë“±ì— ì‚¬ìš©)
     public void StopAllForPlayer(string who)
     {
         List<VfxKey> keys = spawned.Keys.ToList();
@@ -181,7 +194,7 @@ public class ParticleManager : MonoBehaviour
     // Public API (Register)
     // ======================
 
-    // »óÁ¡ ¹Ì¸®º¸±â ½ºÆ½¸Ç °°Àº "¾À¿¡ µû·Î ÀÖ´Â ´ë»ó"µµ who·Î Ã£°Ô µî·Ï
+    // ìƒì  ë¯¸ë¦¬ë³´ê¸° ìŠ¤í‹±ë§¨ ê°™ì€ "ì”¬ì— ë”°ë¡œ ìˆëŠ” ëŒ€ìƒ"ë„ whoë¡œ ì°¾ê²Œ ë“±ë¡
     public void RegisterWhoRoot(string who, Transform root)
     {
         if (string.IsNullOrEmpty(who)) return;
@@ -190,7 +203,7 @@ public class ParticleManager : MonoBehaviour
         whoToRoot[who] = root;
     }
 
-    // ÇÊ¿äÇÏ¸é µî·Ï ÇØÁ¦µµ Á¦°ø
+    // í•„ìš”í•˜ë©´ ë“±ë¡ í•´ì œë„ ì œê³µ
     public void UnregisterWhoRoot(string who, Transform root = null)
     {
         if (string.IsNullOrEmpty(who)) return;
@@ -211,7 +224,7 @@ public class ParticleManager : MonoBehaviour
 
     public void ClearAllVFX(string who)
     {
-        // Æ¯Á¤ ÇÃ·¹ÀÌ¾îÀÇ ¸ğµç VFX °­Á¦ Á¾·á
+        // íŠ¹ì • í”Œë ˆì´ì–´ì˜ ëª¨ë“  VFX ê°•ì œ ì¢…ë£Œ
         List<VfxKey> removeKeys = new List<VfxKey>();
 
         foreach (var pair in spawned)
@@ -231,76 +244,76 @@ public class ParticleManager : MonoBehaviour
             }
         }
 
-        // µñ¼Å³Ê¸® Á¤¸®
+        // ë”•ì…”ë„ˆë¦¬ ì •ë¦¬
         for (int i = 0; i < removeKeys.Count; i++)
             spawned.Remove(removeKeys[i]);
     }
 
     #endregion
 
-    #region ³»ºÎ
+    #region ë‚´ë¶€
     // Internal (String)
-    // ÀÌ ¿µ¿ªÀº "¿ÜºÎ(API)"°¡ ¾Æ´Ñ ³»ºÎ ±¸ÇöºÎ
-    // enum ¡æ string º¯È¯µÈ µÚ ½ÇÁ¦·Î VFX¸¦ »ı¼º/Á¦°ÅÇÏ´Â ÇÙ½É ·ÎÁ÷µé
+    // ì´ ì˜ì—­ì€ "ì™¸ë¶€(API)"ê°€ ì•„ë‹Œ ë‚´ë¶€ êµ¬í˜„ë¶€
+    // enum â†’ string ë³€í™˜ëœ ë’¤ ì‹¤ì œë¡œ VFXë¥¼ ìƒì„±/ì œê±°í•˜ëŠ” í•µì‹¬ ë¡œì§ë“¤
 
 
-    /// ¿ùµå ÁÂÇ¥¿¡ VFX¸¦ »ı¼ºÇÑ´Ù.
-    /// (Ãæµ¹ À§Ä¡, Åõ»çÃ¼ À§Ä¡ µî "º»¿¡ ºÙÁö ¾Ê´Â" VFX¿ë)
+    /// ì›”ë“œ ì¢Œí‘œì— VFXë¥¼ ìƒì„±í•œë‹¤.
+    /// (ì¶©ëŒ ìœ„ì¹˜, íˆ¬ì‚¬ì²´ ìœ„ì¹˜ ë“± "ë³¸ì— ë¶™ì§€ ì•ŠëŠ”" VFXìš©)
 
-    private void PlayAtWorld_Internal(//¿ùµå¿¡¼­ ½ÇÇàÇÏ´Â ³»ºÎ º¯¼öµé
-        string who,                 // ´©°¡ »ı¼ºÇß´ÂÁö(P1, P2 µî)
-        string vfxKey,              // VFX ÀÌ¸§(key) - VFXData¿¡¼­ Ã£À½
-        Vector3 worldPos,            // ¿ùµå ÁÂÇ¥
-        Quaternion worldRot,         // ¿ùµå È¸Àü
-        bool useKeyTracking,         // ÀÌÈÄ StopÀ» À§ÇØ ÃßÀûÇÒÁö ¿©ºÎ
-        string trackKey              // ÃßÀû¿ë ¼­ºê Å°(º¸Åë ¼ÒÄÏ ÀÌ¸§)
+    private void PlayAtWorld_Internal(//ì›”ë“œì—ì„œ ì‹¤í–‰í•˜ëŠ” ë‚´ë¶€ ë³€ìˆ˜ë“¤
+        string who,                 // ëˆ„ê°€ ìƒì„±í–ˆëŠ”ì§€(P1, P2 ë“±)
+        string vfxKey,              // VFX ì´ë¦„(key) - VFXDataì—ì„œ ì°¾ìŒ
+        Vector3 worldPos,            // ì›”ë“œ ì¢Œí‘œ
+        Quaternion worldRot,         // ì›”ë“œ íšŒì „
+        bool useKeyTracking,         // ì´í›„ Stopì„ ìœ„í•´ ì¶”ì í• ì§€ ì—¬ë¶€
+        string trackKey              // ì¶”ì ìš© ì„œë¸Œ í‚¤(ë³´í†µ ì†Œì¼“ ì´ë¦„)
     )
     {
-        // VFXData¿¡¼­ ÇØ´ç key¿¡ ¸Â´Â ÇÁ¸®ÆÕ Ã£±â
+        // VFXDataì—ì„œ í•´ë‹¹ keyì— ë§ëŠ” í”„ë¦¬íŒ¹ ì°¾ê¸°
         GameObject prefab = FindPrefab(vfxKey);
-        if (prefab == null) return; // ¾øÀ¸¸é ¾Æ¹«°Íµµ ¾È ÇÔ
+        if (prefab == null) return; // ì—†ìœ¼ë©´ ì•„ë¬´ê²ƒë„ ì•ˆ í•¨
 
         GameObject go = Instantiate(prefab, worldPos, worldRot);
 
-        // ===== ¹æÇâ Àû¿ë(ÇÃ·¹ÀÌ¾î ÇÃ¸³ ¿¬µ¿) =====
+        // ===== ë°©í–¥ ì ìš©(í”Œë ˆì´ì–´ í”Œë¦½ ì—°ë™) =====
         ApplyFacingToVfxInstance(who, go);
 
-        // ÆÄÆ¼Å¬ÀÌ ½º½º·Î "´Ù ²¨Áö¸é Destroy"ÇÏµµ·Ï ½ºÅ©¸³Æ® º¸Àå
+        // íŒŒí‹°í´ì´ ìŠ¤ìŠ¤ë¡œ "ë‹¤ êº¼ì§€ë©´ Destroy"í•˜ë„ë¡ ìŠ¤í¬ë¦½íŠ¸ ë³´ì¥
         ParticleAutoDestroy auto = EnsureAutoDestroy(go);
 
 
-        // ÀÌ VFX¸¦ ³ªÁß¿¡ Stop ÇØ¾ß ÇÏ´Â °æ¿ì¸¸ ÃßÀû
-        // (È÷Æ® ½ºÆÄÅ© °°Àº 1È¸¼ºÀº ±»ÀÌ ÃßÀû ¾È ÇÔ)
+        // ì´ VFXë¥¼ ë‚˜ì¤‘ì— Stop í•´ì•¼ í•˜ëŠ” ê²½ìš°ë§Œ ì¶”ì 
+        // (íˆíŠ¸ ìŠ¤íŒŒí¬ ê°™ì€ 1íšŒì„±ì€ êµ³ì´ ì¶”ì  ì•ˆ í•¨)
         if (useKeyTracking)
         {
-            // "´©°¡ / ¾î¶² VFX / ¾î´À ½½·Ô" ±âÁØÀ¸·Î Å° »ı¼º
+            // "ëˆ„ê°€ / ì–´ë–¤ VFX / ì–´ëŠ ìŠ¬ë¡¯" ê¸°ì¤€ìœ¼ë¡œ í‚¤ ìƒì„±
             VfxKey key = new VfxKey(who, vfxKey, trackKey ?? "");
 
-            // spawned µñ¼Å³Ê¸®¿¡ µî·Ï
+            // spawned ë”•ì…”ë„ˆë¦¬ì— ë“±ë¡
             AddToSpawned(key, auto);
         }
     }
 
-    /// Æ¯Á¤ ÇÃ·¹ÀÌ¾îÀÇ Æ¯Á¤ ¼ÒÄÏ(º»)¿¡ VFX¸¦ ºÙ¿©¼­ »ı¼ºÇÑ´Ù.
-    /// (Fire, Electric, Grab, ¼Õ/¹ß Æ®·¹ÀÏ µî)
+    /// íŠ¹ì • í”Œë ˆì´ì–´ì˜ íŠ¹ì • ì†Œì¼“(ë³¸)ì— VFXë¥¼ ë¶™ì—¬ì„œ ìƒì„±í•œë‹¤.
+    /// (Fire, Electric, Grab, ì†/ë°œ íŠ¸ë ˆì¼ ë“±)
     private void PlayOnSocket_Internal(
-    string who,                 // ÇÃ·¹ÀÌ¾î ÀÌ¸§(P1, P2)
-    string vfxKey,              // VFX ÀÌ¸§
-    string socketPath,           // "Target/LeftFootTarget" °°Àº °æ·Î
-    Vector3 localPos,            // ¼ÒÄÏ ±âÁØ ·ÎÄÃ À§Ä¡
-    Quaternion localRot          // ¼ÒÄÏ ±âÁØ ·ÎÄÃ È¸Àü
+    string who,                 // í”Œë ˆì´ì–´ ì´ë¦„(P1, P2)
+    string vfxKey,              // VFX ì´ë¦„
+    string socketPath,           // "Target/LeftFootTarget" ê°™ì€ ê²½ë¡œ
+    Vector3 localPos,            // ì†Œì¼“ ê¸°ì¤€ ë¡œì»¬ ìœ„ì¹˜
+    Quaternion localRot          // ì†Œì¼“ ê¸°ì¤€ ë¡œì»¬ íšŒì „
 )
     {
-        // ÇÁ¸®ÆÕ Ã£±â
+        // í”„ë¦¬íŒ¹ ì°¾ê¸°
         GameObject prefab = FindPrefab(vfxKey);
         if (prefab == null) return;
 
-        // ÇÃ·¹ÀÌ¾î ·çÆ® Transform Ã£±â
+        // í”Œë ˆì´ì–´ ë£¨íŠ¸ Transform ì°¾ê¸°
         Transform root = FindPlayerRoot(who);
         if (root == null) return;
 
-        // ¼ÒÄÏ °æ·Î°¡ ºñ¾îÀÖÀ¸¸é ·çÆ®¿¡ ºÙÀÌ°í,
-        // ¾Æ´Ï¸é ·çÆ® ±âÁØÀ¸·Î Find
+        // ì†Œì¼“ ê²½ë¡œê°€ ë¹„ì–´ìˆìœ¼ë©´ ë£¨íŠ¸ì— ë¶™ì´ê³ ,
+        // ì•„ë‹ˆë©´ ë£¨íŠ¸ ê¸°ì¤€ìœ¼ë¡œ Find
         Transform socket = string.IsNullOrEmpty(socketPath)
             ? root
             : root.Find(socketPath);
@@ -309,70 +322,70 @@ public class ParticleManager : MonoBehaviour
 
         GameObject child = Instantiate(prefab, socket);
 
-        // ¼ÒÄÏ ±âÁØ À§Ä¡/È¸Àü Àû¿ë
+        // ì†Œì¼“ ê¸°ì¤€ ìœ„ì¹˜/íšŒì „ ì ìš©
         child.transform.localPosition = localPos;
         child.transform.localRotation = localRot;
 
-        // ===== ¹æÇâ Àû¿ë(ÇÃ·¹ÀÌ¾î ÇÃ¸³ ¿¬µ¿) =====
-        // ¼ÒÄÏ ¹Ø¿¡ ºÙ´Â VFXµµ µ¿ÀÏÇÏ°Ô Ã³¸®
+        // ===== ë°©í–¥ ì ìš©(í”Œë ˆì´ì–´ í”Œë¦½ ì—°ë™) =====
+        // ì†Œì¼“ ë°‘ì— ë¶™ëŠ” VFXë„ ë™ì¼í•˜ê²Œ ì²˜ë¦¬
         ApplyFacingToVfxInstance(who, child);
 
-        // ÀÚµ¿ Á¾·á ½ºÅ©¸³Æ® º¸Àå
+        // ìë™ ì¢…ë£Œ ìŠ¤í¬ë¦½íŠ¸ ë³´ì¥
         ParticleAutoDestroy auto = EnsureAutoDestroy(child);
 
 
-        // ÀÌ VFX´Â "»óÅÂÇü"ÀÏ °¡´É¼ºÀÌ ³ôÀ¸¹Ç·Î ¹«Á¶°Ç ÃßÀû
+        // ì´ VFXëŠ” "ìƒíƒœí˜•"ì¼ ê°€ëŠ¥ì„±ì´ ë†’ìœ¼ë¯€ë¡œ ë¬´ì¡°ê±´ ì¶”ì 
         VfxKey key = new VfxKey(who, vfxKey, socketPath ?? "");
         AddToSpawned(key, auto);
     }
 
-    /// °°Àº Å°(who + vfx + slot)·Î »ı¼ºµÈ °Í Áß
-    /// "°¡Àå ÃÖ±Ù¿¡ »ı¼ºµÈ VFX ÇÏ³ª¸¸" Á¾·áÇÑ´Ù.
-    /// (ÁßÃ¸ È÷Æ®½ºÆÄÅ©, Æ®·¹ÀÏ ÀÏºÎ Á¾·á µî)
+    /// ê°™ì€ í‚¤(who + vfx + slot)ë¡œ ìƒì„±ëœ ê²ƒ ì¤‘
+    /// "ê°€ì¥ ìµœê·¼ì— ìƒì„±ëœ VFX í•˜ë‚˜ë§Œ" ì¢…ë£Œí•œë‹¤.
+    /// (ì¤‘ì²© íˆíŠ¸ìŠ¤íŒŒí¬, íŠ¸ë ˆì¼ ì¼ë¶€ ì¢…ë£Œ ë“±)
     private void StopLast_Internal(
         string who,
         string vfxKey,
         string socketOrTrackKey
     )
     {
-        // Å° »ı¼º
+        // í‚¤ ìƒì„±
         VfxKey key = new VfxKey(who, vfxKey, socketOrTrackKey ?? "");
 
-        // ÇØ´ç Å°·Î »ı¼ºµÈ ¸®½ºÆ®°¡ ¾øÀ¸¸é Á¾·á
+        // í•´ë‹¹ í‚¤ë¡œ ìƒì„±ëœ ë¦¬ìŠ¤íŠ¸ê°€ ì—†ìœ¼ë©´ ì¢…ë£Œ
         if (!spawned.TryGetValue(key, out List<ParticleAutoDestroy> list)
             || list == null
             || list.Count == 0)
             return;
 
-        // ÀÌ¹Ì DestroyµÈ(nullÃ³·³ º¸ÀÌ´Â) Ç×¸ñ Á¤¸®
+        // ì´ë¯¸ Destroyëœ(nullì²˜ëŸ¼ ë³´ì´ëŠ”) í•­ëª© ì •ë¦¬
         CleanupNull(list);
 
-        // Á¤¸® ÈÄ ºñ¾î ÀÖÀ¸¸é µñ¼Å³Ê¸®¿¡¼­µµ Á¦°Å
+        // ì •ë¦¬ í›„ ë¹„ì–´ ìˆìœ¼ë©´ ë”•ì…”ë„ˆë¦¬ì—ì„œë„ ì œê±°
         if (list.Count == 0)
         {
             spawned.Remove(key);
             return;
         }
 
-        // °¡Àå ¸¶Áö¸·¿¡ »ı¼ºµÈ VFX ¼±ÅÃ
+        // ê°€ì¥ ë§ˆì§€ë§‰ì— ìƒì„±ëœ VFX ì„ íƒ
         int lastIndex = list.Count - 1;
         ParticleAutoDestroy auto = list[lastIndex];
 
-        // ¸®½ºÆ®¿¡¼­ Á¦°Å
+        // ë¦¬ìŠ¤íŠ¸ì—ì„œ ì œê±°
         list.RemoveAt(lastIndex);
 
-        // ½ÇÁ¦ ÆÄÆ¼Å¬ Á¾·á ¿äÃ»
+        // ì‹¤ì œ íŒŒí‹°í´ ì¢…ë£Œ ìš”ì²­
         if (auto != null)
             auto.RequestStop();
 
-        // ´õ ÀÌ»ó ³²Àº °Ô ¾øÀ¸¸é Å° Á¦°Å
+        // ë” ì´ìƒ ë‚¨ì€ ê²Œ ì—†ìœ¼ë©´ í‚¤ ì œê±°
         if (list.Count == 0)
             spawned.Remove(key);
     }
 
-    /// °°Àº Å°(who + vfx + slot)·Î »ı¼ºµÈ VFX¸¦
-    /// "ÀüºÎ Á¾·á"ÇÑ´Ù.
-    /// (Fire, Electric °°Àº »óÅÂÇü VFX Á¾·á¿ë)
+    /// ê°™ì€ í‚¤(who + vfx + slot)ë¡œ ìƒì„±ëœ VFXë¥¼
+    /// "ì „ë¶€ ì¢…ë£Œ"í•œë‹¤.
+    /// (Fire, Electric ê°™ì€ ìƒíƒœí˜• VFX ì¢…ë£Œìš©)
     private void StopAll_Internal(
         string who,
         string vfxKey,
@@ -381,26 +394,26 @@ public class ParticleManager : MonoBehaviour
     {
         VfxKey key = new VfxKey(who, vfxKey, socketOrTrackKey ?? "");
 
-        // ÇØ´ç Å°°¡ ¾øÀ¸¸é ¾Æ¹«°Íµµ ¾È ÇÔ
+        // í•´ë‹¹ í‚¤ê°€ ì—†ìœ¼ë©´ ì•„ë¬´ê²ƒë„ ì•ˆ í•¨
         if (!spawned.TryGetValue(key, out List<ParticleAutoDestroy> list)
             || list == null)
             return;
 
-        // null Á¤¸®
+        // null ì •ë¦¬
         CleanupNull(list);
 
-        // ³²¾ÆÀÖ´Â ¸ğµç VFX¿¡ Á¾·á ¿äÃ»
+        // ë‚¨ì•„ìˆëŠ” ëª¨ë“  VFXì— ì¢…ë£Œ ìš”ì²­
         for (int i = 0; i < list.Count; i++)
         {
             if (list[i] != null)
                 list[i].RequestStop();
         }
 
-        // µñ¼Å³Ê¸®¿¡¼­ Å° Á¦°Å
+        // ë”•ì…”ë„ˆë¦¬ì—ì„œ í‚¤ ì œê±°
         spawned.Remove(key);
     }
-    // ===== ¹æÇâ Ã³¸®(ÇÃ·¹ÀÌ¾î ÇÃ¸³ ¿¬µ¿) =====
-    // ÇÃ·¹ÀÌ¾î ·çÆ®(localScale.x) ºÎÈ£¸¦ º¸°í ÁÂ/¿ì ÆÇÁ¤
+    // ===== ë°©í–¥ ì²˜ë¦¬(í”Œë ˆì´ì–´ í”Œë¦½ ì—°ë™) =====
+    // í”Œë ˆì´ì–´ ë£¨íŠ¸(localScale.x) ë¶€í˜¸ë¥¼ ë³´ê³  ì¢Œ/ìš° íŒì •
     private bool IsFacingLeft(string who)
     {
         Transform root = FindPlayerRoot(who);
@@ -409,45 +422,49 @@ public class ParticleManager : MonoBehaviour
         return root.localScale.x < 0f;
     }
 
-    // ¿ùµå/·ÎÄÃ ½ºÆùµÈ VFX ÀÎ½ºÅÏ½º¿¡ "¹æÇâ"À» Àû¿ë
-    // 1) È¸Àü(Y 180) : emitter ¹æÇâ±îÁö µÚÁı±â ¸ñÀû
-    // 2) ParticleSystemRenderer.flip : simulation space ¼¯¿© ÀÖ¾îµµ ·»´õ¸¸ ¾ÈÀüÇÏ°Ô ¹Ì·¯¸µ
+    // ì›”ë“œ/ë¡œì»¬ ìŠ¤í°ëœ VFX ì¸ìŠ¤í„´ìŠ¤ì— "ë°©í–¥"ì„ ì ìš©
+    // 1) íšŒì „(Y 180) : emitter ë°©í–¥ê¹Œì§€ ë’¤ì§‘ê¸° ëª©ì 
+    // 2) ParticleSystemRenderer.flip : simulation space ì„ì—¬ ìˆì–´ë„ ë Œë”ë§Œ ì•ˆì „í•˜ê²Œ ë¯¸ëŸ¬ë§
     private void ApplyFacingToVfxInstance(string who, GameObject go)
     {
         if (go == null) return;
 
         bool facingLeft = IsFacingLeft(who);
 
-        // (A) ·»´õ¸µ µÚÁı±â: ½Ã¹Ä·¹ÀÌ¼Ç°ú ¹«°ü, °¡Àå ¾ÈÀü
+        // (A) ë Œë”ë§ ë’¤ì§‘ê¸°: ì‹œë®¬ë ˆì´ì…˜ê³¼ ë¬´ê´€, ê°€ì¥ ì•ˆì „
         ParticleSystemRenderer[] renderers = go.GetComponentsInChildren<ParticleSystemRenderer>(true);
         for (int i = 0; i < renderers.Length; i++)
         {
             if (renderers[i] == null) continue;
 
-            // flip: (1,0,0) ÀÌ¸é X ¹Ì·¯¸µ
+            // flip: (1,0,0) ì´ë©´ X ë¯¸ëŸ¬ë§
             renderers[i].flip = facingLeft ? new Vector3(1f, 0f, 0f) : Vector3.zero;
         }
 
-        // (B) Æ®·£½ºÆû È¸Àü: ¹æÇâ¼º(¹ß»ç/ºĞ»ç)À» ¹Ù²ã¾ß ÇÏ´Â VFX¿ë
-        // ÁÖÀÇ: ÀÌ¹Ì ¿øÇÏ´Â worldRot/localRotÀÌ µé¾î¿Â »óÅÂ¶ó¸é "Ãß°¡·Î" Y¸¸ µÚÁı´Â´Ù.
+        // (B) íŠ¸ëœìŠ¤í¼ íšŒì „: ë°©í–¥ì„±(ë°œì‚¬/ë¶„ì‚¬)ì„ ë°”ê¿”ì•¼ í•˜ëŠ” VFXìš©
+        // ì£¼ì˜: ì´ë¯¸ ì›í•˜ëŠ” worldRot/localRotì´ ë“¤ì–´ì˜¨ ìƒíƒœë¼ë©´ "ì¶”ê°€ë¡œ" Yë§Œ ë’¤ì§‘ëŠ”ë‹¤.
         if (facingLeft)
         {
-            Vector3 flipVector = new Vector3(-1, 1, 1);
-            go.transform.localScale = flipVector;
-
+            MirrorX(go.transform);
             for (int i = 0; i < go.transform.childCount; i++)
-            {
-                go.transform.transform.transform.transform.transform.transform.GetChild(i).localScale = flipVector;
-            }
+                MirrorX(go.transform.GetChild(i));
         }
+    }
+
+    // í”„ë¦¬íŒ¹ì— ì •í•´ ë‘” í¬ê¸°ëŠ” ìœ ì§€í•˜ê³  X ë°©í–¥ë§Œ ì™¼ìª½ìœ¼ë¡œ ëŒë¦°ë‹¤.
+    private static void MirrorX(Transform target)
+    {
+        Vector3 scale = target.localScale;
+        scale.x = -Mathf.Abs(scale.x);
+        target.localScale = scale;
     }
 
     #endregion
 
-    #region ±âÅ¸ ±â´É
+    #region ê¸°íƒ€ ê¸°ëŠ¥
     // Helpers
 
-    /// VFXData ¸®½ºÆ®¿¡¼­ key¿¡ ¸Â´Â ÇÁ¸®ÆÕÀ» Ã£´Â´Ù.
+    /// VFXData ë¦¬ìŠ¤íŠ¸ì—ì„œ keyì— ë§ëŠ” í”„ë¦¬íŒ¹ì„ ì°¾ëŠ”ë‹¤.
     private GameObject FindPrefab(string vfxKey)
     {
         if (VFXData == null) return null;
@@ -461,17 +478,17 @@ public class ParticleManager : MonoBehaviour
         }
         return null;
     }
-    /// PlayerPosition ¸®½ºÆ®¿¡¼­ ÇÃ·¹ÀÌ¾î ·çÆ® Transform Ã£±â
-    /// PlayerPosition ¸®½ºÆ®¿¡¼­ ÇÃ·¹ÀÌ¾î ·çÆ® Transform Ã£±â
+    /// PlayerPosition ë¦¬ìŠ¤íŠ¸ì—ì„œ í”Œë ˆì´ì–´ ë£¨íŠ¸ Transform ì°¾ê¸°
+    /// PlayerPosition ë¦¬ìŠ¤íŠ¸ì—ì„œ í”Œë ˆì´ì–´ ë£¨íŠ¸ Transform ì°¾ê¸°
     private Transform FindPlayerRoot(string who)
     {
         if (string.IsNullOrEmpty(who)) return null;
 
-        // 1) µî·Ï Ä³½Ã ¿ì¼±
+        // 1) ë“±ë¡ ìºì‹œ ìš°ì„ 
         if (whoToRoot.TryGetValue(who, out Transform cached) && cached != null)
             return cached;
 
-        // 2) ±âÁ¸ ¸®½ºÆ® Å½»ö(P1/P2)
+        // 2) ê¸°ì¡´ ë¦¬ìŠ¤íŠ¸ íƒìƒ‰(P1/P2)
         if (PlayerPosition != null)
         {
             for (int i = 0; i < PlayerPosition.Count; i++)
@@ -481,13 +498,13 @@ public class ParticleManager : MonoBehaviour
             }
         }
 
-        // 3) Æú¹é: ¾À¿¡¼­ ÀÌ¸§À¸·Î Ã£±â(Preview¿ë)
-        // µî·ÏÀÌ ´©¶ôµÅµµ "Preview" ¿ÀºêÁ§Æ®°¡ ¾À¿¡ ÀÖÀ¸¸é ÀâÈ÷°Ô ÇÑ´Ù.
+        // 3) í´ë°±: ì”¬ì—ì„œ ì´ë¦„ìœ¼ë¡œ ì°¾ê¸°(Previewìš©)
+        // ë“±ë¡ì´ ëˆ„ë½ë¼ë„ "Preview" ì˜¤ë¸Œì íŠ¸ê°€ ì”¬ì— ìˆìœ¼ë©´ ì¡íˆê²Œ í•œë‹¤.
         GameObject go = GameObject.Find(who);
         if (go != null)
         {
             Transform t = go.transform;
-            whoToRoot[who] = t; // Ã£¾ÒÀ¸¸é Ä³½Ã¿¡ ³Ö±â
+            whoToRoot[who] = t; // ì°¾ì•˜ìœ¼ë©´ ìºì‹œì— ë„£ê¸°
             return t;
         }
 
@@ -496,7 +513,7 @@ public class ParticleManager : MonoBehaviour
 
 
 
-    /// GameObject¿¡ ParticleAutoDestroy°¡ ¾øÀ¸¸é Ãß°¡
+    /// GameObjectì— ParticleAutoDestroyê°€ ì—†ìœ¼ë©´ ì¶”ê°€
     private ParticleAutoDestroy EnsureAutoDestroy(GameObject go)
     {
         ParticleAutoDestroy auto = go.GetComponent<ParticleAutoDestroy>();
@@ -505,8 +522,8 @@ public class ParticleManager : MonoBehaviour
         return auto;
     }
 
-    /// spawned µñ¼Å³Ê¸®¿¡ VFX ÀÎ½ºÅÏ½º µî·Ï
-    /// (ÁßÃ¸ Çã¿ë ±¸Á¶)
+    /// spawned ë”•ì…”ë„ˆë¦¬ì— VFX ì¸ìŠ¤í„´ìŠ¤ ë“±ë¡
+    /// (ì¤‘ì²© í—ˆìš© êµ¬ì¡°)
     private void AddToSpawned(VfxKey key, ParticleAutoDestroy auto)
     {
         if (!spawned.TryGetValue(key, out List<ParticleAutoDestroy> list)
@@ -518,8 +535,8 @@ public class ParticleManager : MonoBehaviour
         list.Add(auto);
     }
 
-    /// Unity¿¡¼­ DestroyµÈ ¿ÀºêÁ§Æ®´Â nullÃ³·³ º¸ÀÌ¹Ç·Î
-    /// ¸®½ºÆ®¿¡¼­ Á¦°ÅÇØÁÖ´Â Á¤¸® ÇÔ¼ö
+    /// Unityì—ì„œ Destroyëœ ì˜¤ë¸Œì íŠ¸ëŠ” nullì²˜ëŸ¼ ë³´ì´ë¯€ë¡œ
+    /// ë¦¬ìŠ¤íŠ¸ì—ì„œ ì œê±°í•´ì£¼ëŠ” ì •ë¦¬ í•¨ìˆ˜
     private void CleanupNull(List<ParticleAutoDestroy> list)
     {
         for (int i = list.Count - 1; i >= 0; i--)
@@ -529,10 +546,10 @@ public class ParticleManager : MonoBehaviour
         }
     }
 
-    /// VFX ÀÎ½ºÅÏ½º¸¦ ½Äº°ÇÏ±â À§ÇÑ Å° ±¸Á¶Ã¼
-    /// who  : ´©°¡ ¸¸µé¾ú´ÂÁö (P1, P2)
-    /// vfx  : ¾î¶² VFXÀÎÁö ("Fire", "HitSpark")
-    /// slot : ¾î´À ¼ÒÄÏ/Æ®·¢ÀÎÁö
+    /// VFX ì¸ìŠ¤í„´ìŠ¤ë¥¼ ì‹ë³„í•˜ê¸° ìœ„í•œ í‚¤ êµ¬ì¡°ì²´
+    /// who  : ëˆ„ê°€ ë§Œë“¤ì—ˆëŠ”ì§€ (P1, P2)
+    /// vfx  : ì–´ë–¤ VFXì¸ì§€ ("Fire", "HitSpark")
+    /// slot : ì–´ëŠ ì†Œì¼“/íŠ¸ë™ì¸ì§€
     private readonly struct VfxKey
     {
         public readonly string who;
@@ -545,36 +562,6 @@ public class ParticleManager : MonoBehaviour
             this.vfx = vfx ?? "";
             this.slot = slot ?? "";
         }
-    }
-    // ======================
-    // Facing Helpers
-    // ======================
-
-    // ÇÃ·¹ÀÌ¾î ¹æÇâ(·ÎÄÃ½ºÄÉÀÏ x ºÎÈ£) °¡Á®¿À±â
-    private float GetFacingSign(Transform playerRoot)
-    {
-        if (playerRoot == null) return 1f;
-
-        float x = playerRoot.localScale.x;
-        if (x == 0f) return 1f;
-
-        return Mathf.Sign(x);
-    }
-
-    // targetÀÇ localScale.x¸¦ "ÇÃ·¹ÀÌ¾î ¹æÇâ sign"¿¡ ¸ÂÃç °­Á¦
-    // prefabÀÌ ÀÌ¹Ì À½¼ö ½ºÄÉÀÏÀ» °®°í ÀÖ¾îµµ, Àı´ñ°ª ±âÁØÀ¸·Î ÀçÁ¤·ÄÇØ¼­ ¾ÈÁ¤ÀûÀ¸·Î ¸ÂÃá´Ù.
-    private void ApplyFacingToTransform(Transform target, float facingSign)
-    {
-        if (target == null) return;
-
-        Vector3 s = target.localScale;
-        float absX = Mathf.Abs(s.x);
-
-        if (absX <= 0f)
-            absX = 1f;
-
-        s.x = absX * (facingSign >= 0f ? 1f : -1f);
-        target.localScale = s;
     }
     #endregion
 }

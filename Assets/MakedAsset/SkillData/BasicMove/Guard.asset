@@ -18,7 +18,6 @@ MonoBehaviour:
   - Run
   command:
   - keyData: 64
-    timeData: 1
   anim: {fileID: 7400000, guid: 80296579d379a274c8e20dacf247f8fe, type: 2}
   skillCost: 0
   baseSkill: {fileID: 0}

@@ -1,154 +1,90 @@
 using System.Collections.Generic;
-using UnityEngine;
 using Unity.Cinemachine;
+using UnityEngine;
 
+// ê³µê²© íŒì •. ìƒëŒ€ì˜ HurtBox ì— ë‹¿ìœ¼ë©´ PlayerManager ì— ì•Œë¦¬ê³  íƒ€ê²© ì—°ì¶œì„ ë‚¸ë‹¤.
 public class hitBox : MonoBehaviour
 {
-    private BoxCollider2D boxCollider;
-
-    //¾Æ·¡ 4°³ °Çµé¸é ¾ÈµÊ
+    // ì•„ë˜ ê°’ë“¤ì€ ê³µê²© ì• ë‹ˆë©”ì´ì…˜ í´ë¦½ì´ ë°”ê¾¼ë‹¤. ì´ë¦„ì„ ë°”ê¾¸ë©´ í´ë¦½ê³¼ì˜ ì—°ê²°ì´ ëŠê¸´ë‹¤.
     public int Damage;
-    public int guard_Damage;
-    public int guard_stiffness;
-    public int hit_stiffness;
-    //À§¿¡ 4°³ °Çµé¸é ¾ÈµÊ
-    public float hitKnockBack; //¼Û¼ºÇö ¼öÁ¤ÇÔ : ÇÇ°İ ³Ë¹é °­µµ(ÀÓ½Ã)
+    public int guard_Damage;    // í´ë¦½ì—ëŠ” ê°’ì´ ìˆì§€ë§Œ ì§€ê¸ˆ íŒì •ì€ ì•„ë˜ ë°°ìœ¨ì„ ì“´ë‹¤.
+    public int guard_stiffness; // ìœ„ì™€ ê°™ìŒ
+    public int hit_stiffness;   // ìœ„ì™€ ê°™ìŒ
+    public bool isKnockDownSkill;
+    public bool isUltimateSkill;
+    public string whoattack = "null"; // ë°œì‚¬ì²´ë¥¼ ìœ í”Œë ˆì´ì–´ ì´ë¦„
 
-    //¼Û¼ºÇö ¼öÁ¤ÇÔ : ³Ë´Ù¿î ½ºÅ³ÀÎÁö ¾Æ´ÑÁö bool°ª(¾Ö´Ï¸ŞÀÌ¼Ç¿¡ ´Ù ³Ö¾î¾ßµÊ.)
-    public bool isKnockDownSkill = false; // true¸é Á¶°Ç2·Î Ã³¸®(È÷Æ®½ºÅÏ ÈÄ ³Ë´Ù¿î)
+    [Header("Damage ì˜ ëª‡ ë°°ë¥¼ ê²½ì§Â·ë„‰ë°±ìœ¼ë¡œ ì“¸ì§€")]
+    public float stiffnessScaleFromDamage = 0.3f;
+    public float knockbackScaleFromDamage = 0.3f;
 
-    private TimeStopManager timeStopManager;
-    private CinemachineImpulseSource source;
+    [Header("ê°€ë“œí–ˆì„ ë•Œ")]
+    public float Guard_Damage_Scale = 0.1f;
+    public float Guard_Stiff_Scale = 0.6f;
 
-    public bool isUltimateSkill = false;
+    [Header("ë„‰ë‹¤ìš´ ë°©í–¥ ë°°ìœ¨")]
+    public float KnockDownYscale = 0.5f;
+    public float KnockDownXscale = 1f;
 
-    public string whoattack = "null";
-
-    // ===== ¿©±âºÎÅÍ: ¿äÃ»ÇÑ 6°¡Áö ½ºÄÉÀÏ º¯¼ö¸¦ hitbox¿¡ publicÀ¸·Î ÀúÀå =====
-
-    [Header("DamageÀÇ ¸î ¹è¸¦ °æÁ÷À¸·Î ¾µÁö")]
-    [SerializeField] public float stiffnessScaleFromDamage = 0.3f; // DamageÀÇ ¸î %¸¦ È÷Æ®½ºÅÏÀ¸·Î ¾µÁö
-
-    [Header("DamageÀÇ ¸î ¹è¸¦ ³Ë¹éÀ¸·Î ¾µÁö")]
-    [SerializeField] public float knockbackScaleFromDamage = 0.3f; // DamageÀÇ ¸î %¸¦ ³Ë¹éÀ¸·Î ¾µÁö
-
-    // ===== Guard ±ÔÄ¢ =====
-    [Header("Guard: ¹Ş´Â µ¥¹ÌÁö ½ºÄÉÀÏ")]
-    [SerializeField] public float Guard_Damage_Scale = 0.1f;      // ¹Ş´Â µ¥¹ÌÁö °¨¼Ò
-
-    [Header("Guard: µ¥¹ÌÁö ±â¹İ °¡µå °æÁ÷ ½ºÄÉÀÏ")]
-    [SerializeField] public float Guard_Stiff_Scale = 0.6f;       // µ¥¹ÌÁö¿¡ ºñ·ÊÇÑ¸¸Å­ °¡µå °æÁ÷
-
-    [Header("³Ë´Ù¿î ½ºÄÉÀÏ")]
-    [SerializeField] public float KnockDownYscale = 0.5f;
-    [SerializeField] public float KnockDownXscale = 1f;
-
-    // ===== HitSpark ½ºÆÔ ¹æÁö(³Ê¹« ÂªÀº ½Ã°£ Áßº¹ ¹æÁö) =====
-    [Header("HitSpark ÃÖ¼Ò °£°İ(ÃÊ)")]
+    [Header("íƒ€ê²© ì´í™íŠ¸ ìµœì†Œ ê°„ê²©(ì´ˆ)")]
     [SerializeField] private float hitSparkMinInterval = 0.02f;
 
-    // attacker-victim ½Öº°·Î ¸¶Áö¸· ½ºÆù ½Ã°£À» ±â·Ï(°ãÄ§ »óÅÂ¿¡¼­ °°Àº ÇÁ·¹ÀÓ Áßº¹ ¹æÁö)
-    private static readonly Dictionary<int, float> lastSparkTimeByPair = new Dictionary<int, float>();
+    private const float HitStopTimeScale = 0.1f;
 
-    void OnEnable()
+    private static readonly Dictionary<int, float> lastSparkTime = new Dictionary<int, float>();
+    private static CinemachineImpulseSource impulse;
+
+    private ProjectileObject projectile;
+    private Collider2D area;
+
+    public bool IsProjectile => projectile != null;
+
+    private void Awake()
     {
-        boxCollider = GetComponent<BoxCollider2D>();
-
-        timeStopManager = FindAnyObjectByType<TimeStopManager>();
-
+        projectile = GetComponent<ProjectileObject>();
+        area = GetComponent<Collider2D>();
     }
 
-
-    void OnTriggerEnter2D(Collider2D other)//Ãæµ¹½Ã
+    private void OnTriggerEnter2D(Collider2D other)
     {
         Transform victimRoot = other.transform.parent;
-        Debug.Log($"whoattack´Â {whoattack}");
-        if (victimRoot != null)
-        {
-            if (whoattack == "null" || victimRoot.name != whoattack)
-            {
+        PlayerManager players = PlayerManager.Current;
+        if (victimRoot == null || players == null) return;
 
-                //Ä«¸Ş¶ó Èçµé±â     //duration Áö¼Ó½Ã°£ magnitude ¾ó¸¶³ª Å©°Ô Èçµå´À³Ä smoothTime ¾ó¸¶³ª ºÎµå·´°Ô
-                source = FindAnyObjectByType<CinemachineImpulseSource>();
-                source.GenerateImpulse(new Vector3(UnityEngine.Random.Range(-1f, 1f), UnityEngine.Random.Range(-1f, 1f), UnityEngine.Random.Range(-1f, 1f)) * Damage * 0.01f);
-                //cameraShake.StartShake(Damage, Damage, Damage);
+        int victim = players.IndexOf(victimRoot.name);
+        if (victim < 0) return;
 
-                //¼Û¼ºÇö : p1 p2 µÑ´Ù Àû¿ëµÇ°Ô ¶â¾î°íÄ§
-                //+º¹ÀâÇØ¼­ ÇÇ°İ ÇÔ¼öÈ­ÇØµÒ
-                if (victimRoot == null) return;
+        int attacker = players.IndexOf(IsProjectile ? whoattack : transform.root.name);
+        if (attacker == victim) return;
 
-                Debug.Log($"{victimRoot.name}Ãæµ¹°¨Áö");
+        // ë„‰ë°± ë°©í–¥: ë°œì‚¬ì²´ëŠ” ë‚ ì•„ê°€ëŠ” ë°©í–¥, ëª¸ìœ¼ë¡œ ë•Œë¦¬ë©´ ê³µê²©ìê°€ ë³´ëŠ” ë°©í–¥
+        float direction = IsProjectile ? projectile.Direction : players.GetFacing(attacker);
 
-                PlayerManager playerManager = FindAnyObjectByType<PlayerManager>();
-                if (playerManager == null) return;
+        if (!players.HandleHitboxCollision(this, victim, attacker, direction)) return;
 
-                // 1) ÇÇÇØÀÚ/°ø°İÀÚ ÀÎµ¦½º °áÁ¤
-                int victimIndex = GetPlayerIndexByName(victimRoot.name);
-                if (victimIndex < 0) return;
-
-                int attackerIndex = GetPlayerIndexByName(transform.root.name);
-
-                // °°Àº ÇÃ·¹ÀÌ¾î¸¦ ¶§¸®´Â °æ¿ì(ÀÚ±â È÷Æ®¹Ú½º Ãæµ¹ µî) ¹æÁö
-                if (attackerIndex == victimIndex) return;
-
-                // ===== HitSpark: Ãæµ¹ À§Ä¡¿¡ 1È¸¼º ÀÌÆåÆ® Àç»ı =====
-                TrySpawnHitSpark(attackerIndex, victimIndex, other);
-
-                // ³ª¸ÓÁö ·ÎÁ÷Àº ÀüºÎ PlayerManager·Î À§ÀÓ
-                playerManager.HandleHitboxCollision(this, victimIndex, attackerIndex, transform.position.x);
-
-                timeStopManager.StartHitStop(Damage, 0.1f);
-
-                //float shakemagnitude = Mathf.Max(1f,Damage);
-                //StartShake(1, 1, 1);'
-            }
-        }
+        ShakeCamera();
+        SpawnSpark(attacker, victim, other);
+        TimeStopManager.Current?.StartHitStop(Damage, HitStopTimeScale);
     }
 
-
-
-    // ===== Player Index Helper =====
-    private int GetPlayerIndexByName(string playerName)
+    private void ShakeCamera()
     {
-        if (playerName == "P1") return 0;
-        if (playerName == "P2") return 1;
-        return -1;
+        if (impulse == null) impulse = FindAnyObjectByType<CinemachineImpulseSource>();
+        if (impulse == null) return;
+
+        Vector3 jolt = new Vector3(Random.Range(-1f, 1f), Random.Range(-1f, 1f), Random.Range(-1f, 1f));
+        impulse.GenerateImpulse(jolt * Damage * 0.01f);
     }
 
-
-
-    private void TrySpawnHitSpark(int attackerIndex, int victimIndex, Collider2D hurtCollider)//ÀÌ°Å ÇÏ³ª¸¸ ÀÏ´Ü ¿©±â¿¡ ³Ö¾îµÒ..
+    private void SpawnSpark(int attacker, int victim, Collider2D hurt)
     {
-        ParticleManager particleManager = FindAnyObjectByType<ParticleManager>();
-        if (particleManager == null) return;
+        ParticleManager particles = ParticleManager.Current;
+        if (particles == null || area == null || attacker < 0) return;
 
-        if (boxCollider == null) boxCollider = GetComponent<BoxCollider2D>();
-        if (boxCollider == null) return;
-        if (hurtCollider == null) return;
+        int pair = (attacker << 8) | victim;
+        if (lastSparkTime.TryGetValue(pair, out float last) && Time.time - last < hitSparkMinInterval) return;
+        lastSparkTime[pair] = Time.time;
 
-        // attacker-victim ½Ö Å° »ı¼º(0~1 µÎ¸í¸¸ÀÌ¶ó¸é °£´ÜÈ÷ 2ºñÆ®·Îµµ ÃæºĞ)
-        int pairKey = (attackerIndex << 8) | (victimIndex & 0xFF);
-
-        float now = Time.time;
-        if (lastSparkTimeByPair.TryGetValue(pairKey, out float lastTime))
-        {
-            if (now - lastTime < hitSparkMinInterval)
-                return;
-        }
-
-        lastSparkTimeByPair[pairKey] = now;
-
-        string attackerWho = (attackerIndex == 0) ? "P1" : "P2";
-
-        // °ø°İ Äİ¶óÀÌ´õ(boxCollider)¿Í ÇÇ°İ Äİ¶óÀÌ´õ(hurtCollider)ÀÇ ±ÙÁ¢Á¡À¸·Î ½ºÆù
-        particleManager.PlayAtCollision(
-            attackerWho,
-            ParticleManager.VfxId.HitSpark,
-            boxCollider,
-            hurtCollider,
-            0f
-        );
+        particles.PlayAtCollision(KeyBindings.Maps[attacker], ParticleManager.VfxId.HitSpark, area, hurt);
     }
-
 }
-

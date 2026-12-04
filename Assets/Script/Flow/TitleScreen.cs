@@ -5,10 +5,7 @@ using UnityEngine.UI;
 // 타이틀 화면
 public class TitleScreen : MonoBehaviour
 {
-    private MenuPage main;
-    private MenuPage settings;
-    private MenuPage controls;
-    private MenuPage current;
+    private MenuScreens screens;
 
     private void Start()
     {
@@ -23,34 +20,25 @@ public class TitleScreen : MonoBehaviour
         Stripe(canvas, FlowUI.P1, 0f, 0.012f);
         Stripe(canvas, FlowUI.P2, 0.988f, 1f);
 
-        main = new MenuPage(canvas, "Main");
+        var main = new MenuPage(canvas, "Main");
         main.Text("FIGHTING ROGUE", 128f, Color.white, 170f);
         main.Text("커맨드 조합 × 로그라이크  ·  2인 로컬 대전", 34f, FlowUI.Subtle, 110f);
         main.Button("게임 시작", GameFlow.StartMatch);
-        main.Button("설정", () => Open(settings));
-        main.Button("조작법", () => Open(controls));
+        main.Button("설정", () => screens.OpenSettings());
+        main.Button("조작법", () => screens.OpenControls());
         main.Button("게임 종료", GameFlow.Quit);
 
-        settings = CommonPages.Settings(canvas, () => Open(main));
-        controls = CommonPages.Controls(canvas, () => Open(main));
-
-        Open(main);
+        screens = new MenuScreens(canvas, main);
+        screens.OpenHome();
     }
 
     private void Update()
     {
         Keyboard keyboard = Keyboard.current;
-        if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame && current != main)
-            Open(main);
+        if (!KeyCapture.Active && keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
+            screens.Back();
 
-        current?.KeepSelection();
-    }
-
-    private void Open(MenuPage page)
-    {
-        current?.Hide();
-        current = page;
-        current.Show();
+        if (!KeyCapture.Active) screens.Current?.KeepSelection();
     }
 
     private static void Stripe(Transform parent, Color color, float from, float to)

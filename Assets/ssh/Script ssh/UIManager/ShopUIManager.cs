@@ -1,13 +1,21 @@
 using System;
 using System.Collections.Generic;
-using UnityEngine;
-using UnityEngine.UI;
 using TMPro;
-using UnityEngine.Playables;     // »óÁ¡ ¹Ì¸®º¸±â Àü¿ë
-using UnityEngine.Animations;    // »óÁ¡ ¹Ì¸®º¸±â Àü¿ë
+using UnityEngine;
+using UnityEngine.Animations;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
+using UnityEngine.Playables;
+using UnityEngine.UI;
 
-public class ShopUIManager : MonoBehaviour//»óÁ¡ UI °ü·Ã Àü¹İ
+// ë¼ìš´ë“œì—ì„œ ì§„ í”Œë ˆì´ì–´ì˜ ìƒì 
+public class ShopUIManager : MonoBehaviour
 {
+    private const string PreviewWho = "Preview";
+    private const int OfferCount = 6;
+    private const float InputDelaySeconds = 0.6f; // ëŒ€ì „ ì¤‘ ì—°íƒ€í•˜ë˜ ì…ë ¥ìœ¼ë¡œ ì‚¬ì§€ ì•Šê²Œ
+
     [Header("Root")]
     [SerializeField] private GameObject shopPanel;
     [SerializeField] private GameObject GamePanel;
@@ -37,376 +45,317 @@ public class ShopUIManager : MonoBehaviour//»óÁ¡ UI °ü·Ã Àü¹İ
 
     [Header("Refs")]
     [SerializeField] private SkillManager skillManager;
-
-    // Ãß°¡: ÇÁ¸®ºä VFX¸¦ À§ÇØ ParticleManager ÂüÁ¶
     [SerializeField] private ParticleManager particleManager;
 
-    // Ãß°¡: Preview who º°Äª
-    private const string WHO_PREVIEW = "Preview";
+    private class Item
+    {
+        public Button button;
+        public TMP_Text label;
+        public ShopOffer offer;
+    }
 
-    // ===== »ó¼ö(¹ë·±½º/·ê) =====
-    private const int OFFER_COUNT = 6;
-    private const int REDUCE_COST = 3;           // Ä¿¸Çµå ÁÙÀÌ±â ±¸¸Å ÄÚ½ºÆ®(¿äÃ»»çÇ×)
-    private const float DOUBLE_CLICK_THRESHOLD = 0.28f;
-
-    private readonly List<Button> spawnedButtons = new List<Button>();
-    private readonly Dictionary<Button, float> lastClickTime = new Dictionary<Button, float>();
-
-    private int ownerIndex;
-    private int ownerCost;
-
-    private Action onOkRequested;
-
-    // ===== PlayableGraph (»óÁ¡ ¹Ì¸®º¸±â Àü¿ë) =====
+    private readonly List<Item> items = new List<Item>();
+    private Item armed; // í•œ ë²ˆ ë” ëˆ„ë¥´ë©´ ì‚¬ëŠ” ìƒí’ˆ
+    private int owner;
+    private float openedAt;
+    private Action closed;
+    private TextMeshProUGUI hint;
     private PlayableGraph previewGraph;
-    private AnimationClipPlayable previewClipPlayable;
 
-    // ================= Open =================
-    public void Open(int currentRound, int loserIndex, int cost, Action okRequested)
+    private bool Ready => Time.unscaledTime - openedAt >= InputDelaySeconds;
+
+    public void Open(int round, int loser, Action onClosed)
     {
-        ownerIndex = loserIndex;
-        ownerCost = cost;
-        onOkRequested = okRequested;
+        owner = loser;
+        closed = onClosed;
+        openedAt = Time.unscaledTime;
 
-        RegisterPreviewWhoRoot();
-
+        RegisterPreviewRoot();
         SetShopVisible(true);
+        Prepare();
 
-        if (roundText != null) roundText.text = $"Round {currentRound}";
-        RefreshCostUI(ownerCost);
-        RefreshOwnerPlayerUI();
+        roundText.text = $"ROUND {round}";
+        ownerPlayerText.text = $"PLAYER {owner + 1} ì˜ ìƒì ";
+        ownerPlayerText.color = owner == 0 ? FlowUI.P1 : FlowUI.P2;
+        hint.text = "ì„ íƒ: WASDÂ·ë°©í–¥í‚¤   êµ¬ë§¤: Enter ë˜ëŠ” " +
+            $"{KeyBindings.Label(KeyBindings.Maps[owner], "weekAttack")}   ë§ˆìš°ìŠ¤: í´ë¦­í•œ ë’¤ í•œ ë²ˆ ë” í´ë¦­";
 
-        List<Skill> all = (skillManager != null) ? skillManager.GetAllSkills() : null;
-        List<ShopOffer> offers = PickRandomOffers(all, OFFER_COUNT, ownerIndex);
-
-        BuildButtons(offers);
-
-        // Ã³À½¿£ ÇÁ¸®ºä ¼û±è(Å¬¸¯ÇÏ¸é ÄÑÁü)
-        Preview(null);
-
-        HookOkButton();
+        BuildItems(PickOffers());
+        RefreshCost();
+        armed = null;
+        ShowPreview(null, null);
+        Select(FirstChoice());
     }
 
-    public void RefreshCostUI(int newCost)
+    // ì”¬ì— ìˆëŠ” ìƒì  í™”ë©´ì„ ì²˜ìŒ ì—´ ë•Œ í•œ ë²ˆ ì†ë³¸ë‹¤.
+    private void Prepare()
     {
-        ownerCost = newCost;
-        if (costText != null) costText.text = ownerCost.ToString();
-    }
+        if (hint != null) return;
 
-    // ================= Buttons =================
-    private void BuildButtons(List<ShopOffer> offers)
-    {
-        ClearButtons();
-        if (perkButtonPrefab == null || perkButtonParent == null) return;
-        if (offers == null) return;
-
-        for (int i = 0; i < offers.Count; i++)
+        foreach (TMP_Text text in shopPanel.GetComponentsInChildren<TMP_Text>(true))
         {
-            ShopOffer offer = offers[i];
+            UseMenuFont(text);
+        }
 
-            Button btn = Instantiate(perkButtonPrefab, perkButtonParent);
-            spawnedButtons.Add(btn);
+        TMP_Text costLabel = costText.transform.parent.GetComponent<TMP_Text>();
+        if (costLabel != null) costLabel.text = "ì½”ìŠ¤íŠ¸";
 
-            // -999f ´Â ¡°ÀÌ ¹öÆ°Àº Áö±İ ´õºíÅ¬¸¯ ÆÇÁ¤¿¡¼­ Á¦¿ÜÇÏ¶ó¡± ¶ó´Â ÀÇ¹ÌÀÇ ÀÇµµÀûÀÎ ´õ¹Ì Å¸ÀÓ°ª
-            lastClickTime[btn] = -999f;
+        var okRect = (RectTransform)okButton.transform;
+        okRect.sizeDelta = new Vector2(280f, 64f);
+        TMP_Text okLabel = okButton.GetComponentInChildren<TMP_Text>(true);
+        okLabel.text = "ë‹¤ìŒ ë¼ìš´ë“œ";
+        okButton.onClick.AddListener(Close);
+        Style(okButton, okLabel);
 
-            TextMeshProUGUI label = btn.GetComponentInChildren<TextMeshProUGUI>();
-            if (label != null) label.text = (offer != null) ? offer.displayName : "NULL";
+        // ì„¤ëª…ì´ ë‘ì„¸ ì¤„ì´ ë˜ë¯€ë¡œ êµ¬ë¶„ì„  ì•„ë˜ì—ì„œ ì‹œì‘í•˜ëŠ” ë„“ì€ ì¹¸ìœ¼ë¡œ ë°”ê¾¼ë‹¤.
+        previewNameText.rectTransform.sizeDelta = new Vector2(360f, 50f);
+        RectTransform command = previewCommandText.rectTransform;
+        command.pivot = new Vector2(0.5f, 1f);
+        command.anchoredPosition = new Vector2(0f, -128f);
+        command.sizeDelta = new Vector2(340f, 150f);
+        previewCommandText.alignment = TextAlignmentOptions.Top;
+        previewCommandText.enableAutoSizing = true;
+        previewCommandText.fontSizeMin = 16f;
+        previewCommandText.fontSizeMax = 25f;
+        previewCostText.rectTransform.sizeDelta = new Vector2(360f, 50f);
 
-            btn.onClick.AddListener(() => OfferChoice(btn, offer));
+        hint = FlowUI.CreateText(shopPanel.transform, "", 28f, FlowUI.Subtle, Vector2.zero);
+        FlowUI.SetAnchors(hint.rectTransform, new Vector2(0.4f, 0.07f), new Vector2(0.99f, 0.17f));
+    }
+
+    // í›„ì²˜ë¦¬ì˜ ë²ˆì§ ë•Œë¬¸ì— ë°ì€ ë²„íŠ¼ì˜ ì–´ë‘ìš´ ê¸€ìëŠ” ë¬»íˆë¯€ë¡œ, ë©”ë‰´ì™€ ê°™ì€ ì–´ë‘ìš´ ë²„íŠ¼ìœ¼ë¡œ ì¹ í•œë‹¤.
+    private static void Style(Button button, TMP_Text label)
+    {
+        button.image.color = Color.white;
+        ColorBlock colors = button.colors;
+        colors.normalColor = FlowUI.Panel;
+        colors.highlightedColor = Color.Lerp(FlowUI.Panel, FlowUI.Subtle, 0.3f);
+        colors.selectedColor = FlowUI.Accent;
+        colors.pressedColor = FlowUI.Accent * 0.8f;
+        colors.disabledColor = FlowUI.Panel * 0.6f;
+        button.colors = colors;
+        label.color = Color.white;
+    }
+
+    private static void UseMenuFont(TMP_Text text)
+    {
+        FlowAssets assets = FlowAssets.Instance;
+        if (assets != null && assets.font != null) text.font = assets.font;
+    }
+
+    private List<ShopOffer> PickOffers()
+    {
+        List<ShopOffer> pool = skillManager.GetAvailableOffers(owner);
+        var picked = new List<ShopOffer>();
+        while (picked.Count < OfferCount && pool.Count > 0)
+        {
+            int index = UnityEngine.Random.Range(0, pool.Count);
+            picked.Add(pool[index]);
+            pool.RemoveAt(index);
+        }
+        return picked;
+    }
+
+    private void BuildItems(List<ShopOffer> offers)
+    {
+        foreach (Item old in items) Destroy(old.button.gameObject);
+        items.Clear();
+
+        foreach (ShopOffer offer in offers)
+        {
+            Button button = Instantiate(perkButtonPrefab, perkButtonParent);
+            var item = new Item
+            {
+                button = button,
+                label = button.GetComponentInChildren<TMP_Text>(true),
+                offer = offer
+            };
+
+            UseMenuFont(item.label);
+            item.label.enableAutoSizing = true;
+            item.label.fontSizeMin = 18f;
+            item.label.fontSizeMax = 30f;
+            item.label.text = $"{offer.Title}\n<size=75%>ì½”ìŠ¤íŠ¸ {offer.cost}</size>";
+            Style(button, item.label);
+
+            button.onClick.AddListener(() => Click(item));
+            button.gameObject.AddComponent<ShopOfferButton>().selected = byKeyboard => Choose(item, byKeyboard);
+            items.Add(item);
         }
     }
 
-    private void OfferChoice(Button btn, ShopOffer offer)
+    // í‚¤ë³´ë“œë¡œ ì˜®ê²¨ ê°„ ìƒí’ˆì€ ë°”ë¡œ ì‚´ ìˆ˜ ìˆê³ , ë§ˆìš°ìŠ¤ëŠ” ì²« í´ë¦­ì´ í™•ì¸ì´ë‹¤.
+    private void Choose(Item item, bool byKeyboard)
     {
-        // 1) ´ÜÀÏ Å¬¸¯: ÇÁ¸®ºä
-        Preview(offer);
+        armed = byKeyboard ? item : null;
+        ShowPreview(item, null);
+    }
 
-        // 2) ´õºí Å¬¸¯: ±¸¸Å
-        float now = Time.unscaledTime;
-        float prev = lastClickTime.TryGetValue(btn, out float t) ? t : -999f;
+    private void Click(Item item)
+    {
+        if (!Ready) return;
 
-        if (now - prev <= DOUBLE_CLICK_THRESHOLD)
+        if (armed != item)
         {
-            if (TryBuyOffer(offer)) btn.interactable = false;
-            lastClickTime[btn] = -999f;
+            armed = item;
+            ShowPreview(item, null);
             return;
         }
 
-        lastClickTime[btn] = now;
-    }
-
-    private bool TryBuyOffer(ShopOffer offer)
-    {
-        if (offer == null) return false;
-
-        int needCost = offer.cost;
-
-        // ÄÚ½ºÆ® ºÎÁ·ÀÌ¸é ±¸¸Å ºÒ°¡
-        if (ownerCost < needCost) return false;
-
-        // ±¸¸Å Ã³¸®(È¿°ú Àû¿ë)
-        bool ok = false;
-        if (skillManager != null)
+        if (!skillManager.TryBuy(owner, item.offer))
         {
-            ok = skillManager.TryApplyOffer(ownerIndex, offer);
-        }
-
-        // ¼º°ø½Ã¿¡¸¸ Â÷°¨
-        if (ok)
-        {
-            skillManager.SpendCost(ownerIndex, needCost);
-            ownerCost -= needCost;
-            RefreshCostUI(ownerCost);
-        }
-
-        return ok;
-    }
-
-    // ================= Preview =================
-    private void Preview(ShopOffer offer)
-    {
-        if (previewRoot != null) previewRoot.SetActive(offer != null);
-
-        if (offer == null)
-        {
-            StopClipPreview();
-            SetPreviewTexts("", "", "");
+            ShowPreview(item, "ì½”ìŠ¤íŠ¸ê°€ ëª¨ìëë‹ˆë‹¤");
             return;
         }
 
-        Skill previewSkill = GetPreviewSkillFromOffer(offer);
-
-        string name = offer.displayName ?? "";
-        string cost = offer.cost.ToString();
-        string command = "";
-
-        if (previewSkill != null)
-        {
-            command = BuildCommandString(previewSkill.command);
-            PlayClipPreview(previewSkill.anim);
-        }
-        else
-        {
-            StopClipPreview();
-        }
-
-        SetPreviewTexts(name, command, cost);
+        armed = null;
+        item.button.interactable = false;
+        item.label.text = $"{item.offer.Title}\n<size=75%>êµ¬ë§¤ ì™„ë£Œ</size>";
+        RefreshCost();
+        ShowPreview(item, "êµ¬ë§¤í–ˆìŠµë‹ˆë‹¤");
     }
 
-    private Skill GetPreviewSkillFromOffer(ShopOffer offer)
+    private void RefreshCost()
     {
-        if (offer == null) return null;
-
-        if (offer.type == ShopOffer.OfferType.UnlockSkill) return offer.skill;
-        if (offer.type == ShopOffer.OfferType.ReduceCommand) return offer.targetSkill;
-
-        return null;
+        costText.text = skillManager.Players.GetCost(owner).ToString();
     }
 
-    private void SetPreviewTexts(string name, string command, string cost)
+    private void Update()
     {
-        if (previewNameText != null) previewNameText.text = name;
-        if (previewCommandText != null) previewCommandText.text = command;
-        if (previewCostText != null) previewCostText.text = cost;
-    }
+        if (!shopPanel.activeInHierarchy || MatchMenu.IsPaused) return;
 
-    // ================= Stickman Clip Preview =================
-    private void PlayClipPreview(AnimationClip clip)
-    {
-        if (stickmanAnimator == null) return;
-        if (clip == null) return;
+        EventSystem events = EventSystem.current;
+        if (events == null || events.alreadySelecting) return;
 
-        if (!stickmanAnimator.gameObject.activeInHierarchy)
+        GameObject selected = events.currentSelectedGameObject;
+        bool usable = selected != null && selected.transform.IsChildOf(shopPanel.transform)
+            && selected.TryGetComponent(out Selectable current) && current.IsInteractable();
+        if (!usable)
         {
-            stickmanAnimator.gameObject.SetActive(true);
+            Select(FirstChoice());
+            return;
         }
+
+        if (Ready && OwnerPressedAttack())
+        {
+            ExecuteEvents.Execute(selected, new BaseEventData(events), ExecuteEvents.submitHandler);
+        }
+    }
+
+    private bool OwnerPressedAttack()
+    {
+        string path = KeyBindings.GetPath(KeyBindings.Maps[owner], "weekAttack");
+        return InputSystem.FindControl(path) is ButtonControl key && key.wasPressedThisFrame;
+    }
+
+    private Selectable FirstChoice()
+    {
+        foreach (Item item in items)
+        {
+            if (item.button != null && item.button.interactable) return item.button;
+        }
+        return okButton;
+    }
+
+    private static void Select(Selectable target)
+    {
+        EventSystem events = EventSystem.current;
+        if (events == null) return;
+        events.SetSelectedGameObject(null);
+        events.SetSelectedGameObject(target.gameObject);
+    }
+
+    private void Close()
+    {
+        if (!Ready) return;
 
         StopClipPreview();
+        SetShopVisible(false);
+        if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
+        closed?.Invoke();
+    }
 
-        previewGraph = PlayableGraph.Create("ShopSkillPreviewGraph");
+    // ===== ë¯¸ë¦¬ë³´ê¸° =====
+
+    private void ShowPreview(Item item, string notice)
+    {
+        previewRoot.SetActive(item != null);
+        if (item == null)
+        {
+            StopClipPreview();
+            previewNameText.text = "";
+            previewCommandText.text = "";
+            previewCostText.text = "";
+            return;
+        }
+
+        Skill skill = item.offer.skill;
+        string command = CommandText.Format(skill.command);
+        if (item.offer.type == ShopOffer.OfferType.ReduceCommand && item.button.interactable
+            && skillManager.Players.TryPreviewReduce(owner, skill, out List<InputKey> reduced))
+        {
+            command = $"{command}\nâ–¶ {CommandText.Format(reduced)}";
+        }
+
+        previewNameText.text = item.offer.Title;
+        previewCommandText.text = string.IsNullOrEmpty(skill.description)
+            ? command
+            : $"{command}\n<size=75%>{skill.description}</size>";
+        previewCostText.text = notice ?? $"ì½”ìŠ¤íŠ¸ {item.offer.cost}";
+
+        PlayClipPreview(skill.anim);
+    }
+
+    private void PlayClipPreview(AnimationClip clip)
+    {
+        if (stickmanAnimator == null || clip == null)
+        {
+            StopClipPreview();
+            return;
+        }
+        // ê°™ì€ í´ë¦½ì´ ì´ë¯¸ ëŒê³  ìˆìœ¼ë©´ ì²˜ìŒë¶€í„° ë‹¤ì‹œ í‹€ì§€ ì•ŠëŠ”ë‹¤.
+        if (previewGraph.IsValid() && playingClip == clip) return;
+
+        stickmanAnimator.gameObject.SetActive(true);
+        StopClipPreview();
+
+        previewGraph = PlayableGraph.Create("ShopSkillPreview");
         previewGraph.SetTimeUpdateMode(DirectorUpdateMode.UnscaledGameTime);
 
-        var output = AnimationPlayableOutput.Create(previewGraph, "ShopPreviewOutput", stickmanAnimator);
-
-        previewClipPlayable = AnimationClipPlayable.Create(previewGraph, clip);
-        previewClipPlayable.SetApplyFootIK(false);
-        previewClipPlayable.SetApplyPlayableIK(false);
-
-        previewClipPlayable.SetTime(0);
-        previewClipPlayable.SetSpeed(1);
-
-        output.SetSourcePlayable(previewClipPlayable);
+        var output = AnimationPlayableOutput.Create(previewGraph, "ShopPreview", stickmanAnimator);
+        var playable = AnimationClipPlayable.Create(previewGraph, clip);
+        playable.SetApplyFootIK(false);
+        playable.SetApplyPlayableIK(false);
+        output.SetSourcePlayable(playable);
         previewGraph.Play();
+        playingClip = clip;
     }
+
+    private AnimationClip playingClip;
 
     private void StopClipPreview()
     {
-        if (previewGraph.IsValid())
-        {
-            previewGraph.Destroy();
-        }
-    }
-
-    private void OnDisable()//ÇÁ¸®ºä ¿¹¿ÜÃ³¸®µé
-    {
-        CleanupPreviewAndWho();
-    }
-
-    private void OnDestroy()//ÇÁ¸®ºä ¿¹¿ÜÃ³¸®µé
-    {
-        CleanupPreviewAndWho();
-    }
-
-    // ================= Utils =================
-    private string BuildCommandString(List<InputKey> command)//Ä¿¸Çµå stringÀ¸·Î ºÒ·¯¿È
-    {
-        if (command == null || command.Count == 0) return "";
-
-        System.Text.StringBuilder sb = new System.Text.StringBuilder();
-
-        for (int i = 0; i < command.Count; i++)
-        {
-            if (i > 0)
-                sb.Append(" , ");
-
-            sb.Append(FlagsToString(command[i]));
-        }
-
-        return sb.ToString();
-    }
-
-    private string FlagsToString(InputKey key)
-    {
-        // Å°µ¥ÀÌÅÍ¸¦ string·Î ¹Ù²Ş
-        string raw = key.keyData.ToString();
-
-        raw = raw.Replace(", ", " + ");
-        raw = raw.Replace("WeekAttack", "Week Attack");
-        raw = raw.Replace("StrongAttack", "Strong Attack");
-
-        return raw;
-    }
-
-    private void ClearButtons()//¿À¸¥ÂÊ ÆÜ¹öÆ° Å¬¸®¾î
-    {
-        for (int i = 0; i < spawnedButtons.Count; i++)
-        {
-            if (spawnedButtons[i] != null)
-            {
-                Destroy(spawnedButtons[i].gameObject);
-            }
-        }
-        spawnedButtons.Clear();
-        lastClickTime.Clear();
-    }
-
-    private void RefreshOwnerPlayerUI()//»óÁ¡ ¼±ÅÃÁßÀÎ ÇÃ·¹ÀÌ¾î Ç¥½Ã
-    {
-        if (ownerPlayerText == null) return;
-        ownerPlayerText.text = $"Player {ownerIndex + 1} Selecting";
-    }
-
-    private List<ShopOffer> PickRandomOffers(List<Skill> all, int count, int playerIndex)
-    {
-        List<ShopOffer> result = new List<ShopOffer>();
-        if (all == null || all.Count == 0) return result;
-
-        // ===== ÀÌ¹Ì º¸À¯ÇÑ ½ºÅ³ Á¦¿Ü¿ë Set ±¸¼º =====
-        HashSet<Skill> owned = GetOwnedSkillSet(playerIndex);
-
-        // ===== Ç® ±¸¼º =====
-        List<ShopOffer> pool = new List<ShopOffer>();
-
-        // 1) UnlockSkill
-        for (int i = 0; i < all.Count; i++)
-        {
-            Skill s = all[i];
-            if (s == null) continue;
-            if (owned.Contains(s)) continue; // ÀÌ¹Ì º¸À¯ÇÑ ½ºÅ³ÀÌ¸é »óÁ¡ Ç®¿¡¼­ Á¦¿Ü
-            pool.Add(ShopOffer.MakeUnlock(s));
-        }
-
-        // 2) ReduceCommand(¾ğ¶ôµÈ ½ºÅ³ Áß ÈÄº¸¸¸)
-        if (skillManager != null)
-        {
-            List<Skill> reducibles = skillManager.GetReducibleSkillsForShop(playerIndex);
-            if (reducibles != null)
-            {
-                for (int i = 0; i < reducibles.Count; i++)
-                {
-                    if (reducibles[i] == null) continue;
-                    pool.Add(ShopOffer.MakeReduce(reducibles[i], REDUCE_COST));
-                }
-            }
-        }
-
-        // ===== ·£´ı ÇÈ(Áßº¹ ¹æÁö) =====
-        int pick = Mathf.Min(count, pool.Count);
-        for (int i = 0; i < pick; i++)
-        {
-            int r = UnityEngine.Random.Range(0, pool.Count);
-            result.Add(pool[r]);
-            pool.RemoveAt(r);
-        }
-
-        return result;
-    }
-
-    private HashSet<Skill> GetOwnedSkillSet(int playerIndex)
-    {
-        HashSet<Skill> owned = new HashSet<Skill>();
-
-        if (skillManager == null) return owned;
-
-        List<Skill> unlocked = skillManager.GetUnlockedSkills(playerIndex);
-        if (unlocked == null) return owned;
-
-        for (int i = 0; i < unlocked.Count; i++)
-        {
-            if (unlocked[i] != null) owned.Add(unlocked[i]);
-        }
-
-        return owned;
-    }
-
-    private void HookOkButton()
-    {
-        if (okButton == null) return;
-
-        okButton.onClick.RemoveAllListeners();
-        okButton.onClick.AddListener(() =>
-        {
-            StopClipPreview();
-            SetShopVisible(false);
-            onOkRequested?.Invoke();
-        });
+        if (previewGraph.IsValid()) previewGraph.Destroy();
+        playingClip = null;
     }
 
     private void SetShopVisible(bool visible)
     {
-        if (shopPanel != null) shopPanel.SetActive(visible);
+        shopPanel.SetActive(visible);
         if (GamePanel != null) GamePanel.SetActive(!visible);
     }
 
-    private void RegisterPreviewWhoRoot()
+    private void RegisterPreviewRoot()
     {
         if (particleManager == null) return;
 
-        Transform previewWhoRoot = null;
-
-        if (stickmanAnimator != null) previewWhoRoot = stickmanAnimator.transform;
-        else if (previewRoot != null) previewWhoRoot = previewRoot.transform;
-
-        if (previewWhoRoot != null)
-            particleManager.RegisterWhoRoot(WHO_PREVIEW, previewWhoRoot);
+        Transform root = stickmanAnimator != null ? stickmanAnimator.transform : previewRoot.transform;
+        particleManager.RegisterWhoRoot(PreviewWho, root);
     }
 
-    private void CleanupPreviewAndWho()
+    private void OnDisable()
     {
         StopClipPreview();
-
-        if (particleManager != null)
-            particleManager.UnregisterWhoRoot(WHO_PREVIEW);
+        if (particleManager != null) particleManager.UnregisterWhoRoot(PreviewWho);
     }
 }

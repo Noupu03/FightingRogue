@@ -1,4 +1,4 @@
-// ParticleAutoDestroy.cs -> °¢ ÆÄÆ¼Å¬¸¶´Ù ³Ö¾î¾ßÇÔ
+// ParticleAutoDestroy.cs -> ê° íŒŒí‹°í´ë§ˆë‹¤ ë„£ì–´ì•¼í•¨
 using System.Collections;
 using UnityEngine;
 
@@ -7,20 +7,20 @@ public class ParticleAutoDestroy : MonoBehaviour
 	private ParticleSystem[] systems;
 	private bool stopRequested;
 
-	// ===== Ãß°¡: 1È¸¼º(Non-loop) ÆÄÆ¼Å¬ ÀÚµ¿ Á¤¸® ¿É¼Ç =====
+	// ===== ì¶”ê°€: 1íšŒì„±(Non-loop) íŒŒí‹°í´ ìë™ ì •ë¦¬ ì˜µì…˜ =====
 	[SerializeField] private bool autoDestroyWhenFinished = true;
 
 	private void Awake()
 	{
-		// ÀÚ½Å + ÀÚ½Ä Æ÷ÇÔ
+		// ìì‹  + ìì‹ í¬í•¨
 		systems = GetComponentsInChildren<ParticleSystem>(true);
 
-		// ===== Ãß°¡: Stop ¿äÃ»ÀÌ ¾ø¾îµµ(=1È¸¼º ½ºÆÄÅ©) ÀÚ¿¬ ¼Ò¸ê ½Ã ÀÚµ¿ ÆÄ±« =====
+		// ===== ì¶”ê°€: Stop ìš”ì²­ì´ ì—†ì–´ë„(=1íšŒì„± ìŠ¤íŒŒí¬) ìì—° ì†Œë©¸ ì‹œ ìë™ íŒŒê´´ =====
 		if (autoDestroyWhenFinished)
 			StartCoroutine(AutoDestroyWhenAllDead_IfNonLoop());
 	}
 
-	// ParticleManager°¡ È£Ãâ
+	// ParticleManagerê°€ í˜¸ì¶œ
 	public void RequestStop()
 	{
 		if (stopRequested)
@@ -34,7 +34,7 @@ public class ParticleAutoDestroy : MonoBehaviour
 			return;
 		}
 
-		// 1) »õ ÆÄÆ¼Å¬ »ı¼º ÁßÁö
+		// 1) ìƒˆ íŒŒí‹°í´ ìƒì„± ì¤‘ì§€
 		for (int i = 0; i < systems.Length; i++)
 		{
 			if (systems[i] == null)
@@ -43,14 +43,14 @@ public class ParticleAutoDestroy : MonoBehaviour
 			systems[i].Stop(true, ParticleSystemStopBehavior.StopEmitting);
 		}
 
-		// 2) ÀüºÎ Á×À» ¶§±îÁö °¨½Ã
+		// 2) ì „ë¶€ ì£½ì„ ë•Œê¹Œì§€ ê°ì‹œ
 		StartCoroutine(WaitUntilAllDead());
 	}
 
-	// ===== Ãß°¡: Non-loop ÆÄÆ¼Å¬Àº Stop ¿äÃ» ¾øÀÌµµ ³¡³ª¸é Á¦°Å =====
+	// ===== ì¶”ê°€: Non-loop íŒŒí‹°í´ì€ Stop ìš”ì²­ ì—†ì´ë„ ëë‚˜ë©´ ì œê±° =====
 	private IEnumerator AutoDestroyWhenAllDead_IfNonLoop()
 	{
-		// ·çÇÁ ÆÄÆ¼Å¬ÀÌ¸é ¿©±â¼­ ÀÚµ¿ Á¦°ÅÇÏ¸é ¾È µÊ(°è¼Ó »ì¾ÆÀÖÀ½)
+		// ë£¨í”„ íŒŒí‹°í´ì´ë©´ ì—¬ê¸°ì„œ ìë™ ì œê±°í•˜ë©´ ì•ˆ ë¨(ê³„ì† ì‚´ì•„ìˆìŒ)
 		if (systems == null || systems.Length == 0)
 			yield break;
 
@@ -69,11 +69,11 @@ public class ParticleAutoDestroy : MonoBehaviour
 			}
 		}
 
-		// ·çÇÁ¸é Stop(RequestStop)·Î¸¸ Á¤¸®
+		// ë£¨í”„ë©´ Stop(RequestStop)ë¡œë§Œ ì •ë¦¬
 		if (anyLoop)
 			yield break;
 
-		// Non-loop: ÀÚ¿¬ ¼Ò¸ê±îÁö ´ë±â ÈÄ Á¦°Å
+		// Non-loop: ìì—° ì†Œë©¸ê¹Œì§€ ëŒ€ê¸° í›„ ì œê±°
 		while (true)
 		{
 			if (stopRequested)
@@ -105,7 +105,7 @@ public class ParticleAutoDestroy : MonoBehaviour
 
 	private IEnumerator WaitUntilAllDead()
 	{
-		// IsAlive(true) : ÀÚ½Ä Æ÷ÇÔ
+		// IsAlive(true) : ìì‹ í¬í•¨
 		while (true)
 		{
 			bool anyAlive = false;

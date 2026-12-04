@@ -1,4 +1,4 @@
-// VfxEventProxy.cs////½ºÆ½¸Ç ÇÁ¸®ÆÕ¿¡ µé¾î°¥ ÄÚµå. ¸Å°³º¯¼ö int °ª ÆĞÅ·À¸·Î º¯È¯ÇÔ.
+// VfxEventProxy.cs////ìŠ¤í‹±ë§¨ í”„ë¦¬íŒ¹ì— ë“¤ì–´ê°ˆ ì½”ë“œ. ë§¤ê°œë³€ìˆ˜ int ê°’ íŒ¨í‚¹ìœ¼ë¡œ ë³€í™˜í•¨.
 using UnityEngine;
 
 public class VfxEventProxy : MonoBehaviour
@@ -8,10 +8,10 @@ public class VfxEventProxy : MonoBehaviour
     private void Awake()
     {
         if (particleManager == null)
-            particleManager = FindAnyObjectByType<ParticleManager>();//ÆÄÆ¼Å¬ ¸Å´ÏÀú Ã£°í
+            particleManager = FindAnyObjectByType<ParticleManager>();//íŒŒí‹°í´ ë§¤ë‹ˆì € ì°¾ê³ 
     }
 
-    // 1°³ÀÇ int¿¡ vfxId/socket/policy¸¦ ÆĞÅ·ÇØ¼­ Àü´Ş
+    // 1ê°œì˜ intì— vfxId/socket/policyë¥¼ íŒ¨í‚¹í•´ì„œ ì „ë‹¬
     // packed = vfxId | (socket << 8) | (policy << 16)
     private void VFX_StartOnSocket_Packed(int packed)
     {
@@ -19,11 +19,11 @@ public class VfxEventProxy : MonoBehaviour
 
         Unpack(packed, out ParticleManager.VfxId vfxId, out ParticleManager.VfxSocket socket, out ParticleManager.VfxStopPolicy policy);
 
-        // Start´Â policy ¹«½Ã(ÄÑ±â)
+        // StartëŠ” policy ë¬´ì‹œ(ì¼œê¸°)
         particleManager.PlayOnSocket(gameObject.name, vfxId, socket, Vector3.zero, Quaternion.identity);
     }
 
-    private void VFX_StopOnSocket_Packed(int packed)//ÆĞÅ·µÈ vfx ¸ØÃß±â
+    private void VFX_StopOnSocket_Packed(int packed)//íŒ¨í‚¹ëœ vfx ë©ˆì¶”ê¸°
     {
         if (particleManager == null) return;
 
@@ -31,7 +31,7 @@ public class VfxEventProxy : MonoBehaviour
         particleManager.StopOnSocket(gameObject.name, vfxId, socket, policy);
     }
 
-    // Åõ»çÃ¼ ¹ß»ç: vfxId/socket¸¸ ÇÊ¿äÇÏ´Ï policy´Â 0À¸·Î µÖµµ µÊ
+    // íˆ¬ì‚¬ì²´ ë°œì‚¬: vfxId/socketë§Œ í•„ìš”í•˜ë‹ˆ policyëŠ” 0ìœ¼ë¡œ ë‘¬ë„ ë¨
     private void VFX_SpawnProjectile_Packed(int packed)
     {
         if (particleManager == null) return;
@@ -40,7 +40,7 @@ public class VfxEventProxy : MonoBehaviour
         particleManager.SpawnProjectileFromSocket(gameObject.name, vfxId, transform, socket);
     }
 
-    private void Unpack(int packed, out ParticleManager.VfxId vfxId, out ParticleManager.VfxSocket socket, out ParticleManager.VfxStopPolicy policy)//int°ª unpack ÇØ¼­ ¹Ş¾Æ¿À±â
+    private void Unpack(int packed, out ParticleManager.VfxId vfxId, out ParticleManager.VfxSocket socket, out ParticleManager.VfxStopPolicy policy)//intê°’ unpack í•´ì„œ ë°›ì•„ì˜¤ê¸°
     {
         int id = (packed) & 0xFF;
         int so = (packed >> 8) & 0xFF;
@@ -51,12 +51,12 @@ public class VfxEventProxy : MonoBehaviour
         policy = (ParticleManager.VfxStopPolicy)po;
     }
 
-    // ¿¡µğÅÍ¿¡¼­ ¼ıÀÚ °è»êÀÌ ±ÍÂúÀ¸¸é ¾Æ·¡ ÇïÆÛ¸¦ Debug·Î Âï¾î¼­ ¾²¸é µÊ
+    // ì—ë””í„°ì—ì„œ ìˆ«ì ê³„ì‚°ì´ ê·€ì°®ìœ¼ë©´ ì•„ë˜ í—¬í¼ë¥¼ Debugë¡œ ì°ì–´ì„œ ì“°ë©´ ë¨
     private static int Pack(ParticleManager.VfxId vfxId, ParticleManager.VfxSocket socket, ParticleManager.VfxStopPolicy policy)
     {
         return ((int)vfxId & 0xFF) | (((int)socket & 0xFF) << 8) | (((int)policy & 0xFF) << 16);
     }
-    // Idle / Knockdown º¹±Í¿ë
+    // Idle / Knockdown ë³µê·€ìš©
     private void VFX_ClearAll()
     {
         if (particleManager == null)

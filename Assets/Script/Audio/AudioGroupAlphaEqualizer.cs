@@ -9,7 +9,7 @@ public class AudioGroupAlphaEqualizer : MonoBehaviour
     [SerializeField] private AudioMixerGroup targetGroup;
     [SerializeField] private bool autoFindSources = true;
 
-    [Tooltip("autoFindSources°¡ ²¨Á®ÀÖÀ» ¶§ Á÷Á¢ ³Ö¾îÁÖ¼¼¿ä. (´Ü, ÀÌ ÄÄÆ÷³ÍÆ®´Â 'Ã¹ ¹øÂ° ¼Ò½º'¸¸ »ç¿ëÇÕ´Ï´Ù)")]
+    [Tooltip("autoFindSourcesê°€ êº¼ì ¸ìˆì„ ë•Œ ì§ì ‘ ë„£ì–´ì£¼ì„¸ìš”. (ë‹¨, ì´ ì»´í¬ë„ŒíŠ¸ëŠ” 'ì²« ë²ˆì§¸ ì†ŒìŠ¤'ë§Œ ì‚¬ìš©í•©ë‹ˆë‹¤)")]
     [SerializeField] private List<AudioSource> sources = new();
 
     [Header("Sprite Renderers (apply alpha/scale)")]
@@ -22,13 +22,13 @@ public class AudioGroupAlphaEqualizer : MonoBehaviour
     [Header("Scale (Optional)")]
     [SerializeField] private bool enableScale = true;
 
-    [Tooltip("°¢ Å¸°ÙÀÇ '±âÁØ ½ºÄÉÀÏ'¿¡ °öÇØÁú ÃÖ¼Ò ¹èÀ²")]
+    [Tooltip("ê° íƒ€ê²Ÿì˜ 'ê¸°ì¤€ ìŠ¤ì¼€ì¼'ì— ê³±í•´ì§ˆ ìµœì†Œ ë°°ìœ¨")]
     [SerializeField] private Vector3 minScaleMultiplier = Vector3.one;
 
-    [Tooltip("°¢ Å¸°ÙÀÇ '±âÁØ ½ºÄÉÀÏ'¿¡ °öÇØÁú ÃÖ´ë ¹èÀ²")]
+    [Tooltip("ê° íƒ€ê²Ÿì˜ 'ê¸°ì¤€ ìŠ¤ì¼€ì¼'ì— ê³±í•´ì§ˆ ìµœëŒ€ ë°°ìœ¨")]
     [SerializeField] private Vector3 maxScaleMultiplier = new Vector3(1.15f, 1.15f, 1f);
 
-    [Tooltip("Å¸°Ù¿¡ ¿ø·¡ °É·ÁÀÖ´ø localScaleÀ» ±âÁØ ½ºÄÉÀÏ·Î Ä³½ÃÇØ¼­ ±× °ª¿¡ ¹èÀ²À» °öÇÕ´Ï´Ù.")]
+    [Tooltip("íƒ€ê²Ÿì— ì›ë˜ ê±¸ë ¤ìˆë˜ localScaleì„ ê¸°ì¤€ ìŠ¤ì¼€ì¼ë¡œ ìºì‹œí•´ì„œ ê·¸ ê°’ì— ë°°ìœ¨ì„ ê³±í•©ë‹ˆë‹¤.")]
     [SerializeField] private bool useInitialScaleAsBase = true;
 
     [Header("Tuning")]
@@ -40,16 +40,16 @@ public class AudioGroupAlphaEqualizer : MonoBehaviour
     [SerializeField, Range(0.001f, 2f)] private float release = 0.12f;
 
     [Header("Playlist (Single AudioSource)")]
-    [Tooltip("Àç»ı¸ñ·Ï(·£´ı ¼ÅÇÃ)·Î »ç¿ëÇÒ AudioClipµé. '¸ñ·Ï ÀüÃ¼'¸¦ ÇÑ ¹ø¾¿ Àç»ıÇÑ µÚ ´Ù½Ã ¼ÅÇÃ ¹İº¹ÇÕ´Ï´Ù.")]
+    [Tooltip("ì¬ìƒëª©ë¡(ëœë¤ ì…”í”Œ)ë¡œ ì‚¬ìš©í•  AudioClipë“¤. 'ëª©ë¡ ì „ì²´'ë¥¼ í•œ ë²ˆì”© ì¬ìƒí•œ ë’¤ ë‹¤ì‹œ ì…”í”Œ ë°˜ë³µí•©ë‹ˆë‹¤.")]
     [SerializeField] private List<AudioClip> clipsToSpawn = new();
 
-    [Tooltip("true¸é OnEnable ½ÃÁ¡¿¡ ´ÜÀÏ AudioSource¸¦ ÀÚµ¿ »ı¼º/È®º¸ÇÕ´Ï´Ù.")]
+    [Tooltip("trueë©´ OnEnable ì‹œì ì— ë‹¨ì¼ AudioSourceë¥¼ ìë™ ìƒì„±/í™•ë³´í•©ë‹ˆë‹¤.")]
     [SerializeField] private bool spawnOnEnable = false;
 
-    [Tooltip("»ı¼ºµÈ AudioSource°¡ ºÙÀ» ºÎ¸ğ Transform. ºñ¿öµÎ¸é ÀÌ ¿ÀºêÁ§Æ® ¾Æ·¡¿¡ »ı¼ºµË´Ï´Ù.")]
+    [Tooltip("ìƒì„±ëœ AudioSourceê°€ ë¶™ì„ ë¶€ëª¨ Transform. ë¹„ì›Œë‘ë©´ ì´ ì˜¤ë¸Œì íŠ¸ ì•„ë˜ì— ìƒì„±ë©ë‹ˆë‹¤.")]
     [SerializeField] private Transform spawnRoot;
 
-    [Tooltip("È°¼ºÈ­(OnEnable) ½Ã Àç»ı¸ñ·ÏÀ» Áï½Ã ½ÃÀÛÇÒÁö.")]
+    [Tooltip("í™œì„±í™”(OnEnable) ì‹œ ì¬ìƒëª©ë¡ì„ ì¦‰ì‹œ ì‹œì‘í• ì§€.")]
     [SerializeField] private bool playOnSpawn = true;
 
     [SerializeField, Range(0f, 1f)] private float spawnedVolume = 1f;
@@ -58,17 +58,17 @@ public class AudioGroupAlphaEqualizer : MonoBehaviour
     [Tooltip("0=2D, 1=3D")]
     [SerializeField, Range(0f, 1f)] private float spawnedSpatialBlend = 0f;
 
-    [Tooltip("ºñÈ°¼ºÈ­(OnDisable)µÉ ¶§ 'ÀÌ ÄÄÆ÷³ÍÆ®°¡ »ı¼ºÇÑ' AudioSource¸¦ Á¤¸®ÇÒÁö.")]
+    [Tooltip("ë¹„í™œì„±í™”(OnDisable)ë  ë•Œ 'ì´ ì»´í¬ë„ŒíŠ¸ê°€ ìƒì„±í•œ' AudioSourceë¥¼ ì •ë¦¬í• ì§€.")]
     [SerializeField] private bool destroySpawnedOnDisable = false;
 
     private float[] _buffer;
     private float _smoothed01;
     private float _timer;
 
-    // ½ºÄÉÀÏ ±âÁØ°ª Ä³½Ã(Å¸°Ùº° ¿øº» localScale)
+    // ìŠ¤ì¼€ì¼ ê¸°ì¤€ê°’ ìºì‹œ(íƒ€ê²Ÿë³„ ì›ë³¸ localScale)
     private Vector3[] _baseScales;
 
-    // === ´ÜÀÏ ¼Ò½º + Àç»ı¸ñ·Ï »óÅÂ ===
+    // === ë‹¨ì¼ ì†ŒìŠ¤ + ì¬ìƒëª©ë¡ ìƒíƒœ ===
     private AudioSource _playlistSource;
     private bool _spawnedByThis;
 
@@ -88,7 +88,7 @@ public class AudioGroupAlphaEqualizer : MonoBehaviour
         if (autoFindSources)
             RefreshSources();
 
-        // Àç»ı¸ñ·Ï ÀÚµ¿ ½ÃÀÛ
+        // ì¬ìƒëª©ë¡ ìë™ ì‹œì‘
         if (playOnSpawn)
             StartPlaylistIfPossible(forcePickNew: false);
     }
@@ -107,7 +107,7 @@ public class AudioGroupAlphaEqualizer : MonoBehaviour
         AllocateBuffer();
         ClampAlphaRange();
 
-        // ÀÎ½ºÆåÅÍ¿¡¼­ targets ¼öÁ¤ ½Ã Ä³½Ã°¡ ²¿ÀÏ ¼ö ÀÖ¾î ÀÚµ¿ °»½Å
+        // ì¸ìŠ¤í™í„°ì—ì„œ targets ìˆ˜ì • ì‹œ ìºì‹œê°€ ê¼¬ì¼ ìˆ˜ ìˆì–´ ìë™ ê°±ì‹ 
         CacheBaseScalesIfNeeded(force: true);
     }
 
@@ -138,16 +138,16 @@ public class AudioGroupAlphaEqualizer : MonoBehaviour
     }
 
     // =========================
-    // Source °ü¸® (´ÜÀÏ À¯Áö)
+    // Source ê´€ë¦¬ (ë‹¨ì¼ ìœ ì§€)
     // =========================
 
     [ContextMenu("Refresh Sources (by AudioMixerGroup)")]
     public void RefreshSources()
     {
-        // ´ÜÀÏ ¼Ò½º Á¤Ã¥:
-        // 1) _playlistSource°¡ ÀÖÀ¸¸é ±×°ÍÀ» ÃÖ¿ì¼±
-        // 2) sources[0]ÀÌ ÀÖÀ¸¸é ±×°ÍÀ» »ç¿ë
-        // 3) targetGroupÀ¸·Î ¶ó¿ìÆÃµÈ ¾Æ¹« AudioSource³ª ÇÏ³ª¸¦ Ã£À½
+        // ë‹¨ì¼ ì†ŒìŠ¤ ì •ì±…:
+        // 1) _playlistSourceê°€ ìˆìœ¼ë©´ ê·¸ê²ƒì„ ìµœìš°ì„ 
+        // 2) sources[0]ì´ ìˆìœ¼ë©´ ê·¸ê²ƒì„ ì‚¬ìš©
+        // 3) targetGroupìœ¼ë¡œ ë¼ìš°íŒ…ëœ ì•„ë¬´ AudioSourceë‚˜ í•˜ë‚˜ë¥¼ ì°¾ìŒ
 
         AudioSource chosen = null;
 
@@ -216,7 +216,7 @@ public class AudioGroupAlphaEqualizer : MonoBehaviour
 
     private void EnsureSingleSource()
     {
-        // ÀÌ¹Ì È®º¸µÅ ÀÖÀ¸¸é ³¡
+        // ì´ë¯¸ í™•ë³´ë¼ ìˆìœ¼ë©´ ë
         if (GetPrimarySource()) return;
 
         Transform root = spawnRoot ? spawnRoot : transform;
@@ -226,7 +226,7 @@ public class AudioGroupAlphaEqualizer : MonoBehaviour
 
         var src = go.AddComponent<AudioSource>();
         src.playOnAwake = false;
-        src.loop = false; // Àç»ı¸ñ·Ï ÁøÇàÀ» À§ÇØ Ç×»ó false
+        src.loop = false; // ì¬ìƒëª©ë¡ ì§„í–‰ì„ ìœ„í•´ í•­ìƒ false
         src.volume = spawnedVolume;
         src.pitch = spawnedPitch;
         src.spatialBlend = spawnedSpatialBlend;
@@ -258,7 +258,7 @@ public class AudioGroupAlphaEqualizer : MonoBehaviour
     }
 
     // =========================
-    // Àç»ı¸ñ·Ï(·£´ı ¼ÅÇÃ) ·ÎÁ÷
+    // ì¬ìƒëª©ë¡(ëœë¤ ì…”í”Œ) ë¡œì§
     // =========================
 
     private bool HasPlaylist()
@@ -276,7 +276,7 @@ public class AudioGroupAlphaEqualizer : MonoBehaviour
 
         if (clipsToSpawn == null) return;
 
-        // null Å¬¸³Àº Á¦¿Ü
+        // null í´ë¦½ì€ ì œì™¸
         for (int i = 0; i < clipsToSpawn.Count; i++)
         {
             if (clipsToSpawn[i])
@@ -290,7 +290,7 @@ public class AudioGroupAlphaEqualizer : MonoBehaviour
             (_shuffleBag[i], _shuffleBag[j]) = (_shuffleBag[j], _shuffleBag[i]);
         }
 
-        // »çÀÌÅ¬ °æ°è¿¡¼­ °°Àº °î ¿¬¼Ó Àç»ı ¹æÁö(°¡´ÉÇÑ °æ¿ì)
+        // ì‚¬ì´í´ ê²½ê³„ì—ì„œ ê°™ì€ ê³¡ ì—°ì† ì¬ìƒ ë°©ì§€(ê°€ëŠ¥í•œ ê²½ìš°)
         if (_shuffleBag.Count > 1 && _shuffleBag[0] == _lastClipIndex)
             (_shuffleBag[0], _shuffleBag[1]) = (_shuffleBag[1], _shuffleBag[0]);
     }
@@ -303,15 +303,15 @@ public class AudioGroupAlphaEqualizer : MonoBehaviour
         if (!HasPlaylist())
             return false;
 
-        // bag ¼ÒÁø ½Ã Àç±¸¼º
+        // bag ì†Œì§„ ì‹œ ì¬êµ¬ì„±
         if (_bagCursor >= _shuffleBag.Count)
             RebuildShuffleBag();
 
-        // ±×·¡µµ ºñ¾úÀ¸¸é ½ÇÆĞ
+        // ê·¸ë˜ë„ ë¹„ì—ˆìœ¼ë©´ ì‹¤íŒ¨
         if (_shuffleBag.Count == 0)
             return false;
 
-        // (·±Å¸ÀÓ Áß ¸®½ºÆ®°¡ ¹Ù²î´Â °æ¿ì) ÀÎµ¦½º À¯È¿¼º ¹æ¾î
+        // (ëŸ°íƒ€ì„ ì¤‘ ë¦¬ìŠ¤íŠ¸ê°€ ë°”ë€ŒëŠ” ê²½ìš°) ì¸ë±ìŠ¤ ìœ íš¨ì„± ë°©ì–´
         for (int safety = 0; safety < _shuffleBag.Count; safety++)
         {
             if (_bagCursor >= _shuffleBag.Count)
@@ -346,14 +346,14 @@ public class AudioGroupAlphaEqualizer : MonoBehaviour
         var src = GetPrimarySource();
         if (!src)
         {
-            // spawnOnEnableÀÌ ²¨Á®ÀÖ°í, sourcesµµ ºñ¾îÀÖÀ¸¸é ¿©±â¼­ ¾Æ¹«°Íµµ ¸ø ÇÔ
+            // spawnOnEnableì´ êº¼ì ¸ìˆê³ , sourcesë„ ë¹„ì–´ìˆìœ¼ë©´ ì—¬ê¸°ì„œ ì•„ë¬´ê²ƒë„ ëª» í•¨
             return;
         }
 
         if (targetGroup != null)
             src.outputAudioMixerGroup = targetGroup;
 
-        // °­Á¦·Î »õ °îÀ» »Ì°Å³ª, ÇöÀç Å¬¸³ÀÌ ¾øÀ¸¸é ½ÃÀÛ
+        // ê°•ì œë¡œ ìƒˆ ê³¡ì„ ë½‘ê±°ë‚˜, í˜„ì¬ í´ë¦½ì´ ì—†ìœ¼ë©´ ì‹œì‘
         if (forcePickNew || src.clip == null)
             PlayNext(src);
         else if (!src.isPlaying)
@@ -367,7 +367,7 @@ public class AudioGroupAlphaEqualizer : MonoBehaviour
         if (!TryGetNextClip(out var next, out var idx))
             return;
 
-        src.loop = false; // Àç»ı¸ñ·Ï ÁøÇàÀ» À§ÇØ °­Á¦
+        src.loop = false; // ì¬ìƒëª©ë¡ ì§„í–‰ì„ ìœ„í•´ ê°•ì œ
         src.clip = next;
         src.time = 0f;
         src.Play();
@@ -384,10 +384,10 @@ public class AudioGroupAlphaEqualizer : MonoBehaviour
         if (!src)
             return;
 
-        // Àç»ıÀÌ ³¡³µÀ¸¸é ´ÙÀ½ °î
+        // ì¬ìƒì´ ëë‚¬ìœ¼ë©´ ë‹¤ìŒ ê³¡
         if (!src.isPlaying)
         {
-            // Ã³À½ ½ÃÀÛ »óÅÂ¸é bagµµ ÁØºñ
+            // ì²˜ìŒ ì‹œì‘ ìƒíƒœë©´ bagë„ ì¤€ë¹„
             if (_shuffleBag.Count == 0 || _bagCursor >= _shuffleBag.Count)
                 RebuildShuffleBag();
 
@@ -396,12 +396,12 @@ public class AudioGroupAlphaEqualizer : MonoBehaviour
     }
 
     // =========================
-    // ¸ŞÀÎ ¾÷µ¥ÀÌÆ®
+    // ë©”ì¸ ì—…ë°ì´íŠ¸
     // =========================
 
     private void Update()
     {
-        // Å¸°ÙÀÌ ¾ø¾îµµ Àç»ı¸ñ·ÏÀº ±¼·¯°¡¾ß ÇÏ¹Ç·Î ºĞ¸®
+        // íƒ€ê²Ÿì´ ì—†ì–´ë„ ì¬ìƒëª©ë¡ì€ êµ´ëŸ¬ê°€ì•¼ í•˜ë¯€ë¡œ ë¶„ë¦¬
         TickPlaylist();
 
         if (targets == null || targets.Count == 0) return;
@@ -417,18 +417,18 @@ public class AudioGroupAlphaEqualizer : MonoBehaviour
 
         float level01 = ComputeLevel01();
 
-        // °ø°İ/¸±¸®Áî ½º¹«µù(¾ËÆÄ/½ºÄÉÀÏ °øÅëÀ¸·Î »ç¿ë)
+        // ê³µê²©/ë¦´ë¦¬ì¦ˆ ìŠ¤ë¬´ë”©(ì•ŒíŒŒ/ìŠ¤ì¼€ì¼ ê³µí†µìœ¼ë¡œ ì‚¬ìš©)
         float t = updateInterval;
         float k = (level01 >= _smoothed01) ? attack : release;
         float lerp = 1f - Mathf.Exp(-t / Mathf.Max(0.0001f, k));
         _smoothed01 = Mathf.Lerp(_smoothed01, level01, lerp);
 
-        // 1) ¾ËÆÄ Àû¿ë
+        // 1) ì•ŒíŒŒ ì ìš©
         int alphaByte = Mathf.RoundToInt(Mathf.Lerp(minAlpha, maxAlpha, _smoothed01));
         alphaByte = Mathf.Clamp(alphaByte, 0, 255);
         float a = alphaByte / 255f;
 
-        // 2) ½ºÄÉÀÏ Àû¿ë(°°Àº _smoothed01 »ç¿ë)
+        // 2) ìŠ¤ì¼€ì¼ ì ìš©(ê°™ì€ _smoothed01 ì‚¬ìš©)
         Vector3 scaleMul = Vector3.Lerp(minScaleMultiplier, maxScaleMultiplier, _smoothed01);
 
         for (int i = 0; i < targets.Count; i++)
@@ -436,12 +436,12 @@ public class AudioGroupAlphaEqualizer : MonoBehaviour
             var sr = targets[i];
             if (!sr) continue;
 
-            // ¾ËÆÄ
+            // ì•ŒíŒŒ
             var c = sr.color;
             c.a = a;
             sr.color = c;
 
-            // ½ºÄÉÀÏ
+            // ìŠ¤ì¼€ì¼
             if (enableScale)
             {
                 Transform tr = sr.transform;
@@ -478,7 +478,7 @@ public class AudioGroupAlphaEqualizer : MonoBehaviour
         return Mathf.Clamp01(v01);
     }
 
-    // (¿É¼Ç) ·±Å¸ÀÓ¿¡ Àç»ı¸ñ·ÏÀ» ±³Ã¼ÇÏ°í Áï½Ã Àç»ı ½ÃÀÛÇÏ°í ½ÍÀ» ¶§ È£Ãâ¿ë
+    // (ì˜µì…˜) ëŸ°íƒ€ì„ì— ì¬ìƒëª©ë¡ì„ êµì²´í•˜ê³  ì¦‰ì‹œ ì¬ìƒ ì‹œì‘í•˜ê³  ì‹¶ì„ ë•Œ í˜¸ì¶œìš©
     public void SetPlaylistAndPlay(List<AudioClip> newPlaylist, bool forcePickNew = true)
     {
         clipsToSpawn = newPlaylist;

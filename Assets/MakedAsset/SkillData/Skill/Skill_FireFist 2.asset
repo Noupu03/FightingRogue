@@ -16,8 +16,13 @@ MonoBehaviour:
   lastAnime:
   - Skill_FireFist
   command:
-  - keyData: 17
-    timeData: 3
+  - keyData: 2
+  - keyData: 10
+  - keyData: 8
+  - keyData: 16
   anim: {fileID: 7400000, guid: bf08a8a5d83314548a4a95efa539a154, type: 2}
   skillCost: 0
+  displayName: "\ud654\uc5fc\uad8c 2\ud0c0"
+  description: "\ud654\uc5fc\uad8c\uc5d0 \uc774\uc5b4 \uc501\ub2c8\ub2e4."
+  requires: {fileID: 11400000, guid: a68c9347b0674b94dbf9bcd62ae40152, type: 2}
   baseSkill: {fileID: 0}

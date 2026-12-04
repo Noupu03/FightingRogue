@@ -14,12 +14,12 @@ public class MatchMenu : MonoBehaviour
     private Transform canvas;
     private GameObject shade;
     private TextMeshProUGUI banner;
-    private MenuPage pause;
-    private MenuPage settings;
-    private MenuPage controls;
-    private MenuPage current;
+    private MenuScreens screens;
+    private MenuPage moves;
     private bool matchOver;
-    private bool paused;
+    private GameObject selectionBeforePause;
+
+    public static bool IsPaused { get; private set; }
 
     public static MatchMenu Create(PlayerManager players)
     {
@@ -31,6 +31,7 @@ public class MatchMenu : MonoBehaviour
 
     private void Build()
     {
+        IsPaused = false;
         FlowUI.EnsureEventSystem();
 
         // 해상도를 바꿔도 대전 화면 UI 가 같은 배치로 보이게 한다.
@@ -52,16 +53,17 @@ public class MatchMenu : MonoBehaviour
         FlowUI.Stretch(banner.rectTransform);
         banner.gameObject.SetActive(false);
 
-        pause = new MenuPage(canvas, "Pause");
+        var pause = new MenuPage(canvas, "Pause");
         pause.Text("일시정지", 80f, Color.white, 140f);
         pause.Button("계속하기", Resume);
-        pause.Button("설정", () => Open(settings));
-        pause.Button("조작법", () => Open(controls));
+        pause.Button("기술표", () => screens.Open(moves));
+        pause.Button("설정", () => screens.OpenSettings());
+        pause.Button("조작법", () => screens.OpenControls());
         pause.Button("타이틀로", GameFlow.LoadTitle);
         pause.Button("게임 종료", GameFlow.Quit);
 
-        settings = CommonPages.Settings(canvas, () => Open(pause));
-        controls = CommonPages.Controls(canvas, () => Open(pause));
+        screens = new MenuScreens(canvas, pause);
+        moves = MoveListPage.Create(canvas, players, () => screens.OpenHome());
     }
 
     private void Start()
@@ -69,31 +71,35 @@ public class MatchMenu : MonoBehaviour
         GameSettings.ApplyAudio();
     }
 
+    private void OnDestroy()
+    {
+        IsPaused = false;
+    }
+
     private void Update()
     {
+        if (KeyCapture.Active) return;
+
         Keyboard keyboard = Keyboard.current;
         if (!matchOver && keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
         {
-            if (!paused) Pause();
-            else if (current != pause) Open(pause);
-            else Resume();
+            if (!IsPaused) Pause();
+            else if (!screens.Back()) Resume();
         }
 
-        current?.KeepSelection();
+        screens.Current?.KeepSelection();
     }
 
     private void LateUpdate()
     {
         // 히트스톱이 끝나며 시간을 다시 흐르게 해도 일시정지는 유지한다.
-        if (paused) Time.timeScale = 0f;
+        if (IsPaused) Time.timeScale = 0f;
     }
 
     public void ShowResult(int winnerIndex, int p1Wins, int p2Wins)
     {
         if (matchOver) return;
         matchOver = true;
-
-        players.SetMenuLock(true);
         StartCoroutine(ResultRoutine(winnerIndex, p1Wins, p2Wins));
     }
 
@@ -106,6 +112,7 @@ public class MatchMenu : MonoBehaviour
         // 마지막 타격 연출을 보여 준 뒤 결과를 띄운다.
         yield return new WaitForSecondsRealtime(ResultDelaySeconds);
 
+        players.SetMenuLock(true);
         banner.gameObject.SetActive(false);
         shade.SetActive(true);
 
@@ -115,35 +122,27 @@ public class MatchMenu : MonoBehaviour
         result.Button("타이틀로", GameFlow.LoadTitle);
         result.Button("다시 하기", GameFlow.StartMatch);
         result.Button("게임 종료", GameFlow.Quit);
-        Open(result);
+        screens.Open(result);
     }
 
     private void Pause()
     {
-        paused = true;
+        IsPaused = true;
+        selectionBeforePause = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
         players.SetMenuLock(true);
         Time.timeScale = 0f;
         shade.SetActive(true);
-        Open(pause);
+        screens.OpenHome();
     }
 
     private void Resume()
     {
-        paused = false;
-
-        current?.Hide();
-        current = null;
-        if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
+        IsPaused = false;
+        screens.Close();
+        if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(selectionBeforePause);
 
         shade.SetActive(false);
         Time.timeScale = 1f;
         players.SetMenuLock(false);
-    }
-
-    private void Open(MenuPage page)
-    {
-        current?.Hide();
-        current = page;
-        current.Show();
     }
 }

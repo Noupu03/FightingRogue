@@ -4,16 +4,16 @@ using UnityEngine;
 [ExecuteAlways]
 public class RendererColorSetManager : MonoBehaviour
 {
-    // A/B: RGB °¢ Ã¤³Î ÃÖ¼Ò 50(0~255 ±âÁØ) ÀÌ»ó
+    // A/B: RGB ê° ì±„ë„ ìµœì†Œ 50(0~255 ê¸°ì¤€) ì´ìƒ
     private const float MIN_AB_RGB_01 = 50f / 255f;
 
-    // C End Color: ¾ËÆÄ ÃÖ´ë 100(0~255 ±âÁØ) ÀÌÇÏ
+    // C End Color: ì•ŒíŒŒ ìµœëŒ€ 100(0~255 ê¸°ì¤€) ì´í•˜
     private const float MAX_C_END_A_01 = 100f / 255f;
 
     [System.Serializable]
     public class SetA
     {
-        [Tooltip("A ¼¼Æ® »ö. ¾ËÆÄ´Â °íÁ¤(¼öÁ¤ ºÒ°¡), RGB´Â °¢ Ã¤³Î ÃÖ¼Ò 50 ÀÌ»óÀ¸·Î °­Á¦µË´Ï´Ù.")]
+        [Tooltip("A ì„¸íŠ¸ ìƒ‰. ì•ŒíŒŒëŠ” ê³ ì •(ìˆ˜ì • ë¶ˆê°€), RGBëŠ” ê° ì±„ë„ ìµœì†Œ 50 ì´ìƒìœ¼ë¡œ ê°•ì œë©ë‹ˆë‹¤.")]
         public Color color = Color.white;
 
         [Header("Targets")]
@@ -24,7 +24,7 @@ public class RendererColorSetManager : MonoBehaviour
     [System.Serializable]
     public class SetB
     {
-        [Tooltip("B ¼¼Æ® »ö. ¾ËÆÄ´Â °íÁ¤(¼öÁ¤ ºÒ°¡), RGB´Â °¢ Ã¤³Î ÃÖ¼Ò 50 ÀÌ»óÀ¸·Î °­Á¦µË´Ï´Ù.")]
+        [Tooltip("B ì„¸íŠ¸ ìƒ‰. ì•ŒíŒŒëŠ” ê³ ì •(ìˆ˜ì • ë¶ˆê°€), RGBëŠ” ê° ì±„ë„ ìµœì†Œ 50 ì´ìƒìœ¼ë¡œ ê°•ì œë©ë‹ˆë‹¤.")]
         public Color color = Color.white;
 
         [Header("Targets")]
@@ -34,10 +34,10 @@ public class RendererColorSetManager : MonoBehaviour
     [System.Serializable]
     public class SetC
     {
-        [Tooltip("C ¼¼Æ® Trail Start Color (¾ËÆÄ Æ÷ÇÔ ÀÚÀ¯)")]
+        [Tooltip("C ì„¸íŠ¸ Trail Start Color (ì•ŒíŒŒ í¬í•¨ ììœ )")]
         public Color startColor = Color.white;
 
-        [Tooltip("C ¼¼Æ® Trail End Color (¾ËÆÄ´Â 100 ÀÌÇÏ·Î »óÇÑ °íÁ¤)")]
+        [Tooltip("C ì„¸íŠ¸ Trail End Color (ì•ŒíŒŒëŠ” 100 ì´í•˜ë¡œ ìƒí•œ ê³ ì •)")]
         public Color endColor = Color.white;
 
         [Header("Targets")]
@@ -56,11 +56,11 @@ public class RendererColorSetManager : MonoBehaviour
 
     private void OnValidate()
     {
-        // A/B: ¾ËÆÄ °íÁ¤ + RGB ÃÖ¼Ò°ª °­Á¦
+        // A/B: ì•ŒíŒŒ ê³ ì • + RGB ìµœì†Œê°’ ê°•ì œ
         A.color = NormalizeABColor(A.color);
         B.color = NormalizeABColor(B.color);
 
-        // C End: ¾ËÆÄ »óÇÑ 100 ÀÌÇÏ °­Á¦
+        // C End: ì•ŒíŒŒ ìƒí•œ 100 ì´í•˜ ê°•ì œ
         C.endColor = ClampCEndAlpha(C.endColor);
 
         ApplyAll();
@@ -78,7 +78,7 @@ public class RendererColorSetManager : MonoBehaviour
     {
         Color rgb = NormalizeABColor(A.color);
 
-        // SpriteRenderer.color: ±âÁ¸ ¾ËÆÄ À¯Áö, RGB¸¸ ¼¼Æ® °ªÀ¸·Î Àû¿ë
+        // SpriteRenderer.color: ê¸°ì¡´ ì•ŒíŒŒ ìœ ì§€, RGBë§Œ ì„¸íŠ¸ ê°’ìœ¼ë¡œ ì ìš©
         for (int i = 0; i < A.sprites.Count; i++)
         {
             var sr = A.sprites[i];
@@ -88,7 +88,7 @@ public class RendererColorSetManager : MonoBehaviour
             sr.color = new Color(rgb.r, rgb.g, rgb.b, prevA);
         }
 
-        // LineRenderer.startColor: ±âÁ¸ ¾ËÆÄ À¯Áö, RGB¸¸ ¼¼Æ® °ªÀ¸·Î Àû¿ë
+        // LineRenderer.startColor: ê¸°ì¡´ ì•ŒíŒŒ ìœ ì§€, RGBë§Œ ì„¸íŠ¸ ê°’ìœ¼ë¡œ ì ìš©
         for (int i = 0; i < A.lines.Count; i++)
         {
             var lr = A.lines[i];
@@ -103,7 +103,7 @@ public class RendererColorSetManager : MonoBehaviour
     {
         Color rgb = NormalizeABColor(B.color);
 
-        // LineRenderer.endColor: ±âÁ¸ ¾ËÆÄ À¯Áö, RGB¸¸ ¼¼Æ® °ªÀ¸·Î Àû¿ë
+        // LineRenderer.endColor: ê¸°ì¡´ ì•ŒíŒŒ ìœ ì§€, RGBë§Œ ì„¸íŠ¸ ê°’ìœ¼ë¡œ ì ìš©
         for (int i = 0; i < B.lines.Count; i++)
         {
             var lr = B.lines[i];
@@ -116,7 +116,7 @@ public class RendererColorSetManager : MonoBehaviour
 
     public void ApplyC()
     {
-        // C End ¾ËÆÄ »óÇÑÀ» Àû¿ë Á÷Àü¿¡µµ º¸Àå
+        // C End ì•ŒíŒŒ ìƒí•œì„ ì ìš© ì§ì „ì—ë„ ë³´ì¥
         Color start = C.startColor;
         Color end = ClampCEndAlpha(C.endColor);
 
@@ -134,10 +134,10 @@ public class RendererColorSetManager : MonoBehaviour
 
     private static Color NormalizeABColor(Color c)
     {
-        // ¾ËÆÄ ¼öÁ¤ ºÒ°¡: 1·Î °íÁ¤(ÀÎ½ºÆåÅÍ¿¡¼­ ¹Ù²ãµµ µÇµ¹¾Æ°¨)
+        // ì•ŒíŒŒ ìˆ˜ì • ë¶ˆê°€: 1ë¡œ ê³ ì •(ì¸ìŠ¤í™í„°ì—ì„œ ë°”ê¿”ë„ ë˜ëŒì•„ê°)
         c.a = 1f;
 
-        // RGB °¢ Ã¤³Î ÃÖ¼Ò°ª º¸Á¤(¾îµÎ¿öÁö´Â °Í ¹æÁö)
+        // RGB ê° ì±„ë„ ìµœì†Œê°’ ë³´ì •(ì–´ë‘ì›Œì§€ëŠ” ê²ƒ ë°©ì§€)
         c.r = Mathf.Max(c.r, MIN_AB_RGB_01);
         c.g = Mathf.Max(c.g, MIN_AB_RGB_01);
         c.b = Mathf.Max(c.b, MIN_AB_RGB_01);

@@ -18,10 +18,7 @@ MonoBehaviour:
   - Idle
   command:
   - keyData: 2
-    timeData: 0
   - keyData: 10
-    timeData: 0
   - keyData: 264
-    timeData: 0
   anim: {fileID: 7400000, guid: 617ac8dd5e5f47048b18bb3ea2105253, type: 2}
   skillCost: 0

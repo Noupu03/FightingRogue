@@ -15,8 +15,12 @@ MonoBehaviour:
   skillName: Stand_HeavyPunch
   lastAnime:
   - Idle
+  - Run
   command:
   - keyData: 128
-    timeData: 1
   anim: {fileID: 7400000, guid: c4834a4f228d6624c9ea2117ee88aae7, type: 2}
   skillCost: 0
+  displayName: "\uac15 \ud380\uce58"
+  description: ""
+  requires: {fileID: 0}
+  baseSkill: {fileID: 0}

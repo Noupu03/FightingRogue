@@ -17,8 +17,15 @@ MonoBehaviour:
   - Idle
   - Run
   command:
-  - keyData: 264
-    timeData: 3
+  - keyData: 8
+  - keyData: 0
+  - keyData: 8
+  - keyData: 0
+  - keyData: 8
+  - keyData: 256
   anim: {fileID: 7400000, guid: 048652861ad5fa3478c2f0c0263c75c6, type: 2}
   skillCost: 5
+  displayName: "\ubc88 \ub108\ud074"
+  description: "\uac8c\uc774\uc9c0\uac00 \uac00\ub4dd \ucc28\uc57c \ud569\ub2c8\ub2e4. \uae38\uac8c \ub3cc\uc9c4\ud558\ub294 \uc77c\uaca9\uc785\ub2c8\ub2e4."
+  requires: {fileID: 0}
   baseSkill: {fileID: 0}

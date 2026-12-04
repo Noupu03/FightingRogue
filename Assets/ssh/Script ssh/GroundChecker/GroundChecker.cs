@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class GroundChecker : MonoBehaviour//raycast¸¦ ÀÌ¿ëÇÑ ÇÃ·¹ÀÌ¾î°¡ ¶¥ÀÎÁö ¾Æ´ÑÁö Ã¼Å©ÇÔ(ÇÁ¸®ÆÕ ¾È¿¡ µé¾î°¡¾ßÇÔ.)
+public class GroundChecker : MonoBehaviour//raycastë¥¼ ì´ìš©í•œ í”Œë ˆì´ì–´ê°€ ë•…ì¸ì§€ ì•„ë‹Œì§€ ì²´í¬í•¨(í”„ë¦¬íŒ¹ ì•ˆì— ë“¤ì–´ê°€ì•¼í•¨.)
 {
     public PlayerManager manager;
     public int playerIndex;
@@ -13,21 +13,13 @@ public class GroundChecker : MonoBehaviour//raycast¸¦ ÀÌ¿ëÇÑ ÇÃ·¹ÀÌ¾î°¡ ¶¥ÀÎÁö ¾
     [Header("Hysteresis")]
     [SerializeField] private float groundedBufferTime = 0.05f;
 
-    private bool lastReportedGrounded;
     private float ungroundedTimer;
 
     void FixedUpdate()
     {
         if (manager == null) return;
 
-        bool rawGrounded = CheckGrounded();
-        bool bufferedGrounded = ApplyHysteresis(rawGrounded);
-
-        //if (bufferedGrounded != lastReportedGrounded)
-        //{
-            lastReportedGrounded = bufferedGrounded;
-            manager.SetGrounded(playerIndex, bufferedGrounded);
-        //}
+        manager.SetGrounded(playerIndex, ApplyHysteresis(CheckGrounded()));
     }
 
     bool ApplyHysteresis(bool rawGrounded)

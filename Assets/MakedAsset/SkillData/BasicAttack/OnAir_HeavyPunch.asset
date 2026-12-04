@@ -17,6 +17,9 @@ MonoBehaviour:
   - OnAir
   command:
   - keyData: 128
-    timeData: 1
   anim: {fileID: 7400000, guid: d245b6f044f1b2342bd59081025d8bcc, type: 2}
   skillCost: 0
+  displayName: "\uacf5\uc911 \uac15"
+  description: "\ub9de\uc740 \uc0c1\ub300\ub97c \uc4f0\ub7ec\ub728\ub9bd\ub2c8\ub2e4."
+  requires: {fileID: 0}
+  baseSkill: {fileID: 0}

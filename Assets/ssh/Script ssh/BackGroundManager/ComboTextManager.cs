@@ -2,167 +2,73 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 
+// Ìïú ÌîåÎ†àÏù¥Ïñ¥Í∞Ä Ïù¥Ïñ¥ Í∞ÄÍ≥† ÏûàÎäî ÏΩ§Î≥¥ Ïàò ÌëúÏãú. MatchHud Í∞Ä ÌîåÎ†àÏù¥Ïñ¥ÎßàÎã§ ÌïòÎÇòÏî© ÎßåÎì†Îã§.
 [RequireComponent(typeof(TMP_Text))]
 public class ComboTextManager : MonoBehaviour
 {
-    private TMP_Text comboText;
-    private Coroutine routine;
+    private const float HoldSeconds = 0.8f;
+    private const float FadeSeconds = 0.5f;
 
-    [Header("Timing")]
-    [SerializeField] private float holdSeconds = 1f;
-    [SerializeField] private float fadeSeconds = 2f;   // 2√  ∆‰¿ÃµÂ
+    private static readonly Color FinisherColor = new Color(1f, 0.15f, 0.15f);
 
-    [Header("Font Size Scaling (Combo 0 -> 10)")]
-    [SerializeField] private float minFontSize = 3f;    // 0 (¡§±‘»≠ 0)
-    [SerializeField] private float maxFontSize = 3.5f;  // 1 (¡§±‘»≠ 1)
-
-    [Header("Colors (Inspector Tuning)")]
-    [SerializeField] private Color32 normalColor = new Color32(255, 255, 255, 255);
-    [SerializeField] private Color32 knockDownColor = new Color32(255, 0, 0, 255);
-
-    [Header("Alpha Rules")]
-    [SerializeField, Range(0, 25)] private int minAlpha = 0;
-    [SerializeField, Range(0, 50)] private int alphaPerComboStep = 5;
-
-    [Header("Fade Curve")]
-    [Tooltip("X=Ω√∞£(0~1), Y=∫Ò¿≤(1°Ê0). æÀ∆ƒ/∆˘∆Æ ∏µŒ µø¿œ ∞Óº± ªÁøÎ")]
-    [SerializeField]
-    private AnimationCurve fadeCurve =
-        new AnimationCurve(
-            new Keyframe(0.00f, 1.00f, 0f, -12f),
-            new Keyframe(0.05f, 0.35f, 0f, -10f),
-            new Keyframe(0.15f, 0.15f, 0f, -6f),
-            new Keyframe(1.00f, 0.00f, 0f, 0f)
-        );
-
-    private int comboUiVersion = 0;
-    private bool pendingResetToZero = false;
+    private TMP_Text label;
+    private Color color = Color.white;
+    private Coroutine fading;
 
     private void Awake()
     {
-        comboText = GetComponent<TMP_Text>();
-        ResetComboImmediate();
+        label = GetComponent<TMP_Text>();
+        label.text = "";
     }
 
-    // ƒﬁ∫∏ ¡ı∞°/∞ªΩ≈
-    public void SetCombo(int combo, bool endByKnockDown)
+    public void SetColor(Color playerColor)
     {
-        if (comboText == null) return;
-
-        pendingResetToZero = false;
-        comboUiVersion += 1;
-        int myVersion = comboUiVersion;
-
-        combo = Mathf.Clamp(combo, 0, 10);
-
-        // ƒﬁ∫∏(0~10) -> ∆˘∆Æ( min~max )
-        float combo01 = combo / 10f;
-        comboText.fontSize = Mathf.Lerp(minFontSize, maxFontSize, combo01);
-
-        comboText.text = combo.ToString("00");
-
-        int a = minAlpha + (combo * alphaPerComboStep);
-        a = Mathf.Clamp(a, 0, 255);
-        byte comboAlpha = (byte)a;
-
-        Color32 c = endByKnockDown ? knockDownColor : normalColor;
-        c.a = comboAlpha;
-        comboText.color = c;
-
-        if (routine != null) StopCoroutine(routine);
-        routine = StartCoroutine(Co_HoldThenFadeToZero(myVersion));
+        color = playerColor;
     }
 
-    // ƒﬁ∫∏ ≤˜±Ë Ω≈»£
-    public void BreakCombo()
+    // Îëê Î≤àÏß∏ ÌÉÄÍ≤©Î∂ÄÌÑ∞ Î≥¥Ïó¨ Ï§ÄÎã§. finisher Îäî ÎÑâÎã§Ïö¥ÏúºÎ°ú ÎÅùÎÇòÎäî ÌÉÄÍ≤©.
+    public void Show(int hits, bool finisher)
     {
-        if (comboText == null) return;
+        if (hits < 2) return;
 
-        pendingResetToZero = true;
-
-        comboUiVersion += 1;
-        int myVersion = comboUiVersion;
-
-        if (routine != null) StopCoroutine(routine);
-        routine = StartCoroutine(Co_HoldThenFadeToZero(myVersion));
+        StopFading();
+        label.text = $"{hits} HIT";
+        label.color = finisher ? FinisherColor : color;
+        if (finisher) fading = StartCoroutine(Fade());
     }
 
-    // ∞≠¡¶ ∏Æº¬
-    public void ResetComboImmediate()
+    public void End()
     {
-        if (routine != null)
+        if (label.text.Length == 0) return;
+
+        StopFading();
+        fading = StartCoroutine(Fade());
+    }
+
+    public void Clear()
+    {
+        StopFading();
+        label.text = "";
+    }
+
+    private void StopFading()
+    {
+        if (fading != null) StopCoroutine(fading);
+        fading = null;
+    }
+
+    private IEnumerator Fade()
+    {
+        yield return new WaitForSeconds(HoldSeconds);
+
+        Color shown = label.color;
+        for (float time = 0f; time < FadeSeconds; time += Time.deltaTime)
         {
-            StopCoroutine(routine);
-            routine = null;
+            label.color = new Color(shown.r, shown.g, shown.b, 1f - time / FadeSeconds);
+            yield return null;
         }
 
-        pendingResetToZero = false;
-
-        if (comboText == null) return;
-
-        comboText.text = "00";
-        comboText.fontSize = minFontSize;
-
-        Color32 c = normalColor;
-        c.a = (byte)Mathf.Clamp(minAlpha, 0, 255);
-        comboText.color = c;
-    }
-
-    private IEnumerator Co_HoldThenFadeToZero(int myVersion)
-    {
-        if (holdSeconds > 0f)
-            yield return new WaitForSeconds(holdSeconds);
-
-        if (comboText == null) yield break;
-        if (myVersion != comboUiVersion) yield break;
-
-        // ∏∂¡ˆ∏∑ æÀ∆ƒ(¿˝¥Î∞™)
-        byte startA = ((Color32)comboText.color).a;
-
-        // ∆˘∆Æ ¡§±‘»≠(0=minFontSize, 1=maxFontSize)ø°º≠ Ω√¿€∞™¿ª ¿‚∞Ì,
-        // µø¿œ ∞Óº±(1->0)∑Œ 0±Ó¡ˆ ∂≥æÓ∂ﬂ∏≤
-        float startFont01;
-        if (Mathf.Approximately(minFontSize, maxFontSize))
-            startFont01 = 0f;
-        else
-            startFont01 = Mathf.Clamp01(Mathf.InverseLerp(minFontSize, maxFontSize, comboText.fontSize));
-
-        if (fadeSeconds > 0f)
-        {
-            float t = 0f;
-            while (t < fadeSeconds)
-            {
-                if (myVersion != comboUiVersion) yield break;
-
-                t += Time.deltaTime;
-                float u = Mathf.Clamp01(t / fadeSeconds);
-
-                // 1 -> 0
-                float ratio = Mathf.Clamp01(fadeCurve.Evaluate(u));
-
-                // Alpha: ∏∂¡ˆ∏∑ æÀ∆ƒ * ratio
-                byte a = (byte)Mathf.Clamp(Mathf.RoundToInt(startA * ratio), 0, 255);
-                Color32 c = (Color32)comboText.color;
-                c.a = a;
-                comboText.color = c;
-
-                // Font: (¡§±‘»≠ Ω√¿€∞™) * ratio -> ¥ŸΩ√ min~max∑Œ ∫Ø»Ø
-                float font01 = startFont01 * ratio;
-                comboText.fontSize = Mathf.Lerp(minFontSize, maxFontSize, font01);
-
-                yield return null;
-            }
-        }
-
-        if (myVersion != comboUiVersion) yield break;
-
-        comboText.text = "00";
-        comboText.fontSize = minFontSize;
-
-        Color32 final = normalColor;
-        final.a = 0;
-        comboText.color = final;
-
-        routine = null;
+        label.text = "";
+        fading = null;
     }
 }

@@ -2,15 +2,22 @@ using UnityEngine;
 
 public class CreateProjectile : MonoBehaviour
 {
-    [SerializeField] GameObject[] Projectilearray;
+    [SerializeField] private GameObject[] Projectilearray;
 
+    // ì• ë‹ˆë©”ì´ì…˜ ì´ë²¤íŠ¸ì—ì„œ í˜¸ì¶œí•œë‹¤.
     public void CreatePro(int index)
     {
-        GameObject data = Instantiate(Projectilearray[index], transform.position, Quaternion.identity);
-        data.transform.GetComponent<hitBox>().whoattack = transform.name;//³ªÁß¿¡ ÀÌ¸§ ¼öÁ¤
-        data.GetComponent<ProjectileObject>().whomake = transform.name;
-        data.GetComponent<ProjectileObject>().right = this.transform.localScale.x == 1 ? true : false;
-        data.transform.localScale = new Vector3(this.transform.localScale.x, 1, 1);
-        data.transform.GetChild(0).localScale = new Vector3(this.transform.localScale.x, 1, 1);
+        if (index < 0 || index >= Projectilearray.Length) return;
+
+        float facing = transform.localScale.x < 0f ? -1f : 1f;
+        GameObject shot = Instantiate(Projectilearray[index], transform.position, Quaternion.identity);
+        shot.transform.localScale = new Vector3(facing, 1f, 1f);
+        shot.transform.GetChild(0).localScale = new Vector3(facing, 1f, 1f);
+
+        shot.GetComponent<hitBox>().whoattack = name;
+
+        ProjectileObject projectile = shot.GetComponent<ProjectileObject>();
+        projectile.whomake = name;
+        projectile.right = facing > 0f;
     }
 }

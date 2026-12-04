@@ -1,81 +1,10 @@
-using System.Collections;
 using UnityEngine;
+
 public class ActiveEvent : MonoBehaviour
 {
-    private TimeStopManager timeStopManager;
-
-    public Transform target;      // Áß½ÉÁ¡ÀÌ µÉ ÇÃ·¹ÀÌ¾î
-    public Transform camera;
-    public float distance = 5.0f; // ÇÃ·¹ÀÌ¾î¿ÍÀÇ °Å¸® (¹İÁö¸§)
-    public float height = 2.0f;   // Ä«¸Ş¶óÀÇ ³ôÀÌ
-    public float duration = 2.0f; // ÇÑ ¹ÙÄû µµ´Â µ¥ °É¸®´Â ½Ã°£
-
-
-
-    // ¿ÜºÎ(¿¹: ¾Ö´Ï¸ŞÀÌ¼Ç ÀÌº¥Æ®)¿¡¼­ È£ÃâÇÒ ÇÔ¼ö
-
-    void OnEnable()
-    {
-        timeStopManager = FindAnyObjectByType<TimeStopManager>();
-    }
-    private void UpdatePosition(float angle)
-    {
-        float x = target.position.x + Mathf.Cos(angle) * distance;
-        float z = target.position.z + Mathf.Sin(angle) * distance;
-        camera.transform.position = new Vector3(x, target.position.y + height, z);
-        camera.transform.LookAt(target);
-    }
-    public void StartOrbit()
-    {
-        StartCoroutine(OrbitRoutine());
-    }
-
-    private IEnumerator OrbitRoutine()
-    {
-        float elapsedTime = 0f;
-        target = GameObject.Find("P1").transform;
-        Debug.Log(target);
-        // ÇöÀç À§Ä¡¿¡¼­ ½ÃÀÛÇÏÁö ¾Ê°í, 0µµ ÁöÁ¡ºÎÅÍ ½ÃÀÛÇÏ°Ô ÇÏ·Á¸é 
-        // ÃÊ±â °¢µµ¸¦ °è»êÇÏ°Å³ª 0À¸·Î ¼³Á¤ÇÕ´Ï´Ù.
-        while (elapsedTime < duration)
-        {
-            elapsedTime += Time.unscaledDeltaTime;
-
-            // 0¿¡¼­ 1 »çÀÌÀÇ ÁøÇà·ü (0% -> 100%)
-            float progress = elapsedTime / duration;
-
-            // ÁøÇà·üÀ» °¢µµ(¶óµğ¾È)·Î º¯È¯ (0 ~ 2¥ğ)
-            float angle = progress * Mathf.PI * 2f;
-
-            // ¿øÇü À§Ä¡ °è»ê
-            float x = target.position.x + Mathf.Cos(angle) * distance;
-            float z = target.position.z + Mathf.Sin(angle) * distance;
-            float y = target.position.y + height;
-
-            // À§Ä¡ Àû¿ë
-            camera.position = new Vector3(x, y, z);
-
-            // Ç×»ó ÇÃ·¹ÀÌ¾î¸¦ ¹Ù¶óº¸°Ô ¼³Á¤
-            camera.LookAt(target.position + Vector3.up * 1f); // ¾à°£ À§ÂÊ(¸Ó¸®)À» º¸°Ô º¸Á¤
-
-            yield return new WaitForSecondsRealtime(Time.unscaledDeltaTime);
-        }
-        // 3. Èçµé¸² Á¾·á ÈÄ ¿ø·¡ À§Ä¡·Î ºÎµå·´°Ô º¹±Í
-        float recoveryElapsed = 0f;
-        float recoveryDuration = 0.1f; // º¹±Í¿¡ °É¸®´Â ½Ã°£
-        // ¸¶Áö¸· À§Ä¡ Á¤È®È÷ °íÁ¤ (360µµ ÁöÁ¡)
-        UpdatePosition(0f);
-        Debug.Log("ÇÑ ¹ÙÄû È¸Àü ¿Ï·á!");
-
-            camera.transform.localPosition = new Vector3(0,0,0);
-
-        
-    }
-
+    // í•„ì‚´ê¸° í´ë¦½ì˜ ì• ë‹ˆë©”ì´ì…˜ ì´ë²¤íŠ¸ì—ì„œ í˜¸ì¶œí•œë‹¤.
     public void ActiveTimeStop(int Damage)
     {
-        //StartOrbit();
-        timeStopManager.StartHitStop(Damage);
+        TimeStopManager.Current?.StartHitStop(Damage);
     }
-
 }

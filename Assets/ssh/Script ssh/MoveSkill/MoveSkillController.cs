@@ -2,15 +2,15 @@ using UnityEngine;
 
 // ==============================
 // MoveSkillControl.cs
-// - ½ºÆ½¸Ç ÇÁ¸®ÆÕ¿¡ 1°³¸¸ ºÙ¿©µÎ´Â ÀÌµ¿±â ÄÁÆ®·Ñ·¯
-// - "MoveSkill" ÅÂ±× ¾Ö´Ï¸ŞÀÌ¼Ç »óÅÂ¿¡¼­¸¸ ÀÌµ¿±â ¹°¸® ÀÌµ¿ Àû¿ë
-// - ÀÌµ¿ Áß ÀÔ·Â ºÒ°¡(Äµ½½ ºÒ°¡): PlayerManagerÀÇ isControlAbleÀ» false·Î °­Á¦
-// - ¾Ö´Ï¸ŞÀÌ¼Ç Å¬¸³¿¡¼­ °¢µµ/¼¼±â(Strength) °ªÀ» ¹Ù²Ü ¼ö ÀÖµµ·Ï public ÇÊµå·Î ³ëÃâ
-//   -> Animation Window¿¡¼­ ÀÌ ÄÄÆ÷³ÍÆ®ÀÇ angleDeg, strength µîÀ» Å°ÇÁ·¹ÀÓÀ¸·Î Á¶Á¤ °¡´É
+// - ìŠ¤í‹±ë§¨ í”„ë¦¬íŒ¹ì— 1ê°œë§Œ ë¶™ì—¬ë‘ëŠ” ì´ë™ê¸° ì»¨íŠ¸ë¡¤ëŸ¬
+// - "MoveSkill" íƒœê·¸ ì• ë‹ˆë©”ì´ì…˜ ìƒíƒœì—ì„œë§Œ ì´ë™ê¸° ë¬¼ë¦¬ ì´ë™ ì ìš©
+// - ì´ë™ ì¤‘ ì…ë ¥ ë¶ˆê°€(ìº”ìŠ¬ ë¶ˆê°€): PlayerManagerì˜ isControlAbleì„ falseë¡œ ê°•ì œ
+// - ì• ë‹ˆë©”ì´ì…˜ í´ë¦½ì—ì„œ ê°ë„/ì„¸ê¸°(Strength) ê°’ì„ ë°”ê¿€ ìˆ˜ ìˆë„ë¡ public í•„ë“œë¡œ ë…¸ì¶œ
+//   -> Animation Windowì—ì„œ ì´ ì»´í¬ë„ŒíŠ¸ì˜ angleDeg, strength ë“±ì„ í‚¤í”„ë ˆì„ìœ¼ë¡œ ì¡°ì • ê°€ëŠ¥
 // ==============================
 public class MoveSkillControl : MonoBehaviour
 {
-    [Header("MoveSkill Params (Animation Clip¿¡¼­ Á¶Àı)")]
+    [Header("MoveSkill Params (Animation Clipì—ì„œ ì¡°ì ˆ)")]
     [SerializeField] private bool moveEnabled = false;
     [SerializeField, Range(0f, 360f)] public float angleDeg = 0f;
     [SerializeField] private float strength = 0f;
@@ -20,19 +20,19 @@ public class MoveSkillControl : MonoBehaviour
     [SerializeField] private bool useFacingFlip = true;
 
     [Header("End Behavior")]
-    [SerializeField] private bool stopVelocityOnExit = true;   // ÀÌµ¿±â Á¾·á ½Ã ¼Óµµ 0
-    [SerializeField] private bool stopAngularOnExit = true;    // È¸Àüµµ 0(¿øÇÏ¸é)
+    [SerializeField] private bool stopVelocityOnExit = true;   // ì´ë™ê¸° ì¢…ë£Œ ì‹œ ì†ë„ 0
+    [SerializeField] private bool stopAngularOnExit = true;    // íšŒì „ë„ 0(ì›í•˜ë©´)
 
     private Rigidbody2D rb;
     private Animator animator;
 
     private int moveSkillTagHash;
 
-    // ===== »óÅÂ ÃßÀû =====
+    // ===== ìƒíƒœ ì¶”ì  =====
     private int lastStateHash = 0;
     private bool prevMoveEnabled = false;
 
-    // MoveSkill ÁøÀÔ/ÀÌÅ» °¨Áö¿ë
+    // MoveSkill ì§„ì…/ì´íƒˆ ê°ì§€ìš©
     private bool prevInMoveSkill = false;
 
     private void Awake()
@@ -49,13 +49,13 @@ public class MoveSkillControl : MonoBehaviour
         AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
         bool inMoveSkill = state.tagHash == moveSkillTagHash;
 
-        // ===== MoveSkill Á¾·á(ÅÂ±× ÀÌÅ») °¨Áö =====
+        // ===== MoveSkill ì¢…ë£Œ(íƒœê·¸ ì´íƒˆ) ê°ì§€ =====
         if (prevInMoveSkill && !inMoveSkill)
         {
-            // ÀÌµ¿±â Á¾·á ½Ã ¿îµ¿¿¡³ÊÁö(¼Óµµ) ÃÊ±âÈ­
+            // ì´ë™ê¸° ì¢…ë£Œ ì‹œ ìš´ë™ì—ë„ˆì§€(ì†ë„) ì´ˆê¸°í™”
             StopMotionOnExit();
 
-            // ÃßÀû°ª ÃÊ±âÈ­
+            // ì¶”ì ê°’ ì´ˆê¸°í™”
             lastStateHash = 0;
             prevMoveEnabled = false;
             prevInMoveSkill = false;
@@ -66,16 +66,16 @@ public class MoveSkillControl : MonoBehaviour
 
         if (!inMoveSkill)
         {
-            // MoveSkill ¹Û
+            // MoveSkill ë°–
             lastStateHash = 0;
             prevMoveEnabled = false;
             return;
         }
 
-        // ÀÌµ¿±â Áß: ÀÔ·Â Â÷´Ü(Animator ±âÁØ)
+        // ì´ë™ê¸° ì¤‘: ì…ë ¥ ì°¨ë‹¨(Animator ê¸°ì¤€)
         animator.SetBool("IsControl", false);
 
-        // °°Àº MoveSkill ÅÂ±×¶óµµ "state°¡ ¹Ù²î¸é" »õ ÀÌµ¿±â·Î °£ÁÖ
+        // ê°™ì€ MoveSkill íƒœê·¸ë¼ë„ "stateê°€ ë°”ë€Œë©´" ìƒˆ ì´ë™ê¸°ë¡œ ê°„ì£¼
         int curStateHash = state.fullPathHash;
         if (lastStateHash != curStateHash)
         {
@@ -83,13 +83,13 @@ public class MoveSkillControl : MonoBehaviour
             prevMoveEnabled = false;
         }
 
-        // moveEnabled°¡ false -> true·Î ¹Ù²î´Â ¼ø°£¸¶´Ù Apply
+        // moveEnabledê°€ false -> trueë¡œ ë°”ë€ŒëŠ” ìˆœê°„ë§ˆë‹¤ Apply
         if (moveEnabled && !prevMoveEnabled)
         {
             ApplyMove();
         }
 
-        // (¿É¼Ç) moveEnabled°¡ true -> false·Î ²¨Áö´Â ¼ø°£¿¡µµ Á¤Áö½ÃÅ°°í ½ÍÀ¸¸é
+        // (ì˜µì…˜) moveEnabledê°€ true -> falseë¡œ êº¼ì§€ëŠ” ìˆœê°„ì—ë„ ì •ì§€ì‹œí‚¤ê³  ì‹¶ìœ¼ë©´
         // if (!moveEnabled && prevMoveEnabled) StopMotionOnExit();
 
         prevMoveEnabled = moveEnabled;
