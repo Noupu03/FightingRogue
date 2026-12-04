@@ -126,6 +126,10 @@ public class StickmanPBDRig : MonoBehaviour
 
     private bool _built;
 
+    // 길이와 선 굵기는 크기 1인 캐릭터 기준이다. 상점 미리보기는 UI 안에 그려져서
+    // 크기가 해상도와 카메라 확대에 따라 달라지므로, 같은 비율로 맞춰야 모양이 유지된다.
+    private float _scale = 1f;
+
     void OnEnable()
     {
         _built = false;
@@ -155,19 +159,21 @@ public class StickmanPBDRig : MonoBehaviour
             if (!_built) return;
         }
 
+        FitToScale();
+
         int iters = Application.isPlaying ? iterations : Mathf.Max(1, previewIterations);
 
         Vector2 spineTopPos = spineTopAnchor.position;
         Vector2 spineBottomPos = spineBottomAnchor.position;
 
         // desired positions
-        Vector2 headAttachPos = spineTopPos + headAttachWorldOffset;
+        Vector2 headAttachPos = spineTopPos + headAttachWorldOffset * _scale;
 
-        Vector2 lShoulderPos = spineTopPos + Vector2.left * shoulderOffsetX;
-        Vector2 rShoulderPos = spineTopPos + Vector2.right * shoulderOffsetX;
+        Vector2 lShoulderPos = spineTopPos + Vector2.left * (shoulderOffsetX * _scale);
+        Vector2 rShoulderPos = spineTopPos + Vector2.right * (shoulderOffsetX * _scale);
 
-        Vector2 lHipPos = spineBottomPos + Vector2.left * hipOffsetX;
-        Vector2 rHipPos = spineBottomPos + Vector2.right * hipOffsetX;
+        Vector2 lHipPos = spineBottomPos + Vector2.left * (hipOffsetX * _scale);
+        Vector2 rHipPos = spineBottomPos + Vector2.right * (hipOffsetX * _scale);
 
         // hard pin spine nodes
         _p[_spineTop] = spineTopPos;
@@ -239,6 +245,7 @@ public class StickmanPBDRig : MonoBehaviour
         _p.Clear();
         _invMass.Clear();
         _dist.Clear();
+        _scale = WorldScale();
 
         Vector2 spineTopPos = spineTopAnchor.position;
         Vector2 spineBottomPos = spineBottomAnchor.position;
@@ -248,13 +255,13 @@ public class StickmanPBDRig : MonoBehaviour
         _spineBottom = AddNode(spineBottomPos, pinned: true);
 
         // head attach pivot node (not pinned; can be soft)
-        _head = AddNode(spineTopPos + headAttachWorldOffset, pinned: false);
+        _head = AddNode(spineTopPos + headAttachWorldOffset * _scale, pinned: false);
 
         // shoulders/hips roots
-        _lShoulder = AddNode(spineTopPos + Vector2.left * shoulderOffsetX, pinned: false);
-        _rShoulder = AddNode(spineTopPos + Vector2.right * shoulderOffsetX, pinned: false);
-        _lHip = AddNode(spineBottomPos + Vector2.left * hipOffsetX, pinned: false);
-        _rHip = AddNode(spineBottomPos + Vector2.right * hipOffsetX, pinned: false);
+        _lShoulder = AddNode(spineTopPos + Vector2.left * (shoulderOffsetX * _scale), pinned: false);
+        _rShoulder = AddNode(spineTopPos + Vector2.right * (shoulderOffsetX * _scale), pinned: false);
+        _lHip = AddNode(spineBottomPos + Vector2.left * (hipOffsetX * _scale), pinned: false);
+        _rHip = AddNode(spineBottomPos + Vector2.right * (hipOffsetX * _scale), pinned: false);
 
         // cohesion glue constraints (helps when follow < 1)
         AddDistance(_spineTop, _lShoulder, Mathf.Abs(shoulderOffsetX));
@@ -332,7 +339,7 @@ public class StickmanPBDRig : MonoBehaviour
         // upper
         for (int i = 1; i <= upperSeg; i++)
         {
-            cur += dir * upperStep;
+            cur += dir * (upperStep * _scale);
             chain[i] = AddNode(cur, pinned: false);
             AddDistance(chain[i - 1], chain[i], upperStep);
         }
@@ -342,7 +349,7 @@ public class StickmanPBDRig : MonoBehaviour
         // lower
         for (int i = upperSeg + 1; i <= totalSeg; i++)
         {
-            cur += dir * lowerStep;
+            cur += dir * (lowerStep * _scale);
             chain[i] = AddNode(cur, pinned: false);
             AddDistance(chain[i - 1], chain[i], lowerStep);
         }
@@ -369,7 +376,7 @@ public class StickmanPBDRig : MonoBehaviour
             float len = d.magnitude;
             if (len <= 1e-6f) continue;
 
-            float C = (len - restLen);
+            float C = (len - restLen * _scale);
             Vector2 n = d / len;
 
             Vector2 corr = (C / wSum) * n;
@@ -410,8 +417,40 @@ public class StickmanPBDRig : MonoBehaviour
                 lr.sharedMaterial = new Material(shader);
         }
 
-        if (defaultLineWidth > 0f)
-            lr.widthMultiplier = defaultLineWidth;
+        ApplyLineWidth(lr);
+    }
+
+    private void ApplyLineWidth(LineRenderer lr)
+    {
+        if (lr && defaultLineWidth > 0f)
+            lr.widthMultiplier = defaultLineWidth * _scale;
+    }
+
+    // ===== Scale =====
+    private float WorldScale()
+    {
+        // 좌우 반전은 x 로 하므로 y 를 크기로 본다.
+        return Mathf.Max(0.0001f, Mathf.Abs(transform.lossyScale.y));
+    }
+
+    // 크기가 바뀌면 지난 프레임의 자세를 새 크기로 옮긴 뒤 이어서 푼다.
+    private void FitToScale()
+    {
+        float scale = WorldScale();
+        if (Mathf.Approximately(scale, _scale)) return;
+
+        Vector2 oldTop = _p[_spineTop];
+        Vector2 newTop = spineTopAnchor.position;
+        float ratio = scale / _scale;
+        for (int i = 0; i < _p.Count; i++)
+            _p[i] = newTop + (_p[i] - oldTop) * ratio;
+
+        _scale = scale;
+        ApplyLineWidth(spineLine);
+        ApplyLineWidth(leftArmLine);
+        ApplyLineWidth(rightArmLine);
+        ApplyLineWidth(leftLegLine);
+        ApplyLineWidth(rightLegLine);
     }
 
     private void UpdateLines()
