@@ -113,6 +113,8 @@ public class ShopUIManager : MonoBehaviour
         command.pivot = new Vector2(0.5f, 1f);
         command.anchoredPosition = new Vector2(0f, -128f);
         command.sizeDelta = new Vector2(340f, 150f);
+        // 씬의 글상자는 여백이 음수라서 칸보다 넓게 줄바꿈되어 카드 밖으로 글이 나간다.
+        previewCommandText.margin = Vector4.zero;
         previewCommandText.alignment = TextAlignmentOptions.Top;
         previewCommandText.enableAutoSizing = true;
         previewCommandText.fontSizeMin = 16f;
